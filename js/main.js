@@ -1,0 +1,335 @@
+// Browser entry point: routing, forms, buttons. All rendering lives in views.js.
+import { createApi } from './api.js';
+import { render } from './views.js';
+import { t, setLang, getLang, birr } from './i18n.js';
+import { mountMaps, setRoutePoint } from './map.js';
+import { icon, MARK } from './icons.js';
+import { dayInfo, formatEth } from './calendar.js';
+
+const $ = s => document.querySelector(s);
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } },
+};
+let api;
+let unmountMaps = () => {};
+let refreshTimer = null;
+let lastHtml = '';
+
+// ---------- location sharing: couriers on a deal, vehicles on duty, drivers online ----------
+// Works while this page is open. For sharing with the phone locked, drivers use Telegram live location (/track, /drive).
+const sharing = { watch: null, dealId: null, postId: null, driving: false, last: null };
+function distM(a, b) {
+  const R = 6371000, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+function watchPositions() {
+  if (!('geolocation' in navigator)) { if (api.isDemo) return; throw new Error(t('noGeo')); }
+  stopWatch();
+  sharing.watch = navigator.geolocation.watchPosition(pos => {
+    const c = pos.coords, now = Date.now(), here = { lat: c.latitude, lng: c.longitude };
+    // send at most every 10 s, and only if moved 25 m or 60 s passed — saves data and battery
+    if (sharing.last && (now - sharing.last.at < 10000 || (distM(sharing.last, here) < 25 && now - sharing.last.at < 60000))) return;
+    sharing.last = { ...here, at: now };
+    api.reportPosition({ lat: here.lat, lng: here.lng, heading: c.heading, speed_kmh: c.speed != null ? c.speed * 3.6 : null, accuracy_m: c.accuracy })
+      .catch(e => console.warn('position not sent', e));
+  }, err => {
+    console.warn(err);
+    if (api.isDemo) return;                       // the demo places a driver at Piassa instead
+    toast(t('noGeo'), true); stopAll();
+  }, { enableHighAccuracy: true, maximumAge: 10000, timeout: 30000 });
+}
+async function startSharing(kind, id) {
+  await api.startSharing(kind === 'deal' ? { mode: 'deal', deal: id } : { mode: 'public', post: id });
+  sharing.dealId = kind === 'deal' ? id : null; sharing.postId = kind === 'post' ? id : null; sharing.driving = false;
+  api.sharing = { dealId: sharing.dealId, postId: sharing.postId };
+  watchPositions(); showSharingBar();
+}
+async function startDriving(vehicleId) {
+  await api.goOnline(vehicleId);
+  sharing.driving = true; sharing.dealId = sharing.postId = null; api.sharing = null;
+  watchPositions(); showSharingBar();
+}
+function stopWatch() { if (sharing.watch != null) navigator.geolocation.clearWatch(sharing.watch); sharing.watch = null; sharing.last = null; }
+async function stopAll() {
+  stopWatch();
+  const wasDriving = sharing.driving;
+  sharing.dealId = sharing.postId = null; sharing.driving = false; api.sharing = null;
+  showSharingBar();
+  await (wasDriving ? api.goOffline() : api.stopSharing()).catch(() => {});
+}
+function showSharingBar() {
+  let bar = $('#sharing-bar');
+  const on = sharing.watch != null || (api.isDemo && sharing.driving);
+  if (!on) { bar?.remove(); return; }
+  if (!bar) {
+    bar = document.createElement('div'); bar.id = 'sharing-bar'; bar.className = 'sharing-bar'; bar.setAttribute('role', 'status');
+    bar.innerHTML = '<span></span><button class="btn inline" data-action="share-stop"></button>';
+    document.body.append(bar);
+  }
+  bar.querySelector('span').textContent = '● ' + t(sharing.driving ? 'online' : 'sharingNow');
+  bar.querySelector('button').textContent = t(sharing.driving ? 'goOffline' : 'shareStop');
+}
+
+// ---------- theme, language, date ----------
+function applyTheme(theme) {
+  const th = theme === 'mahlet' ? 'mahlet' : 'brana';
+  document.documentElement.dataset.theme = th;
+  $('meta[name="theme-color"]')?.setAttribute('content', th === 'mahlet' ? '#0f111a' : '#f1e6cc');
+  $('#theme-btn').innerHTML = icon(th === 'mahlet' ? 'sun' : 'moon');
+}
+function applyLang(l) {
+  setLang(l);
+  document.documentElement.lang = getLang();
+  $('#lang-btn').textContent = getLang() === 'en' ? 'አማ' : 'EN';
+  for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  renderDaybar();
+}
+function renderDaybar() {
+  const d = dayInfo(new Date()), bar = $('#daybar');
+  bar.textContent = formatEth(d.eth, d.wd, getLang());
+  if (d.fast) { const s = document.createElement('span'); s.className = 'fast'; s.textContent = '· ' + (getLang() === 'en' ? d.fast.en : d.fast.am); bar.append(s); }
+  if (d.feasts[0]) { const s = document.createElement('span'); s.textContent = '· ✦ ' + (getLang() === 'en' ? d.feasts[0].en : d.feasts[0].am); bar.append(s); }
+}
+
+function toast(msg, isError = false) {
+  const el = $('#toast');
+  el.textContent = msg; el.className = 'toast' + (isError ? ' err' : '');
+  clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.add('hide'), isError ? 5000 : 2600);
+}
+const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
+
+// ---------- router ----------
+let navToken = 0;
+async function route(soft = false) {
+  const token = ++navToken;
+  clearTimeout(refreshTimer);
+  const raw = location.hash.replace(/^#/, '') || '/';
+  const [path, qs = ''] = raw.split('?');
+  const q = Object.fromEntries(new URLSearchParams(qs));
+  const view = $('#view');
+  try {
+    const { html, tab } = await render(path, q, api);
+    if (token !== navToken) return;                      // a newer navigation won
+    const typing = view.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    // a soft refresh only touches the page if something changed, and never while someone is typing
+    if (!soft || (html !== lastHtml && !typing)) {
+      unmountMaps(); unmountMaps = () => {};
+      view.innerHTML = html; lastHtml = html;
+      mountMaps(view, api).then(stop => { if (token === navToken) unmountMaps = stop; else stop(); });
+      for (const a of document.querySelectorAll('.nav a')) {
+        if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      }
+      if (!soft) window.scrollTo(0, 0);
+    }
+    const every = Number(view.querySelector('[data-refresh]')?.dataset.refresh);
+    if (every) refreshTimer = setTimeout(() => { if (!document.hidden) route(true); else refreshTimer = setTimeout(() => route(true), every); }, every);
+  } catch (e) {
+    console.error(e);
+    if (soft) return;
+    view.innerHTML = `<div class="empty"><p></p><p style="margin-top:12px"><button class="btn inline" data-action="retry">↻</button></p></div>`;
+    view.querySelector('p').textContent = t('errGeneric');
+  }
+}
+
+// ---------- forms ----------
+const num = v => (v === '' || v == null ? null : Number(v));
+const iso = v => (v ? new Date(v).toISOString() : null);
+const here = () => new Promise((res, rej) => navigator.geolocation
+  ? navigator.geolocation.getCurrentPosition(p => res({ lat: p.coords.latitude, lng: p.coords.longitude }), () => rej(new Error(t('noGeo'))), { enableHighAccuracy: true, timeout: 20000 })
+  : rej(new Error(t('noGeo'))));
+
+const forms = {
+  search: async f => go(`#/search?q=${encodeURIComponent(f.q.value.trim())}`),
+  signin: async f => { await api.signIn(f.code.value.trim()); go('#/'); },
+
+  post: async f => {
+    const o = {
+      direction: f.direction.value, category: f.category.value, title: f.title.value.trim(), body: f.body.value.trim() || null,
+      price_min: num(f.price_min.value), city: f.city.value.trim() || null, quantity: num(f.quantity.value), unit: f.unit.value.trim() || null,
+      min_order: num(f.min_order.value), sealed: f.sealed.checked, closes_at: iso(f.closes_at.value),
+    };
+    if (num(f.tier_from.value) && num(f.tier_price.value)) o.price_tiers = [{ from: num(f.tier_from.value), price: num(f.tier_price.value) }];
+    if (f.slot_at.value && num(f.slot_capacity.value)) o.slots = [{ starts_at: iso(f.slot_at.value), capacity: num(f.slot_capacity.value), price: o.price_min }];
+    if (o.sealed && !o.closes_at) throw new Error(t('closesAt'));
+    const id = await api.createPost(o);
+    toast(api.isDemo ? t('done') : t('posted'));
+    go(`#/post/${id}`);
+  },
+
+  respond: async f => {
+    const thread = await api.respond({
+      post: f.dataset.post, type: f.dataset.type, amount: num(f.amount?.value), quantity: num(f.quantity?.value),
+      note: f.note.value.trim() || null, slot: f.slot?.value || null });
+    toast(t('done'));
+    setTimeout(() => go(`#/thread/${thread}`), api.isDemo ? 120 : 0);
+  },
+
+  reply: async f => {
+    const amount = num(f.amount?.value), note = f.note.value.trim();
+    if (amount == null && !note) return;
+    await api.respond({ post: f.dataset.post, thread: f.dataset.thread, type: amount != null ? 'price_offer' : 'message', amount, note: note || null });
+    route();
+  },
+
+  pay: async f => {
+    const out = await api.pay(f.dataset.deal, { method: f.method.value, mobile: f.mobile.value.trim() });
+    if (out?.mode === 'hosted' && out.checkout_url) {
+      // some bank pages do not work inside the Telegram frame, so open the real browser there
+      if (globalThis.Telegram?.WebApp?.openLink) globalThis.Telegram.WebApp.openLink(out.checkout_url);
+      else location.href = out.checkout_url;
+      return;
+    }
+    if (out?.mode === 'direct') { toast(out.message ?? t('done')); pollDeal(f.dataset.deal); return; }
+    route();
+  },
+
+  place: async f => {
+    if (!f.lat.value || !f.lng.value) throw new Error(t('pickOnMap'));
+    await api.savePlace({
+      page_id: f.page_id.value || null, name: f.elements.name.value.trim(), kind: f.kind.value, category: f.category.value,
+      lat: Number(f.lat.value), lng: Number(f.lng.value), address: f.address.value.trim(), phone: f.phone.value.trim(),
+      telegram: f.telegram.value.trim(), about: f.about.value.trim(), show_on_map: true });
+    toast(t('saved')); go('#/map');
+  },
+
+  trip: async f => {
+    if (!f.pickup_lat.value || !f.dropoff_lat.value) throw new Error(t('setBoth'));
+    const id = await api.requestTrip({
+      kind: f.kind.value, vehicle_class: f.vehicle_class.value, payment: f.payment.value, deal_id: f.deal_id.value || null,
+      pickup_lat: Number(f.pickup_lat.value), pickup_lng: Number(f.pickup_lng.value), pickup_label: f.pickup_label.value.trim(),
+      dropoff_lat: Number(f.dropoff_lat.value), dropoff_lng: Number(f.dropoff_lng.value), dropoff_label: f.dropoff_label.value.trim(),
+      parcel_note: f.parcel_note?.value.trim() || null, recipient_phone: f.recipient_phone?.value.trim() || null });
+    go(`#/trip/${id}`);
+  },
+  vehicle: async f => {
+    await api.addVehicle({ class: f.elements.class.value, plate: f.plate.value.trim().toUpperCase(),
+                           make_model: f.make_model.value.trim() || null, color: f.color.value.trim() || null });
+    toast(t('saved')); route();
+  },
+  online: async f => { await startDriving(f.vehicle.value); route(); },
+  'start-trip': async f => { await api.startTrip(f.dataset.trip, f.pin.value.trim()); route(); },
+  'finish-trip': async f => { await api.completeTrip(f.dataset.trip, f.code.value.trim() || null); toast(t('done')); route(); },
+  'rate-trip': async f => { await api.rateTrip(f.dataset.trip, Number(f.rating.value), f.comment.value.trim()); toast(t('done')); route(); },
+
+  handover: async f => { await api.handover(f.dataset.deal, f.code.value.trim()); toast(t('done')); route(); },
+  dispute: async f => { await api.openDispute(f.dataset.deal, f.reason.value.trim()); route(); },
+  review: async f => { await api.review(f.dataset.deal, Number(f.rating.value), f.comment.value.trim()); toast(t('done')); route(); },
+
+  verify: async f => {
+    await api.requestVerification({ parish: f.parish.value, level: f.level.value, idType: f.idType.value, idLast4: f.idLast4.value.trim() });
+    toast(t('requestSent')); go('#/me');
+  },
+};
+
+// After a phone prompt, wait for the payment webhook to land, then refresh the deal screen.
+function pollDeal(id, tries = 24) {
+  const tick = async () => {
+    if (!location.hash.includes(id)) return;
+    const d = await api.getDeal(id).catch(() => null);
+    if (d && d.status !== 'agreed') return route();
+    if (--tries > 0) setTimeout(tick, 5000);
+  };
+  setTimeout(tick, 5000);
+}
+
+// When both route points are set, ask for the fares and fill them in.
+async function quoteRoute(f) {
+  if (!f.pickup_lat.value || !f.dropoff_lat.value) return;
+  const a = { lat: +f.pickup_lat.value, lng: +f.pickup_lng.value }, b = { lat: +f.dropoff_lat.value, lng: +f.dropoff_lng.value };
+  const q = await api.quoteTrip(f.kind.value, a, b).catch(() => null);
+  if (!q) return;
+  f.querySelector('[data-distance]').textContent = `${Number(q.distance_km).toFixed(1)} ${t('km')}`;
+  for (const o of q.options) { const el = f.querySelector(`[data-fare="${o.class}"]`); if (el) el.textContent = birr(o.fare); }
+}
+
+const pointTo = (which, detail) => { const f = $('form[data-form="trip"]'); if (f) setRoutePoint(f, which, detail, detail.label); };
+
+const actions = {
+  accept: async id => { const deal = await api.acceptResponse(id); toast(t('done')); go(`#/deal/${deal}`); },
+  decline: async id => { await api.declineResponse(id); route(); },
+  confirm: async id => { await api.confirmReceipt(id); toast(t('done')); route(); },
+  locate: async () => { const p = await here(); $('[data-map="pick"]')?.dispatchEvent(new CustomEvent('nekir:locate', { detail: p })); },
+  'locate-from': async () => pointTo('from', await here()),
+  'to-point': async (_id, el) => pointTo('to', { lat: +el.dataset.lat, lng: +el.dataset.lng, label: el.dataset.label }),
+  'share-deal': async id => { await startSharing('deal', id); route(); },
+  'share-post': async id => { await startSharing('post', id); route(); },
+  'share-stop': async () => { await stopAll(); route(); },
+  'go-offline': async () => { await stopAll(); route(); },
+  'cancel-trip': async id => { await api.cancelTrip(id); route(); },
+  'accept-trip': async id => { await api.acceptTrip(id); go(`#/trip/${id}`); },
+  'trip-arrived': async id => { await api.tripArrived(id); route(); },
+  'start-parcel': async id => { await api.startTrip(id, null); route(); },
+  'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
+  signout: async () => { await api.signOut(); go('#/'); },
+  retry: async () => route(),
+};
+
+async function guarded(el, fn) {
+  if (el.dataset.busy) return;
+  el.dataset.busy = '1';
+  const btn = el.matches('form') ? el.querySelector('[type="submit"]') : el;
+  if (btn) btn.disabled = true;
+  try { await fn(); }
+  catch (e) { console.error(e); toast(e?.message || t('errGeneric'), true); }
+  finally { delete el.dataset.busy; if (btn) btn.disabled = false; }
+}
+
+// ---------- start ----------
+async function start() {
+  for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
+  for (const el of document.querySelectorAll('[data-mark]')) el.innerHTML = MARK;
+  applyTheme(document.documentElement.dataset.theme);
+  applyLang(store.get('nekir_lang') ?? 'am');
+
+  // Inside Telegram the Mini App is opened with #tgWebAppData=<signed initData>.
+  let initData = null, startParam = null;
+  if (location.hash.includes('tgWebAppData=')) {
+    const h = new URLSearchParams(location.hash.slice(1));
+    initData = h.get('tgWebAppData');
+    startParam = new URLSearchParams(initData ?? '').get('start_param');
+    import('https://telegram.org/js/telegram-web-app.js').then(() => { globalThis.Telegram?.WebApp?.ready(); globalThis.Telegram?.WebApp?.expand(); }).catch(() => {});
+  }
+  // links from the bot use ?r=post/<id>; Telegram deep links use start_param p_<id> / d_<id> / t_<id> / r_<code>
+  const r = new URLSearchParams(location.search).get('r');
+  let first = r ? `#/${r}` : null;
+  if (startParam?.startsWith('p_')) first = `#/post/${startParam.slice(2)}`;
+  if (startParam?.startsWith('d_')) first = `#/deal/${startParam.slice(2)}`;
+  if (startParam?.startsWith('t_')) first = `#/trip/${startParam.slice(2)}`;
+  if (startParam?.startsWith('r_')) { try { sessionStorage.setItem('nekir_ref', startParam.slice(2)); } catch { /* ignore */ } }
+
+  api = await createApi();
+  if (api.isDemo) $('#demo-banner').classList.remove('hide');
+  if (initData && api.signInTelegram) {
+    try { await api.signInTelegram(initData); } catch (e) { console.error(e); toast(e.message, true); }
+  }
+  if (initData || first) history.replaceState(null, '', location.pathname + (first ?? '#/'));
+
+  addEventListener('hashchange', () => route());
+  document.addEventListener('submit', e => {
+    const f = e.target.closest('form[data-form]');
+    if (!f) return;
+    e.preventDefault();
+    const fn = forms[f.dataset.form];
+    if (fn) guarded(f, () => fn(f));
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-action]');
+    if (!b) return;
+    const fn = actions[b.dataset.action];
+    if (fn) { e.preventDefault(); guarded(b, () => fn(b.dataset.id, b)); }
+  });
+  document.addEventListener('change', e => { if (e.target.dataset?.go) go(e.target.dataset.go); });
+  document.addEventListener('nekir:route', e => quoteRoute(e.target));
+  $('#theme-btn').addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'mahlet' ? 'brana' : 'mahlet';
+    store.set('nekir_theme', next); applyTheme(next); route();   // maps re-read the colours
+  });
+  $('#lang-btn').addEventListener('click', () => {
+    const next = getLang() === 'en' ? 'am' : 'en';
+    store.set('nekir_lang', next); applyLang(next); route();
+  });
+  route();
+}
+start();

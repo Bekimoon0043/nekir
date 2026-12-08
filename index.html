@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="am" data-theme="brana">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f1e6cc">
+  <meta name="description" content="Nekir — buy, sell, ride, send and find work among people your parish knows.">
+  <title>Nekir</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f1e6cc'/%3E%3Cpath d='M13 6.5h6v6.5h6.5v6H19v6.5h-6V19H6.5v-6H13z' fill='none' stroke='%239b2418' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 11.6 20.4 16 16 20.4 11.6 16Z' fill='%23c8962e'/%3E%3C/svg%3E">
+  <!-- Ethiopic fonts; the browser only downloads the character ranges a page actually uses -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Serif+Ethiopic:wght@600;700&display=swap">
+  <link rel="stylesheet" href="css/nekir.css">
+  <script>
+    // pick the theme before first paint: saved choice, else the phone's light/dark setting
+    try {
+      var s = localStorage.getItem('nekir_theme');
+      if (s === 'cream') s = 'brana'; if (s === 'dark') s = 'mahlet';
+      document.documentElement.dataset.theme = s || (matchMedia('(prefers-color-scheme: dark)').matches ? 'mahlet' : 'brana');
+    } catch (e) {}
+  </script>
+  <script src="js/config.js"></script>
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <a class="brand" href="#/"><span data-mark></span>Nekir</a>
+      <a class="chip-btn" href="#/map" aria-label="Map"><span data-icon="map"></span></a>
+      <button class="chip-btn" id="lang-btn" type="button" aria-label="Language">EN</button>
+      <button class="chip-btn" id="theme-btn" type="button" aria-label="Day or night theme"></button>
+    </header>
+    <div class="daybar" id="daybar"></div>
+    <div class="banner hide" id="demo-banner" data-t="demo"></div>
+    <main id="view" aria-live="polite"><div class="empty">…</div></main>
+  </div>
+
+  <nav class="nav" aria-label="Main">
+    <div class="nav-in">
+      <a href="#/" data-tab="home"><span data-icon="home"></span><span data-t="home"></span></a>
+      <a href="#/inbox" data-tab="inbox"><span data-icon="chat"></span><span data-t="inbox"></span></a>
+      <a href="#/new" data-tab="new" aria-label="Post"><span class="plus"><span data-icon="plus"></span></span></a>
+      <a href="#/deals" data-tab="deals"><span data-icon="deals"></span><span data-t="deals"></span></a>
+      <a href="#/me" data-tab="me"><span data-icon="user"></span><span data-t="me"></span></a>
+    </div>
+  </nav>
+  <div class="toast hide" id="toast" role="status"></div>
+
+  <noscript><p style="padding:16px">Nekir needs JavaScript. You can also use the Telegram bot.</p></noscript>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,576 @@
+// Demo backend: sample data held in memory so the app can be explored without a Supabase project.
+// It follows the same rules as the database functions, in simplified form. Nothing here is real.
+import { PARISHES, catBySlug, cardFor } from './categories.js';
+
+const now = Date.now();
+const ago = h => new Date(now - h * 3600e3).toISOString();
+const ahead = d => new Date(now + d * 86400e3).toISOString();
+let seq = 100;
+const id = p => `${p}-${++seq}`;
+
+const P1 = PARISHES[0], P2 = PARISHES[1];
+const people = {
+  me:     { id: 'u-me',     name: 'እርስዎ (ማሳያ)',     level: 'seller',       parish: P1, rating: 4.8, reviews: 6,  deals: 9 },
+  almaz:  { id: 'u-almaz',  name: 'አልማዝ ተስፋዬ',      level: 'seller',       parish: P1, rating: 4.9, reviews: 31, deals: 44 },
+  dawit:  { id: 'u-dawit',  name: 'ዳዊት ኃይሌ',        level: 'seller',       parish: P2, rating: 4.6, reviews: 12, deals: 17 },
+  selam:  { id: 'u-selam',  name: 'ሰላም ገብሬ',        level: 'member',       parish: P1, rating: 5.0, reviews: 3,  deals: 4 },
+  kidus:  { id: 'u-kidus',  name: 'ቅዱስ ትሬዲንግ',      level: 'organisation', parish: P2, rating: 4.7, reviews: 58, deals: 120 },
+  parish: { id: 'u-parish', name: P1.am,              level: 'organisation', parish: P1, rating: null, reviews: 0, deals: 8 },
+  yonas:  { id: 'u-yonas',  name: 'ዮናስ በቀለ',        level: 'seller',       parish: P1, rating: 4.5, reviews: 9,  deals: 14 },
+  mfi:    { id: 'u-mfi',    name: 'ናሙና ማይክሮፋይናንስ',  level: 'organisation', parish: P2, rating: null, reviews: 0, deals: 0 },
+};
+const ME = people.me;
+
+const post = (author, o) => ({
+  id: id('p'), author, direction: 'offer', kind: catBySlug[o.category].kind, body: '', negotiable: true,
+  mode: 'sell', sealed: false, status: 'live', city: 'Addis Ababa', boosted: false, created_at: ago(o.h ?? 5),
+  slots: [], quantity: null, unit: null, min_order: null, price_tiers: null, price_min: null, closes_at: null, ...o,
+});
+
+const posts = [
+  post(people.almaz, { category: 'goods-electronics', title: 'ሳምሰንግ A14 — ንጹህ፣ ከነካርቶኑ', price_min: 14500, quantity: 2, boosted: true, h: 2,
+    body: '128GB፣ 6 ወር ያገለገለ። በቅድስት ሥላሴ ቤተ ክርስቲያን መረከብ ይቻላል።' }),
+  post(people.dawit, { category: 'goods-construction', title: 'ሲሚንቶ ዳንጎቴ 42.5', price_min: 1650, unit: 'ኩንታል', quantity: 400, min_order: 10, h: 6,
+    price_tiers: [{ from: 10, price: 1620 }, { from: 100, price: 1580 }], body: 'ለጅምላ ገዢዎች ቅናሽ አለ። ማድረስ ይቻላል።' }),
+  post(people.almaz, { category: 'goods-clothing', title: 'የሐበሻ ቀሚስ — የእጅ ጥልፍ', price_min: 6800, quantity: 5, h: 20 }),
+  post(people.yonas, { category: 'goods-church', title: 'ጧፍ — የንብ ሰም፣ 100 ፍሬ', price_min: 1800, unit: 'እሽግ', quantity: 60, min_order: 5, h: 9,
+    price_tiers: [{ from: 5, price: 1700 }, { from: 20, price: 1600 }] }),
+  post(people.kidus, { category: 'goods-cosmetics', title: 'ሻምፖ እና ኮንዲሽነር — የተለያዩ ዓይነቶች', price_min: 450, quantity: 200, h: 30 }),
+  post(people.dawit, { category: 'vehicles', title: 'Toyota Vitz 2008 — አውቶማቲክ', price_min: 1450000, h: 40,
+    body: 'ሊብሬ በአረጋጋጭ ታይቷል። ለማየት ቀጠሮ ይያዙ።', attest: 'vehicle_book_sighted' }),
+  post(people.kidus, { category: 'property', title: 'ባለ 2 መኝታ ኮንዶሚኒየም — ኪራይ፣ ሰሚት', price_min: 28000, mode: 'rent', unit: 'ወር', h: 50 }),
+
+  post(people.kidus, { category: 'jobs', direction: 'request', title: 'የሱቅ ሻጭ — ፒያሳ', price_min: 9000, unit: 'ወር', h: 3,
+    body: 'ሙሉ ቀን። ቢያንስ 1 ዓመት ልምድ። ማንኛውም አመልካች ማመልከት ይችላል።' }),
+  post(people.parish, { category: 'jobs', direction: 'request', title: 'የሰንበት ት/ቤት ጽሕፈት ቤት ረዳት', price_min: 7000, unit: 'ወር', h: 26 }),
+  post(people.yonas, { category: 'trade-electrician', title: 'ኤሌክትሪሽያን — የቤት እና የሕንጻ ሥራ', price_min: 1200, unit: 'ቀን', h: 12,
+    body: 'የ8 ዓመት ልምድ። የሙያ ማረጋገጫ በአረጋጋጭ ታይቷል።', attest: 'trade_certificate_sighted' }),
+  post(people.selam, { category: 'trade-mason', direction: 'request', title: 'ግንበኛ እፈልጋለሁ — ባለ 1 ፎቅ አጥር', price_min: 45000, h: 8,
+    body: '30 ሜትር አጥር። ቁሳቁስ ተዘጋጅቷል።' }),
+
+  post(people.parish, { category: 'wholesale-church', direction: 'request', title: 'ለጥምቀት 500 ጧፍ እና 20 ኪሎ እጣን', sealed: true, closes_at: ahead(6), h: 4,
+    body: 'አቅራቢዎች ዋጋ ያቅርቡ። ጨረታው እስኪዘጋ ዋጋዎች አይታዩም።' }),
+  post(people.kidus, { category: 'wholesale-food', title: 'ጤፍ ነጭ — ማኛ', price_min: 16500, unit: 'ኩንታል', quantity: 80, min_order: 2, h: 15,
+    price_tiers: [{ from: 5, price: 16200 }, { from: 20, price: 15800 }] }),
+
+  post(people.almaz, { category: 'trips', title: 'ላሊበላ — የገና ጉዞ (3 ቀን)', price_min: 6500, h: 10,
+    body: 'መጓጓዣ፣ ማደሪያ እና ምግብ ተካቷል።', slots: [{ id: 's-1', starts_at: ahead(28), capacity: 45, booked: 31, price: 6500 }] }),
+  post(people.dawit, { category: 'lodging', title: 'አልጋ ቤት — ከቤተ ጊዮርጊስ 5 ደቂቃ', price_min: 900, unit: 'ሌሊት', city: 'Lalibela', h: 33,
+    slots: [{ id: 's-2', starts_at: ahead(28), capacity: 8, booked: 5, price: 900 }, { id: 's-3', starts_at: ahead(29), capacity: 8, booked: 2, price: 900 }] }),
+  post(people.yonas, { category: 'restaurants', title: 'የጾም ምግብ ቤት — በየዓይነቱ', price_min: 180, h: 60 }),
+  post(people.selam, { category: 'salons', title: 'የሴቶች ፀጉር ቤት — ሹሩባ', price_min: 350, h: 44,
+    slots: [{ id: 's-4', starts_at: ahead(1), capacity: 4, booked: 1, price: 350 }] }),
+
+  post(people.kidus, { category: 'course-vocational', title: 'የልስን ሥራ ሥልጠና — 4 ሳምንት', price_min: 3500, h: 70,
+    slots: [{ id: 's-6', starts_at: ahead(14), capacity: 20, booked: 7, price: 3500 }] }),
+
+  post(people.dawit, { category: 'delivery', title: 'ሞተር ዴሊቨሪ — አዲስ አበባ ውስጥ', price_min: 150, h: 7 }),
+  post(people.kidus, { category: 'freight', title: 'አይሱዙ — ባሕር ዳር → አዲስ አበባ (ባዶ ተመላሽ)', price_min: 18000, h: 11, body: 'ሐሙስ ይነሳል። እስከ 5 ቶን።' }),
+  post(people.selam, { category: 'advertising', title: 'በ40ሺ አባላት የቴሌግራም ቻናል ላይ ማስታወቂያ', price_min: 500, h: 28 }),
+  post(people.mfi, { category: 'microfinance', title: 'ለነጋዴዎች የሥራ ማስኬጃ ብድር', h: 90,
+    body: 'ማመልከቻዎን ከNekir የንግድ ታሪክዎ ጋር (በፈቃድዎ) መላክ ይችላሉ። ብድር የሚሰጠው ተቋሙ ነው፤ Nekir አይደለም።' }),
+];
+
+// one of the demo user's own posts, with responses waiting
+const mine = post(ME, { category: 'goods-electronics', title: 'Lenovo ላፕቶፕ i5 — 8GB', price_min: 32000, quantity: 1, h: 14 });
+posts.unshift(mine);
+
+const threads = [];
+const responses = [];
+const deals = [];
+const reviewsBy = {};      // dealId -> true once the demo user has reviewed
+
+function addThread(p, responder) {
+  let th = threads.find(x => x.post.id === p.id && x.responder.id === responder.id);
+  if (!th) { th = { id: id('t'), post: p, author: p.author, responder, last_at: new Date().toISOString() }; threads.push(th); }
+  return th;
+}
+function addResponse(th, sender, o) {
+  const r = { id: id('r'), thread: th, sender, type: 'message', amount: null, quantity: null, note: '', status: 'sent',
+              created_at: new Date().toISOString(), slot: null, ...o };
+  responses.push(r); th.last_at = r.created_at; return r;
+}
+// seed: two people responded to my laptop; I asked about the phone
+{
+  const t1 = addThread(mine, people.selam);
+  addResponse(t1, people.selam, { note: 'ሰላም፣ ባትሪው እንዴት ነው?', created_at: ago(5) });
+  addResponse(t1, people.selam, { type: 'price_offer', amount: 29500, quantity: 1, note: 'በ29,500 ይሆናል?', created_at: ago(4) });
+  const t2 = addThread(mine, people.dawit);
+  addResponse(t2, people.dawit, { type: 'price_offer', amount: 30500, quantity: 1, created_at: ago(2) });
+}
+
+const priceRows = [
+  ['goods-construction', 'ሲሚንቶ (ዳንጎቴ 42.5)', 'ኩንታል', 1650, 1640, 'መርካቶ'],
+  ['goods-construction', 'ብረት 12ሚሜ', 'ኪሎ', 128, 126, 'መርካቶ'],
+  ['goods-construction', 'አሸዋ', 'ሜ³', 2400, 2350, 'ቃሊቲ'],
+  ['wholesale-food', 'ጤፍ ነጭ (ማኛ)', 'ኩንታል', 16500, 16400, 'እህል በረንዳ'],
+  ['wholesale-food', 'ዘይት 5 ሊትር', 'ጀሪካን', 1450, 1460, 'መርካቶ'],
+  ['goods-church', 'ጧፍ (100 ፍሬ)', 'እሽግ', 1800, 1750, 'መርካቶ'],
+  ['goods-church', 'እጣን', 'ኪሎ', 950, 940, 'መርካቶ'],
+].map(([category, item, unit, latest_price, median_7d, market]) =>
+  ({ category, item, unit, latest_price, median_7d, market, observed_on: new Date().toISOString().slice(0, 10) }));
+
+const FEE = 4.5, LIMIT = 75000;
+const fail = m => { throw new Error(m); };
+const view = p => ({ ...p, mine: p.author.id === ME.id });
+const other = th => (th.author.id === ME.id ? th.responder : th.author);
+const rank = { member: 1, seller: 2, organisation: 3 };
+
+let verification = { status: 'approved', level: 'seller', parish: P1 };
+
+// ---------- map sample data (invented) ----------
+const place = (owner, o) => ({ id: id('pl'), owner_id: owner.id, kind: 'business', verified_level: owner.level, avg_rating: owner.rating,
+  live_posts: posts.filter(p => p.author.id === owner.id && p.status === 'live').length, city: 'Addis Ababa', about: '', ...o });
+const places = [
+  place(people.almaz, { name: 'አልማዝ ኤሌክትሮኒክስ', category: 'goods-electronics', lat: 9.0336, lng: 38.7369, address: 'መርካቶ፣ ሸማ ተራ አጠገብ', phone: '0911000001', telegram: 'almaz_demo' }),
+  place(people.dawit, { name: 'ዳዊት የግንባታ እቃዎች', category: 'goods-construction', lat: 9.0255, lng: 38.7329, address: 'መርካቶ፣ ብረት ተራ', phone: '0911000002' }),
+  place(people.kidus, { name: 'ቅዱስ ትሬዲንግ — ጅምላ', category: 'wholesale-food', lat: 9.0290, lng: 38.7420, address: 'እህል በረንዳ', phone: '0911000003', telegram: 'kidus_trading_demo' }),
+  place(people.yonas, { name: 'ዮናስ የጾም ምግብ ቤት', kind: 'place', category: 'restaurants', lat: 9.0368, lng: 38.7525, address: 'ፒያሳ፣ ከቅዱስ ጊዮርጊስ አጠገብ', phone: '0911000004' }),
+  place(people.selam, { name: 'ሰላም ፀጉር ቤት', kind: 'place', category: 'salons', lat: 9.0060, lng: 38.7830, address: 'ቦሌ፣ ኤድና ሞል አካባቢ', phone: '0911000005', telegram: 'selam_salon_demo' }),
+  place(people.kidus, { name: 'ቅዱስ ኮስሜቲክስ', category: 'goods-cosmetics', lat: 9.0185, lng: 38.7615, address: 'ካዛንቺስ', phone: '0911000006' }),
+  place(people.yonas, { name: 'ዮናስ ኤሌክትሪክ ሥራዎች', category: 'trade-electrician', lat: 8.9985, lng: 38.7880, address: 'ቦሌ መድኃኔዓለም አካባቢ', phone: '0911000007' }),
+  place(people.dawit, { name: 'ጊዮርጊስ አልጋ ቤት', kind: 'place', category: 'lodging', lat: 12.0316, lng: 39.0412, city: 'Lalibela', address: 'ከቤተ ጊዮርጊስ 5 ደቂቃ', phone: '0911000008' }),
+  place(people.mfi, { name: 'ናሙና ማይክሮፋይናንስ ቅርንጫፍ', category: 'microfinance', lat: 9.0120, lng: 38.7520, address: 'ሜክሲኮ አደባባይ', phone: '0911000009' }),
+];
+// vehicles drive back and forth along a few Addis routes
+const routes = [
+  { who: people.dawit, title: 'ሞተር ዴሊቨሪ — አዲስ አበባ ውስጥ', category: 'delivery', pts: [[38.7369, 9.0336], [38.7525, 9.0368], [38.7615, 9.0185], [38.7830, 9.0060]] },
+  { who: people.kidus, title: 'አይሱዙ — ጭነት', category: 'freight', pts: [[38.7329, 9.0255], [38.7420, 9.0290], [38.7700, 9.0100], [38.8000, 8.9900]] },
+  { who: people.almaz, title: 'ሚኒባስ — ፒያሳ ↔ ቦሌ', category: 'passenger-transport', pts: [[38.7525, 9.0368], [38.7636, 9.0306], [38.7870, 8.9950]] },
+];
+function along(pts, period, offset = 0) {
+  const f = (((Date.now() / 1000 + offset) % period) / period) * 2;   // 0..2: there and back
+  const u = f <= 1 ? f : 2 - f, seg = Math.min(pts.length - 2, Math.floor(u * (pts.length - 1)));
+  const k = u * (pts.length - 1) - seg, a = pts[seg], b = pts[seg + 1];
+  return { lng: a[0] + (b[0] - a[0]) * k, lat: a[1] + (b[1] - a[1]) * k };
+}
+let myPosition = null;   // set when the demo user shares their real location
+
+// ---------- rides and parcels (simulated) ----------
+const FARES = { motorbike: [50, 30, 80], bajaj: [30, 15, 50], car: [100, 20, 150], minivan: [150, 28, 220], truck: [600, 60, 900] };
+const roadKm = (a, b) => {
+  const R = 6371, r = x => x * Math.PI / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)) * 1.3 * 100) / 100;
+};
+const fareFor = (c, km) => { const [b, k, m] = FARES[c]; return Math.max(m, Math.round((b + k * km) / 10) * 10); };
+const DEMO_DRIVER = { person: people.dawit, vehicle: { id: 'v-demo', class: 'car', plate: 'AA-2-A12345', make_model: 'Toyota Vitz', color: 'ነጭ' } };
+const trips = [];
+const myVehicles = [{ id: 'v-me', owner_id: ME.id, class: 'bajaj', plate: 'AA-3-B45678', make_model: 'TVS King', color: 'ሰማያዊ' }];
+let driver = { mode: null, vehicle_id: null, trip_id: null, pos: null };
+const mix = (a, b, k) => ({ lat: a.lat + (b.lat - a.lat) * k, lng: a.lng + (b.lng - a.lng) * k });
+// phases of a simulated trip, in seconds since it was requested
+const PH = { accept: 4, arrive: 22, start: 30 };
+function advance(tr) {
+  if (!tr.simulated || !['requested', 'accepted', 'arrived', 'in_progress'].includes(tr.status)) return tr;
+  const s = (Date.now() - tr.t0) / 1000, ride = Math.max(20, Math.min(60, tr.distance_km * 6));
+  const st = s < PH.accept ? 'requested' : s < PH.arrive ? 'accepted' : s < PH.start ? 'arrived' : s < PH.start + ride ? 'in_progress' : 'completed';
+  if (st !== 'requested' && !tr.driver) { tr.driver = DEMO_DRIVER.person; tr.vehicle = { ...DEMO_DRIVER.vehicle, class: tr.vehicle_class }; }
+  tr.status = st;
+  if (st === 'completed' && tr.deal_id) { const d = deals.find(x => x.id === tr.deal_id); if (d && d.status === 'paid') d.status = 'settled'; }
+  tr.ride = ride;
+  return tr;
+}
+function simPosition(tr) {
+  const s = (Date.now() - tr.t0) / 1000, from = { lat: tr.pickup_lat, lng: tr.pickup_lng }, to = { lat: tr.dropoff_lat, lng: tr.dropoff_lng };
+  const start = { lat: from.lat + 0.011, lng: from.lng + 0.008 };
+  if (tr.status === 'accepted') return mix(start, from, Math.min(1, (s - PH.accept) / (PH.arrive - PH.accept)));
+  if (tr.status === 'arrived') return from;
+  if (tr.status === 'in_progress') return mix(from, to, Math.min(1, (s - PH.start) / tr.ride));
+  return null;
+}
+const tripView = tr => {
+  advance(tr);
+  const role = tr.customer.id === ME.id ? 'customer' : 'driver';
+  const pub = p => p && { id: p.id, name: p.name, level: p.level, rating: p.rating, parish: p.parish, telegram: p.id === 'u-dawit' ? 'dawit_demo' : null };
+  return { ...tr, role, customer: pub(tr.customer), driver: pub(tr.driver), pin: role === 'customer' ? tr.pin : null,
+           code: role === 'customer' ? tr.code : null, demo_pin: role === 'driver' ? tr.pin : null, demo_code: role === 'driver' ? tr.code : null,
+           needs_code: tr.kind === 'parcel' && (!!tr.code || !!tr.deal_id), my_rating: role === 'customer' ? tr.customer_rating : tr.driver_rating };
+};
+const SAMPLE_REQUESTS = [
+  { kind: 'ride', from: [9.0368, 38.7525, 'ፒያሳ — ጊዮርጊስ'], to: [9.0060, 38.7830, 'ቦሌ — ኤድና ሞል'], who: people.selam, payment: 'cash' },
+  { kind: 'parcel', from: [9.0336, 38.7369, 'መርካቶ — ሸማ ተራ'], to: [9.0185, 38.7615, 'ካዛንቺስ'], who: people.almaz, payment: 'mobile', note: 'ልብስ' },
+  { kind: 'ride', from: [9.0306, 38.7636, 'ቅድስት ሥላሴ'], to: [9.0120, 38.7520, 'ሜክሲኮ'], who: people.kidus, payment: 'cash' },
+];
+
+export const demo = {
+  isDemo: true,
+  sharing: null,
+
+  // ---- rides and parcels ----
+  async quoteTrip(kind, from, to) {
+    const km = roadKm(from, to);
+    const classes = kind === 'ride' ? ['bajaj', 'car', 'minivan'] : ['motorbike', 'bajaj', 'car', 'truck'];
+    return { distance_km: km, options: classes.map(c => ({ class: c, fare: fareFor(c, km) })) };
+  },
+  async requestTrip(o) {
+    if (verification.status !== 'approved') fail('get verified by your parish before requesting a trip');
+    if (trips.some(x => x.customer.id === ME.id && ['requested', 'accepted', 'arrived', 'in_progress'].includes(advance(x).status))) fail('you already have an active trip');
+    if (!(o.pickup_lat && o.dropoff_lat)) fail('choose the pickup and the destination');
+    const km = roadKm({ lat: o.pickup_lat, lng: o.pickup_lng }, { lat: o.dropoff_lat, lng: o.dropoff_lng });
+    if (km < 0.2) fail('pickup and destination are the same place');
+    if (o.kind === 'ride' && !['bajaj', 'car', 'minivan'].includes(o.vehicle_class)) fail('that vehicle does not carry passengers');
+    const deal = o.deal_id ? deals.find(x => x.id === o.deal_id) : null;
+    const tr = { id: id('tr'), kind: o.kind, customer: ME, driver: null, vehicle: null, vehicle_class: o.vehicle_class,
+      pickup_lat: o.pickup_lat, pickup_lng: o.pickup_lng, pickup_label: o.pickup_label || '', dropoff_lat: o.dropoff_lat, dropoff_lng: o.dropoff_lng,
+      dropoff_label: o.dropoff_label || '', distance_km: km, fare: fareFor(o.vehicle_class, km), payment: o.payment || 'cash',
+      deal_id: deal?.id ?? null, parcel_note: o.parcel_note || '', recipient_phone: o.recipient_phone || '', status: 'requested',
+      requested_at: new Date().toISOString(), t0: Date.now(), simulated: true,
+      pin: o.kind === 'ride' ? String(1000 + Math.floor(Math.random() * 9000)) : null,
+      code: o.kind === 'parcel' && !deal ? String(100000 + Math.floor(Math.random() * 900000)) : null };
+    trips.push(tr);
+    return tr.id;
+  },
+  async getTrip(tid) { const tr = trips.find(x => x.id === tid); return tr ? tripView(tr) : null; },
+  async activeTrip() { const tr = trips.find(x => x.customer.id === ME.id && ['requested', 'accepted', 'arrived', 'in_progress'].includes(advance(x).status)); return tr ? tripView(tr) : null; },
+  async listTrips() { return trips.filter(x => x.customer.id === ME.id || x.driver?.id === ME.id).map(tripView).sort((a, b) => b.requested_at.localeCompare(a.requested_at)); },
+  async tripPosition(tid) {
+    const tr = trips.find(x => x.id === tid);
+    if (!tr) return null;
+    advance(tr);
+    if (tr.driver?.id === ME.id) return driver.pos ? { ...driver.pos, display_name: ME.name, vehicle_class: tr.vehicle_class, updated_at: new Date().toISOString() } : null;
+    const p = simPosition(tr);
+    return p && { ...p, display_name: tr.driver?.name, vehicle_class: tr.vehicle_class, updated_at: new Date().toISOString() };
+  },
+  async cancelTrip(tid) {
+    const tr = trips.find(x => x.id === tid) ?? fail('trip not found');
+    advance(tr);
+    if (tr.customer.id === ME.id) {
+      if (!['requested', 'accepted', 'arrived'].includes(tr.status)) fail('this trip can no longer be cancelled');
+      tr.status = 'cancelled'; tr.simulated = false; return 'cancelled';
+    }
+    if (tr.driver?.id === ME.id) { tr.status = 'requested'; tr.driver = null; driver.mode = 'online'; driver.trip_id = null; tr.simulated = false; return 'requested'; }
+    fail('not your trip');
+  },
+  async rateTrip(tid, rating) {
+    const tr = trips.find(x => x.id === tid) ?? fail('trip not found');
+    if (advance(tr).status !== 'completed') fail('you can rate once the trip is complete');
+    if (tr.customer.id === ME.id) { if (tr.customer_rating) fail('you have already rated this trip'); tr.customer_rating = rating; }
+    else { if (tr.driver_rating) fail('you have already rated this trip'); tr.driver_rating = rating; }
+    return true;
+  },
+  // driver side
+  async myVehicles() { return myVehicles; },
+  async addVehicle(v) {
+    if (!v.plate || v.plate.length < 3) fail('plate number is too short');
+    if (myVehicles.some(x => x.plate === v.plate)) fail('that plate is already registered');
+    myVehicles.push({ id: id('v'), owner_id: ME.id, ...v }); return true;
+  },
+  async driverState() { return driver.mode ? { mode: driver.mode, vehicle_id: driver.vehicle_id, trip_id: driver.trip_id } : null; },
+  async goOnline(vid) {
+    if (!['seller', 'organisation'].includes(verification.status === 'approved' ? verification.level : '')) fail('drivers need seller-level verification from their parish');
+    if (!myVehicles.some(v => v.id === vid)) fail('that vehicle is not yours');
+    driver = { mode: 'online', vehicle_id: vid, trip_id: null, pos: driver.pos ?? { lat: 9.0350, lng: 38.7550 } };
+    return true;
+  },
+  async goOffline() { driver = { mode: null, vehicle_id: null, trip_id: null, pos: null }; return true; },
+  async openTrips() {
+    if (driver.mode !== 'online') return [];
+    const cls = myVehicles.find(v => v.id === driver.vehicle_id)?.class;
+    for (const r of SAMPLE_REQUESTS) {               // keep a few sample requests waiting
+      if (trips.some(x => x.sample === r && x.status === 'requested')) continue;
+      const from = { lat: r.from[0], lng: r.from[1] }, to = { lat: r.to[0], lng: r.to[1] }, km = roadKm(from, to);
+      trips.push({ id: id('tr'), sample: r, kind: r.kind, customer: r.who, driver: null, vehicle: null, vehicle_class: cls,
+        pickup_lat: from.lat, pickup_lng: from.lng, pickup_label: r.from[2], dropoff_lat: to.lat, dropoff_lng: to.lng, dropoff_label: r.to[2],
+        distance_km: km, fare: fareFor(cls, km), payment: r.payment, deal_id: null, parcel_note: r.note ?? '', recipient_phone: '0911000010',
+        status: 'requested', requested_at: new Date().toISOString(), simulated: false,
+        pin: r.kind === 'ride' ? String(1000 + Math.floor(Math.random() * 9000)) : null,
+        code: r.kind === 'parcel' ? String(100000 + Math.floor(Math.random() * 900000)) : null });
+    }
+    const here = driver.pos ?? { lat: 9.035, lng: 38.755 };
+    return trips.filter(x => x.status === 'requested' && x.customer.id !== ME.id && x.sample)
+      .map(x => ({ ...x, vehicle_class: cls, fare: fareFor(cls, x.distance_km), away_km: Math.round(roadKm(here, { lat: x.pickup_lat, lng: x.pickup_lng }) / 1.3 * 10) / 10 }));
+  },
+  async acceptTrip(tid) {
+    if (driver.mode !== 'online') fail('go online first');
+    const tr = trips.find(x => x.id === tid);
+    if (!tr || tr.status !== 'requested') fail('someone else took this trip, or it expired');
+    const v = myVehicles.find(x => x.id === driver.vehicle_id);
+    Object.assign(tr, { status: 'accepted', driver: ME, vehicle: v, vehicle_class: v.class, fare: fareFor(v.class, tr.distance_km) });
+    driver.mode = 'trip'; driver.trip_id = tid; return true;
+  },
+  async tripArrived(tid) { const tr = trips.find(x => x.id === tid); if (tr?.driver?.id !== ME.id || tr.status !== 'accepted') fail('this trip is not waiting for you to arrive'); tr.status = 'arrived'; return true; },
+  async startTrip(tid, pin) {
+    const tr = trips.find(x => x.id === tid);
+    if (tr?.driver?.id !== ME.id || !['accepted', 'arrived'].includes(tr.status)) fail('this trip cannot start now');
+    if (tr.kind === 'ride' && pin !== tr.pin) fail('wrong PIN — ask the rider for the 4-digit PIN');
+    tr.status = 'in_progress'; return true;
+  },
+  async completeTrip(tid, code) {
+    const tr = trips.find(x => x.id === tid);
+    if (tr?.driver?.id !== ME.id || tr.status !== 'in_progress') fail('start the trip first');
+    if (tr.kind === 'parcel' && tr.code && code !== tr.code) fail('wrong code — ask the recipient for the 6-digit code');
+    tr.status = 'completed'; tr.completed_at = new Date().toISOString(); driver.mode = 'online'; driver.trip_id = null; return true;
+  },
+  async driverSummary() {
+    const done = trips.filter(x => x.driver?.id === ME.id && x.status === 'completed');
+    const sum = a => a.reduce((n, x) => n + x.fare, 0);
+    return { trips_today: done.length, fares_today: sum(done), commission_owed: Math.round(sum(done.filter(x => x.payment === 'cash')) * 0.1 * 100) / 100 };
+  },
+
+  async mapPlaces({ category, mine } = {}) {
+    let out = places;
+    if (mine) out = out.filter(p => p.owner_id === ME.id);
+    if (category) out = out.filter(p => p.category === category || catBySlug[p.category]?.parent === category);
+    return out;
+  },
+  async mapChurches() {
+    return PARISHES.map(p => ({ id: p.id, name_am: p.am, name_en: p.en, city: p.city, lat: p.lat, lng: p.lng, is_active: true,
+                                pickup_am: 'የሰንበት ት/ቤት ቢሮ', pickup_en: 'Sunday school office' }));
+  },
+  async liveVehicles() {
+    const list = routes.map((r, i) => ({ profile_id: r.who.id + '-v', mode: 'public', post_id: posts.find(p => p.category === r.category)?.id ?? null,
+      title: r.title, category: r.category, display_name: r.who.name, speed_kmh: 22 + i * 7, updated_at: new Date().toISOString(),
+      ...along(r.pts, 240 + i * 60, i * 50) }));
+    if (driver.pos && driver.mode) list.push({ profile_id: ME.id + '-drv', mode: 'online', title: ME.name, display_name: ME.name,
+      vehicle_class: myVehicles.find(v => v.id === driver.vehicle_id)?.class, ...driver.pos, updated_at: new Date().toISOString() });
+    if (myPosition && this.sharing?.postId) {
+      const p = posts.find(x => x.id === this.sharing.postId);
+      list.push({ profile_id: ME.id, mode: 'public', post_id: p?.id, title: p?.title, category: p?.category, display_name: ME.name, ...myPosition });
+    }
+    return list;
+  },
+  async dealPosition(did) {
+    const d = deals.find(x => x.id === did);
+    if (!d || !['agreed', 'paid'].includes(d.status)) return null;
+    if (d.provider.id === ME.id) return myPosition && this.sharing?.dealId === did ? { ...myPosition, display_name: ME.name, mode: 'deal' } : null;
+    if (d.status !== 'paid') return null;
+    // the sample seller drives from their shop to the church pickup point
+    const from = places.find(p => p.owner_id === d.provider.id) ?? { lng: 38.7369, lat: 9.0336 };
+    const to = PARISHES[0];
+    return { ...along([[from.lng, from.lat], [38.7500, 9.0330], [to.lng, to.lat]], 180), display_name: d.provider.name, mode: 'deal',
+             speed_kmh: 25, updated_at: new Date().toISOString() };
+  },
+  async savePlace(o) {
+    if (verification.status !== 'approved') fail('get verified by your parish before adding a place');
+    if (!(o.lat >= -90 && o.lat <= 90 && o.lng >= -180 && o.lng <= 180)) fail('choose the location on the map');
+    if (!o.name) fail('a name is required');
+    if (o.phone && !/^\+?[0-9 ]{7,16}$/.test(o.phone)) fail('phone must be digits');
+    const tg = (o.telegram || '').replace(/^@/, '');
+    if (tg && !/^[A-Za-z0-9_]{4,32}$/.test(tg)) fail('telegram username is not valid');
+    const fields = { name: o.name, kind: o.kind || 'business', category: o.category, lat: o.lat, lng: o.lng, address: o.address || '',
+                     phone: o.phone || null, telegram: tg || null, about: o.about || '' };
+    const existing = o.page_id && places.find(p => p.id === o.page_id);
+    if (existing) { if (existing.owner_id !== ME.id) fail('that place is not yours'); Object.assign(existing, fields); return existing.id; }
+    const p = place(ME, fields); p.verified_level = verification.level; places.push(p); return p.id;
+  },
+  async startSharing({ mode, deal, post: pid }) {
+    if (mode === 'deal') {
+      const d = deals.find(x => x.id === deal);
+      if (!d || d.provider.id !== ME.id) fail('only the person delivering can share their location');
+    } else {
+      const p = posts.find(x => x.id === pid);
+      if (!p || p.author.id !== ME.id || !['delivery', 'transport'].includes(catBySlug[p.category].pack)) fail('only live delivery or transport offers can be shown on the map');
+    }
+    myPosition = null; return true;
+  },
+  async reportPosition(pos) { myPosition = { ...pos, updated_at: new Date().toISOString() }; if (driver.mode) driver.pos = { lat: pos.lat, lng: pos.lng }; return true; },
+  async stopSharing() { myPosition = null; return true; },
+  async me() { return { id: ME.id, name: ME.name, level: verification.status === 'approved' ? verification.level : null, parish: ME.parish, pendingVerification: verification.status === 'pending' }; },
+  async signIn() { return true; },
+  async signOut() { return true; },
+  async parishes() { return PARISHES; },
+
+  async listPosts({ door, direction, category, q, authorId, limit = 40 } = {}) {
+    let out = posts.filter(p => p.status === 'live' || p.author.id === ME.id);
+    if (door) out = out.filter(p => catBySlug[p.category].door === door);
+    if (direction) out = out.filter(p => p.direction === direction);
+    if (category) out = out.filter(p => p.category === category || catBySlug[p.category].parent === category);
+    if (authorId) out = out.filter(p => p.author.id === authorId);
+    if (q) { const s = q.toLowerCase(); out = out.filter(p => (p.title + ' ' + p.body).toLowerCase().includes(s)); }
+    return out.sort((a, b) => (b.boosted - a.boosted) || b.created_at.localeCompare(a.created_at)).slice(0, limit).map(view);
+  },
+
+  async getPost(pid) {
+    const p = posts.find(x => x.id === pid);
+    if (!p) return null;
+    const v = view(p);
+    v.typical = priceRows.find(r => r.category === p.category) ?? null;
+    if (v.mine) {
+      v.threads = threads.filter(th => th.post.id === pid).map(th => {
+        const rs = responses.filter(r => r.thread === th);
+        const card = [...rs].reverse().find(r => r.type !== 'message' && r.sender.id !== ME.id);
+        return { id: th.id, other: th.responder, card: card && { id: card.id, type: card.type, amount: card.amount, status: card.status }, last_at: th.last_at };
+      });
+    } else {
+      v.myThread = threads.find(th => th.post.id === pid && th.responder.id === ME.id)?.id ?? null;
+    }
+    return v;
+  },
+
+  async createPost(o) {
+    const cat = catBySlug[o.category] ?? fail('unknown category');
+    const kind = cat.kind, lvl = rank[verification.status === 'approved' ? verification.level : ''] ?? 0;
+    const need = (kind === 'finance' && o.direction === 'offer') ? 3 : (o.direction === 'offer' && kind !== 'work') ? 2 : 1;
+    if (lvl < need) fail('verification level too low to post this');
+    if (!o.title || o.title.trim().length < 3) fail('title is too short');
+    const p = post(ME, {
+      category: o.category, direction: o.direction, title: o.title.trim(), body: o.body ?? '', h: 0,
+      price_min: o.price_min ?? null, quantity: o.quantity ?? null, unit: o.unit || null, min_order: o.min_order ?? null,
+      price_tiers: o.price_tiers ?? null, sealed: !!o.sealed, closes_at: o.closes_at ?? null, city: o.city || 'Addis Ababa',
+      slots: (o.slots ?? []).map(s => ({ id: id('s'), booked: 0, ...s })), status: 'live',   // the demo skips review
+    });
+    posts.unshift(p);
+    return p.id;
+  },
+
+  async respond({ post: pid, thread: tid, type = 'message', amount = null, quantity = null, note = '', slot = null }) {
+    const p = posts.find(x => x.id === pid) ?? fail('post not found');
+    let th;
+    if (p.author.id === ME.id) {
+      th = threads.find(x => x.id === tid) ?? fail('choose which conversation to reply in');
+    } else {
+      if (verification.status !== 'approved') fail('get verified by your parish before responding');
+      th = addThread(p, ME);
+    }
+    if (type !== 'message' && p.author.id !== ME.id && type !== cardFor(p)) fail('wrong kind of response for this post');
+    let amt = amount;
+    if (slot) {
+      const s = p.slots.find(x => x.id === slot) ?? fail('slot not found');
+      if (s.booked + (quantity ?? 1) > s.capacity) fail('not enough places left');
+      amt = amt ?? s.price * (quantity ?? 1);
+    }
+    addResponse(th, ME, { type, amount: amt, quantity, note, slot });
+    // the demo counterpart answers a card so the flow can be followed end to end
+    if (type !== 'message' && p.author.id !== ME.id && !p.sealed && p.kind !== 'finance') {
+      const r = responses[responses.length - 1];
+      setTimeout(() => { try { acceptInternal(r, p.author); } catch { /* ignore */ } }, 50);
+    }
+    return th.id;
+  },
+
+  async listThreads() {
+    return threads.filter(th => [th.author.id, th.responder.id].includes(ME.id))
+      .sort((a, b) => b.last_at.localeCompare(a.last_at))
+      .map(th => {
+        const rs = responses.filter(r => r.thread === th);
+        const last = rs[rs.length - 1];
+        return { id: th.id, post_id: th.post.id, post_title: th.post.title, other: other(th), last_at: th.last_at,
+                 last_text: last ? (last.note || (last.amount != null ? String(last.amount) : last.type)) : '',
+                 last_type: last?.type ?? 'message',
+                 open_cards: rs.filter(r => r.type !== 'message' && r.sender.id !== ME.id && r.status === 'sent').length };
+      });
+  },
+
+  async getThread(tid) {
+    const th = threads.find(x => x.id === tid);
+    if (!th) return null;
+    const iAmAuthor = th.author.id === ME.id;
+    const sealedClosed = !th.post.sealed || (th.post.closes_at && new Date(th.post.closes_at) <= new Date());
+    return {
+      id: th.id, post: view(th.post), other: other(th), iAmAuthor,
+      responses: responses.filter(r => r.thread === th && (r.sender.id === ME.id || r.type !== 'bid' || sealedClosed))
+        .map(r => ({ id: r.id, mine: r.sender.id === ME.id, type: r.type, amount: r.amount, quantity: r.quantity,
+                     note: r.note, status: r.status, created_at: r.created_at,
+                     deal: deals.find(d => d.response === r)?.id ?? null })),
+    };
+  },
+
+  async acceptResponse(rid) {
+    const r = responses.find(x => x.id === rid) ?? fail('response not found');
+    return acceptInternal(r, ME);
+  },
+  async declineResponse(rid) {
+    const r = responses.find(x => x.id === rid) ?? fail('response not found');
+    if (r.sender.id === ME.id) fail('only the recipient can do that');
+    r.status = 'declined'; return true;
+  },
+
+  async listDeals() {
+    return deals.filter(d => [d.payer.id, d.provider.id].includes(ME.id))
+      .sort((a, b) => b.created_at.localeCompare(a.created_at)).map(dealView);
+  },
+  async getDeal(did) {
+    const d = deals.find(x => x.id === did);
+    if (!d) return null;
+    const tr = trips.find(x => x.deal_id === did && ['requested', 'accepted', 'arrived', 'in_progress', 'completed'].includes(advance(x).status));
+    return { ...dealView(d), trip: tr ? { id: tr.id, status: tr.status, vehicle_class: tr.vehicle_class } : null };
+  },
+
+  async pay(did) {
+    const d = deals.find(x => x.id === did) ?? fail('deal not found');
+    if (d.payer.id !== ME.id || d.payment_mode !== 'protected' || d.status !== 'agreed') fail('this deal is not awaiting payment');
+    d.status = 'paid'; d.code = String(Math.floor(100000 + Math.random() * 900000));
+    return { mode: 'demo' };
+  },
+  async confirmReceipt(did) {
+    const d = deals.find(x => x.id === did) ?? fail('deal not found');
+    if (d.payer.id !== ME.id) fail('only the buyer can confirm receipt');
+    if (d.payment_mode === 'protected' && d.status !== 'paid') fail('nothing to confirm yet');
+    d.status = 'settled'; return true;                     // the demo pays out instantly
+  },
+  async handover(did, code) {
+    const d = deals.find(x => x.id === did) ?? fail('deal not found');
+    if (d.provider.id !== ME.id) fail('only the seller can record a handover');
+    if (d.status !== 'paid') fail('this deal is not waiting for handover');
+    if (code !== d.code) fail('wrong code');
+    d.status = 'settled'; return true;
+  },
+  async openDispute(did, reason) {
+    const d = deals.find(x => x.id === did) ?? fail('deal not found');
+    if (d.status !== 'paid') fail('a dispute can be opened only while the payment is held');
+    d.status = 'disputed'; d.dispute = { status: 'open', reason }; return true;
+  },
+  async review(did, rating) {
+    const d = deals.find(x => x.id === did) ?? fail('deal not found');
+    if (d.status !== 'settled') fail('you can review once the deal is complete');
+    if (reviewsBy[did]) fail('you have already reviewed this deal');
+    if (!(rating >= 1 && rating <= 5)) fail('choose 1 to 5');
+    reviewsBy[did] = true; return true;
+  },
+
+  async prices() { return priceRows; },
+
+  async getPage(pid) {
+    const person = Object.values(people).find(x => x.id === pid);
+    if (!person) return null;
+    return { ...person, level: person.id === ME.id ? (await this.me()).level : person.level,
+             posts: (await this.listPosts({ authorId: pid })),
+             reviewList: person.reviews ? [
+               { rating: 5, comment: 'እንደተገለጸው ነው። በሰዓቱ አስረክቧል።', role: 'provider', at: ago(90) },
+               { rating: 4, comment: 'ጥሩ ነው።', role: 'provider', at: ago(300) }] : [] };
+  },
+
+  async requestVerification({ parish, level, idLast4 }) {
+    if (level !== 'member' && !(idLast4 && idLast4.length >= 4)) fail('an ID type and its last 4 characters are required for this level');
+    verification = { status: 'pending', level, parish: PARISHES.find(p => p.id === parish) ?? P1 };
+    return true;
+  },
+};
+
+function acceptInternal(r, actor) {
+  if (r.type === 'message') fail('a plain message cannot be accepted');
+  if (r.status !== 'sent') fail('this response is no longer open');
+  if (r.sender.id === actor.id) fail('only the other party can accept');
+  const th = r.thread, p = th.post;
+  if (p.sealed && !(p.closes_at && new Date(p.closes_at) <= new Date())) fail('bids can be accepted only after bidding closes');
+  const provider = p.direction === 'offer' ? th.author : th.responder;
+  const payer = p.direction === 'offer' ? th.responder : th.author;
+  const qty = r.quantity ?? 1;
+  const amount = r.amount ?? (p.price_min != null ? p.price_min * qty : null);
+  const mode = ['work', 'finance'].includes(p.kind) || !amount ? 'none' : amount > LIMIT ? 'direct' : 'protected';
+  if (r.slot) {
+    const s = p.slots.find(x => x.id === r.slot);
+    if (s.booked + qty > s.capacity) fail('not enough places left');
+    s.booked += qty;
+  }
+  if (p.kind === 'goods' && p.direction === 'offer' && p.mode === 'sell' && p.quantity != null) {
+    if (p.quantity < qty) fail('not enough in stock');
+    p.quantity -= qty; if (p.quantity <= 0) p.status = 'closed';
+  }
+  r.status = 'accepted';
+  const d = { id: id('d'), response: r, post: p, payer, provider, kind: p.kind, amount, quantity: qty,
+              platform_fee: mode === 'protected' ? Math.round(amount * FEE) / 100 : 0, payment_mode: mode,
+              status: 'agreed', created_at: new Date().toISOString(), code: null, dispute: null };
+  deals.push(d);
+  return d.id;
+}
+
+function dealView(d) {
+  const role = d.payer.id === ME.id ? 'payer' : 'provider';
+  return { id: d.id, title: d.post.title, post_id: d.post.id, kind: d.kind, amount: d.amount, platform_fee: d.platform_fee,
+           quantity: d.quantity, payment_mode: d.payment_mode, status: d.status, role,
+           other: role === 'payer' ? d.provider : d.payer, code: role === 'payer' ? d.code : null,
+           pickup: d.kind === 'goods' ? { am: 'የሰንበት ት/ቤት ቢሮ', en: 'Sunday school office' } : null,
+           created_at: d.created_at, reviewed: !!reviewsBy[d.id], dispute: d.dispute };
+}
