@@ -284,3 +284,9 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .sharing-bar { position: fixed; left: 50%; transform: translateX(-50%); bottom: 76px; z-index: 7; display: flex; gap: 10px; align-items: center; background: var(--surface); border: 1px solid var(--green); color: var(--text); padding: 6px 8px 6px 14px; border-radius: 999px; font-size: .84rem; box-shadow: var(--shadow); max-width: calc(100% - 32px); }
 
 @media (prefers-reduced-motion: no-preference) { .card, .door, .btn, .tab, .quick a { transition: border-color .15s, filter .15s; } }
+
+/* first load, before the scripts arrive */
+.loading { display: grid; justify-items: center; gap: 12px; padding: 22vh 16px 0; color: var(--muted); font-size: .9rem; }
+.loading svg { width: 52px; height: 52px; color: var(--rubric); }
+@media (prefers-reduced-motion: no-preference) { .loading svg { animation: breathe 1.6s ease-in-out infinite; } }
+@keyframes breathe { 50% { opacity: .35; transform: scale(.94); } }
