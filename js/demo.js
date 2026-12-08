@@ -1,6 +1,8 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
 import { PARISHES, catBySlug, cardFor } from './categories.js';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js';
+import { applyFilters } from './filters.js';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -24,19 +26,19 @@ const ME = people.me;
 const post = (author, o) => ({
   id: id('p'), author, direction: 'offer', kind: catBySlug[o.category].kind, body: '', negotiable: true,
   mode: 'sell', sealed: false, status: 'live', city: 'Addis Ababa', boosted: false, created_at: ago(o.h ?? 5),
-  slots: [], quantity: null, unit: null, min_order: null, price_tiers: null, price_min: null, closes_at: null, ...o,
+  slots: [], quantity: null, unit: null, min_order: null, price_tiers: null, price_min: null, closes_at: null, attrs: {}, ...o,
 });
 
 const posts = [
-  post(people.almaz, { category: 'goods-electronics', title: 'ሳምሰንግ A14 — ንጹህ፣ ከነካርቶኑ', price_min: 14500, quantity: 2, boosted: true, h: 2,
+  post(people.almaz, { category: 'goods-electronics', title: 'ሳምሰንግ A14 — ንጹህ፣ ከነካርቶኑ', price_min: 14500, quantity: 2, boosted: true, h: 2, attrs: { condition: 'used' },
     body: '128GB፣ 6 ወር ያገለገለ። በቅድስት ሥላሴ ቤተ ክርስቲያን መረከብ ይቻላል።' }),
   post(people.dawit, { category: 'goods-construction', title: 'ሲሚንቶ ዳንጎቴ 42.5', price_min: 1650, unit: 'ኩንታል', quantity: 400, min_order: 10, h: 6,
     price_tiers: [{ from: 10, price: 1620 }, { from: 100, price: 1580 }], body: 'ለጅምላ ገዢዎች ቅናሽ አለ። ማድረስ ይቻላል።' }),
-  post(people.almaz, { category: 'goods-clothing', title: 'የሐበሻ ቀሚስ — የእጅ ጥልፍ', price_min: 6800, quantity: 5, h: 20 }),
+  post(people.almaz, { category: 'goods-clothing', title: 'የሐበሻ ቀሚስ — የእጅ ጥልፍ', price_min: 6800, quantity: 5, h: 20, attrs: { condition: 'new' } }),
   post(people.yonas, { category: 'goods-church', title: 'ጧፍ — የንብ ሰም፣ 100 ፍሬ', price_min: 1800, unit: 'እሽግ', quantity: 60, min_order: 5, h: 9,
     price_tiers: [{ from: 5, price: 1700 }, { from: 20, price: 1600 }] }),
-  post(people.kidus, { category: 'goods-cosmetics', title: 'ሻምፖ እና ኮንዲሽነር — የተለያዩ ዓይነቶች', price_min: 450, quantity: 200, h: 30 }),
-  post(people.dawit, { category: 'vehicles', title: 'Toyota Vitz 2008 — አውቶማቲክ', price_min: 1450000, h: 40,
+  post(people.kidus, { category: 'goods-cosmetics', title: 'ሻምፖ እና ኮንዲሽነር — የተለያዩ ዓይነቶች', price_min: 450, quantity: 200, h: 30, attrs: { condition: 'new' } }),
+  post(people.dawit, { category: 'vehicles', title: 'Toyota Vitz 2008 — አውቶማቲክ', price_min: 1450000, h: 40, attrs: { condition: 'used' },
     body: 'ሊብሬ በአረጋጋጭ ታይቷል። ለማየት ቀጠሮ ይያዙ።', attest: 'vehicle_book_sighted' }),
   post(people.kidus, { category: 'property', title: 'ባለ 2 መኝታ ኮንዶሚኒየም — ኪራይ፣ ሰሚት', price_min: 28000, mode: 'rent', unit: 'ወር', h: 50 }),
 
@@ -72,12 +74,13 @@ const posts = [
 ];
 
 // one of the demo user's own posts, with responses waiting
-const mine = post(ME, { category: 'goods-electronics', title: 'Lenovo ላፕቶፕ i5 — 8GB', price_min: 32000, quantity: 1, h: 14 });
+const mine = post(ME, { category: 'goods-electronics', title: 'Lenovo ላፕቶፕ i5 — 8GB', price_min: 32000, quantity: 1, h: 14, attrs: { condition: 'used' } });
 posts.unshift(mine);
 
 const threads = [];
 const responses = [];
 const deals = [];
+const favorites = new Set();
 const reviewsBy = {};      // dealId -> true once the demo user has reviewed
 
 function addThread(p, responder) {
@@ -147,13 +150,15 @@ function along(pts, period, offset = 0) {
 let myPosition = null;   // set when the demo user shares their real location
 
 // ---------- rides and parcels (simulated) ----------
-const FARES = { motorbike: [50, 30, 80], bajaj: [30, 15, 50], car: [100, 20, 150], minivan: [150, 28, 220], truck: [600, 60, 900] };
 const roadKm = (a, b) => {
   const R = 6371, r = x => x * Math.PI / 180;
   const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lng - a.lng) / 2) ** 2;
   return Math.round(2 * R * Math.asin(Math.sqrt(h)) * 1.3 * 100) / 100;
 };
-const fareFor = (c, km) => { const [b, k, m] = FARES[c]; return Math.max(m, Math.round((b + k * km) / 10) * 10); };
+// 100 ETB per km for every class (same rule as the database 'fares' setting)
+const fareFor = (_c, km) => fareKm(km);
+// trust the map's road distance only if it is plausible (same rule as private.trip_km)
+const tripKm = (a, b, routeKm) => { const crow = distKm(a, b); return routeKm != null && routeKm >= crow && routeKm <= Math.max(crow * 2.5, crow + 1) ? Math.round(routeKm * 100) / 100 : Math.round(crow * ROAD_FACTOR * 100) / 100; };
 const DEMO_DRIVER = { person: people.dawit, vehicle: { id: 'v-demo', class: 'car', plate: 'AA-2-A12345', make_model: 'Toyota Vitz', color: 'ነጭ' } };
 const trips = [];
 const myVehicles = [{ id: 'v-me', owner_id: ME.id, class: 'bajaj', plate: 'AA-3-B45678', make_model: 'TVS King', color: 'ሰማያዊ' }];
@@ -198,8 +203,8 @@ export const demo = {
   sharing: null,
 
   // ---- rides and parcels ----
-  async quoteTrip(kind, from, to) {
-    const km = roadKm(from, to);
+  async quoteTrip(kind, from, to, routeKm = null) {
+    const km = tripKm(from, to, routeKm);
     const classes = kind === 'ride' ? ['bajaj', 'car', 'minivan'] : ['motorbike', 'bajaj', 'car', 'truck'];
     return { distance_km: km, options: classes.map(c => ({ class: c, fare: fareFor(c, km) })) };
   },
@@ -207,7 +212,7 @@ export const demo = {
     if (verification.status !== 'approved') fail('get verified by your parish before requesting a trip');
     if (trips.some(x => x.customer.id === ME.id && ['requested', 'accepted', 'arrived', 'in_progress'].includes(advance(x).status))) fail('you already have an active trip');
     if (!(o.pickup_lat && o.dropoff_lat)) fail('choose the pickup and the destination');
-    const km = roadKm({ lat: o.pickup_lat, lng: o.pickup_lng }, { lat: o.dropoff_lat, lng: o.dropoff_lng });
+    const km = tripKm({ lat: o.pickup_lat, lng: o.pickup_lng }, { lat: o.dropoff_lat, lng: o.dropoff_lng }, o.route_km ?? null);
     if (km < 0.2) fail('pickup and destination are the same place');
     if (o.kind === 'ride' && !['bajaj', 'car', 'minivan'].includes(o.vehicle_class)) fail('that vehicle does not carry passengers');
     const deal = o.deal_id ? deals.find(x => x.id === o.deal_id) : null;
@@ -371,20 +376,23 @@ export const demo = {
   async signOut() { return true; },
   async parishes() { return PARISHES; },
 
-  async listPosts({ door, direction, category, q, authorId, limit = 40 } = {}) {
+  async listPosts({ door, direction, category, q, authorId, limit = 40, filters = null, ids = null } = {}) {
     let out = posts.filter(p => p.status === 'live' || p.author.id === ME.id);
     if (door) out = out.filter(p => catBySlug[p.category].door === door);
     if (direction) out = out.filter(p => p.direction === direction);
     if (category) out = out.filter(p => p.category === category || catBySlug[p.category].parent === category);
     if (authorId) out = out.filter(p => p.author.id === authorId);
+    if (ids) out = posts.filter(p => ids.includes(p.id) && p.status !== 'removed');
     if (q) { const s = q.toLowerCase(); out = out.filter(p => (p.title + ' ' + p.body).toLowerCase().includes(s)); }
-    return out.sort((a, b) => (b.boosted - a.boosted) || b.created_at.localeCompare(a.created_at)).slice(0, limit).map(view);
+    out = out.sort((a, b) => (b.boosted - a.boosted) || b.created_at.localeCompare(a.created_at));
+    return (filters ? applyFilters(out, filters) : out).slice(0, limit).map(view);
   },
 
   async getPost(pid) {
     const p = posts.find(x => x.id === pid);
     if (!p) return null;
     const v = view(p);
+    v.saved = favorites.has(p.id);
     v.typical = priceRows.find(r => r.category === p.category) ?? null;
     if (v.mine) {
       v.threads = threads.filter(th => th.post.id === pid).map(th => {
@@ -407,11 +415,21 @@ export const demo = {
     const p = post(ME, {
       category: o.category, direction: o.direction, title: o.title.trim(), body: o.body ?? '', h: 0,
       price_min: o.price_min ?? null, quantity: o.quantity ?? null, unit: o.unit || null, min_order: o.min_order ?? null,
-      price_tiers: o.price_tiers ?? null, sealed: !!o.sealed, closes_at: o.closes_at ?? null, city: o.city || 'Addis Ababa',
+      price_tiers: o.price_tiers ?? null, attrs: o.attrs ?? {}, sealed: !!o.sealed, closes_at: o.closes_at ?? null, city: o.city || 'Addis Ababa',
       slots: (o.slots ?? []).map(s => ({ id: id('s'), booked: 0, ...s })), status: 'live',   // the demo skips review
     });
     posts.unshift(p);
     return p.id;
+  },
+
+  // ---- favourites and closing (Jiji-style) ----
+  async favorites() { return this.listPosts({ ids: [...favorites] }); },
+  async toggleFavorite(pid) { if (favorites.has(pid)) { favorites.delete(pid); return false; } favorites.add(pid); return true; },
+  async markClosed(pid, reason) {
+    const p = posts.find(x => x.id === pid);
+    if (!p || p.author.id !== ME.id) fail('post not found or not yours');
+    if (!['sold_here', 'sold_elsewhere', 'filled', 'not_available'].includes(reason)) fail('choose a reason');
+    p.status = 'closed'; p.attrs = { ...p.attrs, closed_reason: reason }; return true;
   },
 
   async respond({ post: pid, thread: tid, type = 'message', amount = null, quantity = null, note = '', slot = null }) {

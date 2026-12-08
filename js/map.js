@@ -3,6 +3,7 @@
 // Map data © OpenStreetMap contributors — the attribution control must stay visible.
 import { placePopup, churchPopup, vehiclePopup } from './views.js';
 import { t } from './i18n.js';
+import { roadRoute, etaMinutes } from './geo.js';
 
 const LIB = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js';
 const CSS = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css';
@@ -36,6 +37,24 @@ const pinEl = (cls, text, label) => {
 };
 const BY_CLASS = { motorbike: '🛵', bajaj: '🛺', car: '🚗', minivan: '🚐', truck: '🚚' };
 const vehicleIcon = v => BY_CLASS[v.vehicle_class] ?? (v.category === 'passenger-transport' ? '🚌' : v.category === 'freight' ? '🚚' : v.mode === 'deal' ? '📦' : '🛵');
+
+// A route line: a wide light casing under a coloured line, like a road drawn in ink on vellum.
+function setLine(map, id, coords, color, dashed = false) {
+  const data = { type: 'Feature', geometry: { type: 'LineString', coordinates: coords }, properties: {} };
+  const src = map.getSource(id);
+  if (src) { src.setData(data); return; }
+  map.addSource(id, { type: 'geojson', data });
+  map.addLayer({ id: id + '-case', type: 'line', source: id, layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': '#ffffff', 'line-width': 8, 'line-opacity': dashed ? 0 : 0.9 } });
+  map.addLayer({ id, type: 'line', source: id, layout: { 'line-cap': 'round', 'line-join': 'round' },
+    paint: { 'line-color': color, 'line-width': dashed ? 3 : 5, ...(dashed ? { 'line-dasharray': [1.5, 1.5] } : {}) } });
+}
+const cssVar = (name, fb) => getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fb;
+const fitCoords = (maplibregl, map, coords, opts = {}) => {
+  if (!coords.length) return;
+  const b = coords.reduce((bb, c) => bb.extend(c), new maplibregl.LngLatBounds(coords[0], coords[0]));
+  map.fitBounds(b, { padding: 50, maxZoom: 15, ...opts });
+};
 
 // Mounts every [data-map] element on the page. Returns a cleanup function.
 export async function mountMaps(root, api) {
@@ -108,16 +127,21 @@ async function mountOne(el, api) {
         pins[which].on('dragend', () => setRoutePoint(form, which, pins[which].getLngLat()));
       } else pins[which].setLngLat(ll);
     };
+    const lineColor = cssVar('--indigo', '#24386b');
     const frame = () => {
       draw('from'); draw('to');
       const pts = Object.values(pins).map(m => m.getLngLat());
       if (pts.length === 2) map.fitBounds(new maplibregl.LngLatBounds(pts[0], pts[0]).extend(pts[1]), { padding: 50, maxZoom: 15 });
       else if (pts.length === 1) map.flyTo({ center: pts[0], zoom: 15 });
+      if (pts.length < 2 && map.getSource('route')) setLine(map, 'route', [], lineColor);
     };
-    frame();
-    map.on('click', e => { setRoutePoint(form, form.elements.target?.value === 'to' ? 'to' : 'from', e.lngLat); });
+    // the road line arrives after the router answers; fit the map to the whole road
+    const line = e => { const c = e?.detail?.coords ?? form._line; if (!c) return; setLine(map, 'route', c, lineColor, e?.detail?.road === false); fitCoords(maplibregl, map, c); };
+    frame(); if (form._line) line();
+    map.on('click', e => { setRoutePoint(form, form.elements.target?.value === 'from' ? 'from' : 'to', e.lngLat); });
     form.addEventListener('nekir:route', frame);
-    return () => { form.removeEventListener('nekir:route', frame); map.remove(); };
+    form.addEventListener('nekir:line', line);
+    return () => { form.removeEventListener('nekir:route', frame); form.removeEventListener('nekir:line', line); map.remove(); };
   }
 
   if (mode === 'trip') {
@@ -125,11 +149,20 @@ async function mountOne(el, api) {
     new maplibregl.Marker({ element: pinEl('from', '', t('tripFrom')) }).setLngLat(from).addTo(map);
     new maplibregl.Marker({ element: pinEl('to', '', t('tripTo')) }).setLngLat(to).addTo(map);
     map.fitBounds(new maplibregl.LngLatBounds(from, from).extend(to), { padding: 50, maxZoom: 15, duration: 0 });
+    const status = el.dataset.status;
+    roadRoute({ lat: from[1], lng: from[0] }, { lat: to[1], lng: to[0] })
+      .then(r => { if (map.getStyle()) setLine(map, 'route', r.coords, cssVar('--indigo', '#24386b'), !r.road); }).catch(() => {});
+    const eta = el.parentElement?.querySelector('[data-eta]');
     let marker = null;
     const tick = async () => {
       const v = await api.tripPosition(el.dataset.trip).catch(() => null);
       if (!v) return;
       const ll = [v.lng, v.lat];
+      if (eta) {
+        const target = status === 'accepted' ? from : to;
+        eta.textContent = `${t(status === 'accepted' ? 'etaPickup' : 'etaDropoff')} ${etaMinutes({ lat: v.lat, lng: v.lng }, { lat: target[1], lng: target[0] })} ${t('minutes')}`;
+      }
+      if (status === 'accepted') setLine(map, 'approach', [ll, from], cssVar('--gold-bright', '#c8962e'), true);
       if (!marker) {
         marker = new maplibregl.Marker({ element: pinEl('vehicle', vehicleIcon(v), v.display_name ?? '') }).setLngLat(ll).addTo(map);
         map.fitBounds(new maplibregl.LngLatBounds(from, from).extend(to).extend(ll), { padding: 50, maxZoom: 15 });   // bring the driver into view
@@ -223,6 +256,17 @@ async function mountOne(el, api) {
     markers.push({ remove: () => vmarkers.forEach(m => m.remove()) });
   }
 
+  // the search box above the map flies here and drops a pin
+  let found = null;
+  const fly = e => {
+    const p = e.detail; if (!p) return;
+    found?.remove();
+    found = new maplibregl.Marker({ element: pinEl('place mine', '★', p.label ?? '') }).setLngLat([p.lng, p.lat]).addTo(map);
+    map.flyTo({ center: [p.lng, p.lat], zoom: 15 });
+  };
+  el.addEventListener('nekir:fly', fly);
+  markers.push({ remove: () => { found?.remove(); el.removeEventListener('nekir:fly', fly); } });
+
   // Start on Addis Ababa. With a category filter, fit to the matches near the first one,
   // so one shop in another city does not zoom the whole country out.
   if (category && places.length) {
@@ -242,7 +286,8 @@ const ago = iso => {
 export function setRoutePoint(form, which, ll, label) {
   const k = which === 'from' ? 'pickup' : 'dropoff';
   form[k + '_lat'].value = (+ll.lat).toFixed(6); form[k + '_lng'].value = (+ll.lng).toFixed(6);
-  if (label && !form[k + '_label'].value) form[k + '_label'].value = label;
+  if (label) form[k + '_label'].value = label;
   if (which === 'from' && form.elements.target) form.elements.target.value = 'to';   // the next tap sets the destination
-  form.dispatchEvent(new CustomEvent('nekir:route', { bubbles: true }));
+  // a map tap has no name yet: main.js asks "what is here?" and fills it in
+  form.dispatchEvent(new CustomEvent('nekir:route', { bubbles: true, detail: { which, needsLabel: !label } }));
 }

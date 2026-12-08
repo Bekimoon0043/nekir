@@ -3,6 +3,7 @@
 // NOTE: the Supabase half has been written against the schema but not yet run against a live project.
 import { demo } from './demo.js';
 import { CATEGORIES, catBySlug } from './categories.js';
+import { applyFilters } from './filters.js';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
@@ -32,7 +33,7 @@ function supabaseApi(sb) {
   }
   const unknown = id => ({ id, name: '—', level: null, rating: null, reviews: 0, parish: null });
 
-  const POST_COLS = 'id, title, body, direction, kind, category, price_min, negotiable, quantity, unit, min_order, price_tiers, mode, sealed, closes_at, city, boosted_until, status, created_at, author_id';
+  const POST_COLS = 'id, title, body, direction, kind, category, price_min, negotiable, quantity, unit, min_order, price_tiers, attrs, mode, sealed, closes_at, city, boosted_until, status, created_at, author_id';
   async function shapePosts(rows, me) {
     const who = await people(rows.map(r => r.author_id));
     return rows.map(r => ({ ...r, price_min: r.price_min == null ? null : Number(r.price_min),
@@ -87,7 +88,7 @@ function supabaseApi(sb) {
     signInTelegram: initData => exchange({ initData }),
     async signOut() { await sb.auth.signOut(); return true; },
 
-    async listPosts({ door, direction, category, q, authorId, limit = 40 } = {}) {
+    async listPosts({ door, direction, category, q, authorId, limit = 40, filters = null, ids = null } = {}) {
       const me = await uid();
       let query = sb.from('posts').select(POST_COLS);
       query = authorId && authorId === me ? query.eq('author_id', me).neq('status', 'removed') : query.eq('status', 'live');
@@ -96,8 +97,17 @@ function supabaseApi(sb) {
       if (category) query = query.in('category', [category, ...CATEGORIES.filter(c => c.parent === category).map(c => c.slug)]);
       else if (door) query = query.in('category', CATEGORIES.filter(c => c.door === door).map(c => c.slug));
       if (q) query = query.ilike('title', `%${q.replace(/[%_,()\\]/g, ' ').trim()}%`);
+      if (ids) query = query.in('id', ids.length ? ids : ['00000000-0000-0000-0000-000000000000']);
+      const f = filters;
+      if (f?.min != null) query = query.gte('price_min', f.min);
+      if (f?.max != null) query = query.lte('price_min', f.max);
+      if (f?.city) query = query.ilike('city', `%${f.city.replace(/[%_,()\\]/g, ' ').trim()}%`);
+      if (f?.cond) query = query.eq('attrs->>condition', f.cond);
+      if (f?.sort === 'cheap' || f?.sort === 'dear') query = query.order('price_min', { ascending: f.sort === 'cheap', nullsFirst: false });
       const rows = must(await query.order('boosted_until', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(limit));
-      return shapePosts(rows, me);
+      const out = await shapePosts(rows, me);
+      // verified-only is decided from the author's badge, which shapePosts adds
+      return f?.ver ? applyFilters(out, { ver: true, sort: 'new' }) : out;
     },
 
     async getPost(id) {
@@ -110,6 +120,7 @@ function supabaseApi(sb) {
         sb.from('price_board').select('*').eq('category', row.category).limit(1).then(must)]);
       p.slots = slots.map(s => ({ ...s, price: s.price == null ? null : Number(s.price) }));
       p.typical = typical[0] ?? null;
+      p.saved = !!me && !!must(await sb.from('favorites').select('post_id').eq('post_id', id).eq('owner_id', me).maybeSingle());
       if (p.mine) {
         const ths = must(await sb.from('threads').select('id, responder_id, last_at').eq('post_id', id).order('last_at', { ascending: false }));
         const cards = must(await sb.from('responses').select('id, thread_id, type, amount, status, sender_id').eq('post_id', id).neq('type', 'message').order('created_at', { ascending: false }));
@@ -126,6 +137,17 @@ function supabaseApi(sb) {
     },
 
     createPost: o => rpc('create_post', { p: o }),
+    async favorites() {
+      const rows = must(await sb.from('favorites').select('post_id').eq('owner_id', await uid()).order('created_at', { ascending: false }));
+      return rows.length ? this.listPosts({ ids: rows.map(r => r.post_id), limit: 100 }) : [];
+    },
+    async toggleFavorite(id) {
+      const me = await uid();
+      const had = must(await sb.from('favorites').select('post_id').eq('post_id', id).eq('owner_id', me).maybeSingle());
+      if (had) { must(await sb.from('favorites').delete().eq('post_id', id).eq('owner_id', me)); return false; }
+      must(await sb.from('favorites').insert({ owner_id: me, post_id: id })); return true;
+    },
+    markClosed: (id, reason) => rpc('mark_closed', { p_post: id, p_reason: reason }),
 
     async respond({ post, thread = null, type = 'message', amount = null, quantity = null, note = null, slot = null }) {
       const rid = await rpc('respond', { p_post: post, p_type: type, p_thread: thread, p_amount: amount, p_quantity: quantity, p_note: note, p_slot: slot,
@@ -207,7 +229,7 @@ function supabaseApi(sb) {
     },
 
     // ---- rides and parcels ----
-    quoteTrip: (kind, a, b) => rpc('quote_trip', { p_kind: kind, p_from_lat: a.lat, p_from_lng: a.lng, p_to_lat: b.lat, p_to_lng: b.lng }),
+    quoteTrip: (kind, a, b, routeKm = null) => rpc('quote_trip', { p_kind: kind, p_from_lat: a.lat, p_from_lng: a.lng, p_to_lat: b.lat, p_to_lng: b.lng, p_route_km: routeKm }),
     async requestTrip(o) {
       const id = await rpc('request_trip', { p: o });
       // tell nearby drivers on Telegram right away (the scheduled job would take up to 10 minutes)

@@ -4,6 +4,8 @@ import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js';
 import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js';
 import { dayInfo, nextFeast } from './calendar.js';
 import { icon, MARK } from './icons.js';
+import { loadPlaces } from './places-store.js';
+import { readFilters, hasFilters, CONDITIONS, tierPrice } from './filters.js';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -24,6 +26,8 @@ export function postCard(p) {
       ${p.boosted ? `<span class="badge">${esc(t('boosted'))}</span>` : ''}
       ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}</span>` : ''}
       ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}
+      ${p.attrs?.condition ? `<span class="badge">${esc(t('cond_' + p.attrs.condition))}</span>` : ''}
+      ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}</span>` : ''}
       <span>${esc(pick(cat))}</span>${p.city ? `<span>· ${esc(p.city)}</span>` : ''}<span>· ${esc(when(p.created_at))}</span>
     </div>
     <div class="meta"><span>${esc(p.author?.name)}</span>${verifiedBadge(p.author)}${p.author?.rating ? `<span>${stars(p.author.rating)}</span>` : ''}</div>
@@ -76,6 +80,27 @@ export async function home(api, now = new Date()) {
 }
 
 // ---------- door / search ----------
+const FKEYS = ['min', 'max', 'city', 'cond', 'ver', 'sort'];
+const keepFilters = q => Object.fromEntries(FKEYS.filter(k => q[k] != null && q[k] !== '').map(k => [k, q[k]]));
+// Jiji-style filters. The form is turned into URL parameters, so a filtered list can be shared as a link.
+function filterBar(f, base) {
+  const n = [f.min != null || f.max != null, !!f.city, !!f.cond, f.ver, f.sort !== 'new'].filter(Boolean).length;
+  return `<details class="card flat filters" ${n ? 'open' : ''}><summary>${icon('filter')} ${esc(t('filters'))}${n ? ` <span class="badge request">${n}</span>` : ''}</summary>
+    <form class="stack" style="margin-top:12px" data-form="filter" data-base="${esc(base)}">
+      <div class="seg">
+        <label>${esc(t('priceFrom'))}<input name="min" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.min ?? '')}"></label>
+        <label>${esc(t('priceTo'))}<input name="max" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.max ?? '')}"></label>
+      </div>
+      <div class="seg">
+        <label>${esc(t('city'))}<input name="city" type="text" maxlength="40" value="${esc(f.city)}"></label>
+        <label>${esc(t('condition'))}<select name="cond"><option value="">${esc(t('cond_any'))}</option>${CONDITIONS.map(c => `<option value="${c}" ${f.cond === c ? 'selected' : ''}>${esc(t('cond_' + c))}</option>`).join('')}</select></label>
+      </div>
+      <label>${esc(t('sortBy'))}<select name="sort">${['new', 'cheap', 'dear'].map(x => `<option value="${x}" ${f.sort === x ? 'selected' : ''}>${esc(t('sort_' + x))}</option>`).join('')}</select></label>
+      <label class="row"><input type="checkbox" name="ver" value="1" ${f.ver ? 'checked' : ''} style="width:auto;min-height:0"> <span>${esc(t('verifiedOnly'))}</span></label>
+      <div class="row"><button class="btn primary inline" type="submit">${esc(t('apply'))}</button>
+        ${n ? `<a class="btn ghost inline" href="${esc(base)}">${esc(t('clear'))}</a>` : ''}</div>
+    </form></details>`;
+}
 export async function door(api, doorId, q) {
   const d = DOORS.find(x => x.id === doorId);
   if (!d) return notFound();
@@ -83,9 +108,10 @@ export async function door(api, doorId, q) {
   const learn = doorId === 'learn';
   const cats = CATEGORIES.filter(c => c.door === doorId && c.enabled && (learn ? c.parent === 'courses' : !c.parent));
   const cat = catBySlug[q.cat]?.door === doorId ? q.cat : '';
-  const posts = (await api.listPosts({ door: doorId, direction: dir || undefined, category: cat || undefined }))
+  const f = readFilters(q);
+  const posts = (await api.listPosts({ door: doorId, direction: dir || undefined, category: cat || undefined, filters: hasFilters(f) ? f : null }))
     .filter(p => catBySlug[p.category]?.enabled !== false);
-  const link = (o) => { const s = new URLSearchParams({ ...(dir && { dir }), ...(cat && { cat }), ...o }); [...s].forEach(([k, v]) => v === '' && s.delete(k)); const qs = s.toString(); return `#/door/${doorId}${qs ? '?' + qs : ''}`; };
+  const link = (o, keep = true) => { const s = new URLSearchParams({ ...(dir && { dir }), ...(cat && { cat }), ...(keep ? keepFilters(q) : {}), ...o }); [...s].forEach(([k, v]) => v === '' && s.delete(k)); const qs = s.toString(); return `#/door/${doorId}${qs ? '?' + qs : ''}`; };
   return `<div class="stack">
     ${backLink()}
     <h1>${esc(pick(d))}</h1>
@@ -100,19 +126,22 @@ export async function door(api, doorId, q) {
       <a class="tab" aria-current="${!cat}" href="${link({ cat: '' })}">${esc(t('all'))}</a>
       ${cats.map(c => `<a class="tab" aria-current="${cat === c.slug}" href="${link({ cat: c.slug })}">${esc(pick(c))}</a>`).join('')}
     </div>
+    ${filterBar(f, link({}, false))}
     ${postList(posts, empty(t('nothing'), `<p style="margin-top:14px"><a class="btn primary inline" href="#/new?dir=request${cat ? '&cat=' + cat : ''}">${esc(t('iNeed'))}</a></p>`))}
   </div>`;
 }
 
 export async function search(api, q) {
   const term = (q.q ?? '').trim().slice(0, 80);
-  const posts = term ? await api.listPosts({ q: term }) : [];
+  const f = readFilters(q);
+  const posts = term ? await api.listPosts({ q: term, filters: hasFilters(f) ? f : null }) : [];
   return `<div class="stack">
     ${backLink()}
     <form class="search" data-form="search" role="search">
       <input name="q" type="text" value="${esc(term)}" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('search'))}" autocomplete="off">
       <button class="btn primary inline" type="submit">${esc(t('search'))}</button>
     </form>
+    ${term ? filterBar(f, `#/search?q=${encodeURIComponent(term)}`) : ''}
     ${postList(posts, term
       // an empty search becomes a request with one tap
       ? empty(t('askForIt'), `<p style="margin-top:14px"><a class="btn primary inline" href="#/new?dir=request&title=${encodeURIComponent(term)}">${esc(t('postAsNeed'))}</a></p>`)
@@ -121,23 +150,62 @@ export async function search(api, q) {
 }
 
 // ---------- post detail ----------
+const condBadge = p => (p.attrs?.condition ? `<span class="badge ${p.attrs.condition === 'new' ? 'ok' : ''}">${esc(t('cond_' + p.attrs.condition))}</span>` : '');
+
+// Alibaba-style quantity calculator: shows the unit price for the tier reached and the total.
+function calculator(p) {
+  const tiers = Array.isArray(p.price_tiers) ? p.price_tiers.filter(x => x && x.from != null && x.price != null) : [];
+  if (p.price_min == null || (!tiers.length && p.min_order == null)) return '';
+  const start = Math.max(1, Number(p.min_order) || 1);
+  const r = tierPrice(p, start);
+  return `<div class="card flat stack" data-calc data-price="${esc(p.price_min)}" data-min="${esc(p.min_order ?? '')}" data-tiers="${esc(JSON.stringify(tiers))}">
+    <h3>${esc(t('tierPrices'))}</h3>
+    ${tiers.length ? `<div class="table-wrap"><table><tbody>
+      <tr><td>1${p.unit ? ' ' + esc(p.unit) : ''} +</td><td class="num price">${esc(birr(p.price_min))}</td></tr>
+      ${[...tiers].sort((a, b) => a.from - b.from).map(x => `<tr><td>${esc(x.from)}${p.unit ? ' ' + esc(p.unit) : ''} +</td><td class="num price">${esc(birr(x.price))}</td></tr>`).join('')}
+    </tbody></table></div>` : ''}
+    <label>${esc(t('calcTitle'))}<input type="number" min="1" step="any" inputmode="decimal" value="${esc(start)}" data-calc-qty></label>
+    <div class="row between"><span class="small muted">${esc(t('unitPrice'))}: <b data-calc-unit>${esc(birr(r?.unit))}</b></span>
+      <span>${esc(t('total'))}: <b class="price" data-calc-total>${esc(birr(r?.total))}</b></span></div>
+    <p class="small warn-text" data-calc-warn hidden>${esc(t('belowMin'))} (${esc(p.min_order ?? '')})</p>
+  </div>`;
+}
+
+const safetyCard = () => `<details class="card flat safety"><summary>${icon('shield')} ${esc(t('safetyTitle'))}</summary>
+  <ul class="small">${['safety1', 'safety2', 'safety3', 'safety4'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ul></details>`;
+
+// For the author of a request: every quote side by side, cheapest first (Alibaba RFQ "compare").
+function compareQuotes(threads) {
+  const priced = threads.filter(th => th.card?.amount != null).sort((a, b) => a.card.amount - b.card.amount);
+  if (priced.length < 2) return '';
+  const low = priced[0].card.amount;
+  return `<div class="card flat stack"><h3>${esc(t('compareQuotes'))}</h3><div class="table-wrap"><table>
+    <thead><tr><th>${esc(t('supplier'))}</th><th></th><th class="num">${esc(t('price'))}</th></tr></thead><tbody>
+    ${priced.map(th => `<tr><td><a href="#/thread/${esc(th.id)}">${esc(th.other.name)}</a></td>
+      <td>${verifiedBadge(th.other)}${th.other.rating ? ` <span class="small">${stars(th.other.rating)}</span>` : ''}</td>
+      <td class="num price">${esc(birr(th.card.amount))}${th.card.amount === low ? ` <span class="badge ok">${esc(t('bestPrice'))}</span>` : ''}</td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+const closeForm = p => `<details class="card flat"><summary>${esc(t('markSold'))}</summary>
+  <form class="stack" style="margin-top:12px" data-form="close-post" data-post="${esc(p.id)}">
+    <select name="reason" aria-label="${esc(t('markSold'))}">${['sold_here', 'sold_elsewhere', 'filled', 'not_available'].map(r => `<option value="${r}">${esc(t('reason_' + r))}</option>`).join('')}</select>
+    <button class="btn" type="submit">${esc(t('markSold'))}</button></form></details>`;
+
 export async function post(api, id) {
   const [p, me] = await Promise.all([api.getPost(id), api.me()]);
   if (!p) return notFound();
   const cat = catBySlug[p.category];
   const card = cardFor(p);
-  const tiers = Array.isArray(p.price_tiers) && p.price_tiers.length ? `
-    <div class="card flat stack"><h3>${esc(t('tierPrices'))}</h3>
-      <div class="table-wrap"><table><tbody>${p.price_tiers.map(x =>
-        `<tr><td>${esc(t('from'))} ${esc(x.from)}${p.unit ? ' ' + esc(p.unit) : ''}</td><td class="num price">${esc(birr(x.price))}</td></tr>`).join('')}</tbody></table></div>
-    </div>` : '';
   const slots = p.slots?.length ? `<div class="card flat stack"><h3>${esc(t('slotDate'))}</h3>${p.slots.map(s =>
       `<div class="row between small"><span>${esc(dateTime(s.starts_at))}</span><span class="muted">${esc(s.capacity - s.booked)} ${esc(t('left'))}</span><span class="price">${esc(birr(s.price))}</span></div>`).join('')}</div>` : '';
   const typical = p.typical ? `<p class="small muted">${esc(t('typicalPrice'))}: <b>${esc(p.typical.item)}</b> — ${esc(birr(p.typical.median_7d ?? p.typical.latest_price))} / ${esc(p.typical.unit)}</p>` : '';
+  const similar = (await api.listPosts({ category: p.category, limit: 6 })).filter(x => x.id !== p.id && !x.mine).slice(0, 3);
 
   let action;
   if (p.mine) {
-    action = onDutyBlock(p, api.sharing) + `<section class="stack"><h2 class="rubric">${esc(t('responses'))}</h2>${p.threads?.length ? p.threads.map(th => `
+    action = onDutyBlock(p, api.sharing) + (p.status === 'live' ? closeForm(p) : '') + compareQuotes(p.threads ?? [])
+      + `<section class="stack"><h2 class="rubric">${esc(t('responses'))}</h2>${p.threads?.length ? p.threads.map(th => `
       <a class="card post" href="#/thread/${esc(th.id)}">
         <div class="row between"><span class="title">${esc(th.other.name)}</span>${th.card?.amount != null ? `<span class="price">${esc(birr(th.card.amount))}</span>` : ''}</div>
         <div class="meta">${verifiedBadge(th.other)}${th.card ? `<span class="badge">${esc(t('card_' + th.card.type))}</span>` : ''}<span>${esc(when(th.last_at))}</span></div>
@@ -151,11 +219,13 @@ export async function post(api, id) {
   } else {
     action = responseForm(p, card);
   }
+  const shareText = `${p.title}${p.price_min != null ? ' — ' + birr(p.price_min) : ''}`;
 
   return `<div class="stack-lg">
     ${backLink(`#/door/${cat.door}`)}
     <div class="stack">
-      <div class="row wrap">${dirBadge(p)}<span class="badge">${esc(pick(cat))}</span>
+      <div class="row wrap">${dirBadge(p)}<span class="badge">${esc(pick(cat))}</span>${condBadge(p)}
+        ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}${p.attrs?.closed_reason ? ' · ' + esc(t('reason_' + p.attrs.closed_reason)) : ''}</span>` : ''}
         ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}${p.closes_at ? ' · ' + esc(dateTime(p.closes_at)) : ''}</span>` : ''}
         ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}</div>
       <h1>${esc(p.title)}</h1>
@@ -168,14 +238,20 @@ export async function post(api, id) {
         ${p.min_order != null ? `<span>· ${esc(t('minOrder'))}: ${esc(p.min_order)}</span>` : ''}
         <span>· ${esc(when(p.created_at))}</span>
       </div>
+      <div class="row wrap">
+        ${me && !p.mine ? `<button class="btn inline ${p.saved ? 'on' : ''}" type="button" data-action="fav" data-id="${esc(p.id)}" aria-pressed="${p.saved ? 'true' : 'false'}">${icon('heart')} ${esc(t(p.saved ? 'saved2' : 'save'))}</button>` : ''}
+        <button class="btn ghost inline" type="button" data-action="share-text" data-text="${esc(shareText)}" data-link="post/${esc(p.id)}">${icon('share')} ${esc(t('share'))}</button>
+      </div>
     </div>
-    ${tiers}${slots}
+    ${calculator(p)}${slots}
     <a class="card flat row" href="#/page/${esc(p.author.id)}">
       <div class="grow"><b>${esc(p.author.name)}</b>
         <div class="small muted">${p.author.parish ? esc(t('verifiedBy')) + ' ' + esc(pick(p.author.parish)) : ''}</div></div>
       ${verifiedBadge(p.author)}${p.author.rating ? `<span class="small">${stars(p.author.rating)}</span>` : ''}
     </a>
     ${action}
+    ${p.mine ? '' : safetyCard()}
+    ${similar.length ? `<section class="stack"><h2 class="rubric">${esc(t('similar'))}</h2>${postList(similar, '')}</section>` : ''}
   </div>`;
 }
 
@@ -224,13 +300,14 @@ export async function newPost(api, q) {
       <label>${esc(t('quantity'))}<input name="quantity" type="number" min="0" step="any" inputmode="decimal"></label>
       <label>${esc(t('unit'))}<input name="unit" type="text" maxlength="20"></label>
     </div>
+    <label>${esc(t('condition'))}<select name="condition"><option value="">—</option>${CONDITIONS.map(c => `<option value="${c}">${esc(t('cond_' + c))}</option>`).join('')}</select></label>
     <details class="card flat"><summary>${esc(t('wholesaleOpt'))}</summary>
       <div class="stack" style="margin-top:12px">
         <label>${esc(t('minOrder'))}<input name="min_order" type="number" min="0" step="any" inputmode="decimal"></label>
-        <div class="seg">
-          <label>${esc(t('tierQty'))}<input name="tier_from" type="number" min="0" step="any" inputmode="decimal"></label>
-          <label>${esc(t('tierPrice'))}<input name="tier_price" type="number" min="0" step="any" inputmode="decimal"></label>
-        </div>
+        ${[1, 2, 3].map(i => `<div class="seg">
+          <label>${esc(t('tierN'))} ${i} · ${esc(t('tierQty'))}<input name="tier_from_${i}" type="number" min="0" step="any" inputmode="decimal"></label>
+          <label>${esc(t('tierPrice'))}<input name="tier_price_${i}" type="number" min="0" step="any" inputmode="decimal"></label>
+        </div>`).join('')}
       </div></details>
     <details class="card flat"><summary>${esc(t('slotDate'))} / ${esc(t('capacity'))}</summary>
       <div class="seg" style="margin-top:12px">
@@ -400,6 +477,12 @@ export async function prices(api) {
   </div>`;
 }
 
+export async function savedScreen(api) {
+  if (!(await api.me())) return signIn(api);
+  const list = await api.favorites();
+  return `<div class="stack">${backLink('#/me')}<h1>${esc(t('savedItems'))}</h1>${postList(list, empty(t('noSaved')))}</div>`;
+}
+
 // ---------- me / page / verify / sign in ----------
 export async function me(api) {
   const m = await api.me();
@@ -413,6 +496,7 @@ export async function me(api) {
            ${m.pendingVerification ? '' : `<a class="btn primary" href="#/verify">${esc(t('getVerified'))}</a>`}`}
       <div class="row wrap"><a class="btn inline" href="#/page/${esc(m.id)}">${esc(t('myPage'))}</a>
         <a class="btn inline" href="#/drive">${icon('steer')} ${esc(t('driverMode'))}</a>
+        <a class="btn inline" href="#/saved">${icon('heart')} ${esc(t('savedItems'))}</a>
         ${m.level && m.level !== 'organisation' ? `<a class="btn ghost inline" href="#/verify">${esc(t('level'))} ↑</a>` : ''}
         <button class="btn ghost inline" data-action="signout">${esc(t('signOut'))}</button></div>
     </div>
@@ -503,6 +587,7 @@ export async function mapScreen(api, q) {
     <div class="row between"><h1>${esc(t('map'))}</h1>
       ${m ? `<a class="btn primary inline" href="#/place/edit">${esc(t(mine ? 'editPlace' : 'addPlace'))}</a>` : ''}</div>
     <p class="small muted">${esc(t('mapIntro'))}</p>
+    ${placeField('fly', 'mapq', t('findPlace'))}
     <div class="tabs">${toggle('places')}${toggle('vehicles')}${toggle('churches')}</div>
     <div class="map" data-map="browse" data-layers="${esc(layers.join(','))}" data-category="${esc(cat)}"></div>
     <section class="stack">${places.length ? places.map(p => `
@@ -536,6 +621,7 @@ export async function placeForm(api) {
         `<option value="${c.slug}" ${mine?.category === c.slug ? 'selected' : ''}>${esc(pick(c))}</option>`).join('')}</optgroup>`).join('')}</select></label>
     <div class="stack">
       <p class="small muted">${esc(t('pickOnMap'))}</p>
+      ${placeField('pin', 'place_q', t('findPlace'))}
       <div class="map map-pick" data-map="pick" data-lat="${v('lat')}" data-lng="${v('lng')}"></div>
       <div class="row between"><span class="small" data-picked>${mine ? '✓ ' + esc(t('locationSet')) : ''}</span>
         <button class="btn inline" type="button" data-action="locate">${esc(t('useMyLocation'))}</button></div>
@@ -601,6 +687,17 @@ export function deliveryButton(d) {
   return `<a class="btn" href="#/go?kind=parcel&deal=${esc(d.id)}">${icon('box')} ${esc(t('requestDelivery'))}</a>`;
 }
 
+// A search box for places: type a name, pick from the list (known areas + OpenStreetMap).
+// which: 'from' | 'to' (trip form), 'pin' (place form), 'fly' (map screen)
+export const placeField = (which, name, ph, value = '') => `<div class="place-field" data-place-field="${which}">
+  ${which === 'from' || which === 'to' ? `<span class="dot ${which}" aria-hidden="true"></span>` : icon('search')}
+  <input name="${name}" type="search" maxlength="120" placeholder="${esc(ph)}" aria-label="${esc(ph)}" value="${esc(value)}" autocomplete="off" enterkeyhint="search"
+    data-place="${which}" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg-${which}">
+  <ul class="suggest" id="sg-${which}" role="listbox" hidden></ul>
+</div>`;
+
+const chip = (which, p, text) => p ? `<button class="chip-btn" type="button" data-action="to-point" data-which="${which}" data-lat="${esc(p.lat)}" data-lng="${esc(p.lng)}" data-label="${esc(p.label ?? p.name ?? '')}">${text}</button>` : '';
+
 export async function goScreen(api, q) {
   const m = await api.me();
   if (!m) return signIn(api);
@@ -612,43 +709,62 @@ export async function goScreen(api, q) {
   const deal = q.deal ? await api.getDeal(q.deal) : null;
   const classes = kind === 'ride' ? ['bajaj', 'car', 'minivan'] : ['motorbike', 'bajaj', 'car', 'truck'];
   const from = deal && deal.role === 'provider' ? mine[0] : null;
+  const saved = loadPlaces();
+  const shortName = s => esc(String(s ?? '').split(/[,،፣]/)[0].slice(0, 22));
   return `<form class="stack-lg" data-form="trip">
     <div class="stack">${backLink()}<h1>${esc(t(kind === 'ride' ? 'rideTitle' : 'sendTitle'))}</h1>
       ${deal ? `<p class="small muted">${icon('deals')} ${esc(deal.title)}</p>` : ''}</div>
     <input type="hidden" name="kind" value="${kind}"><input type="hidden" name="deal_id" value="${esc(deal?.id ?? '')}">
     <input type="hidden" name="pickup_lat" value="${esc(from?.lat ?? '')}"><input type="hidden" name="pickup_lng" value="${esc(from?.lng ?? '')}">
-    <input type="hidden" name="dropoff_lat"><input type="hidden" name="dropoff_lng">
+    <input type="hidden" name="dropoff_lat"><input type="hidden" name="dropoff_lng"><input type="hidden" name="route_km">
     ${deal ? '' : `<div class="seg">
       <label><input type="radio" name="kindpick" value="ride" ${kind === 'ride' ? 'checked' : ''} data-go="#/go?kind=ride"><span>${icon('car')} ${esc(t('kindRide'))}</span></label>
       <label><input type="radio" name="kindpick" value="parcel" ${kind === 'parcel' ? 'checked' : ''} data-go="#/go?kind=parcel"><span>${icon('box')} ${esc(t('kindParcel'))}</span></label></div>`}
+    <div class="card route-box">
+      ${placeField('from', 'pickup_label', t('whereFrom'), from?.name ?? '')}
+      <div class="route-line" aria-hidden="true"></div>
+      ${placeField('to', 'dropoff_label', t('whereTo'))}
+      <button class="swap" type="button" data-action="swap-route" aria-label="${esc(t('swap'))}" title="${esc(t('swap'))}">⇅</button>
+    </div>
+    <div class="chips" aria-label="${esc(t('savedPlaces'))}">
+      <button class="chip-btn" type="button" data-action="locate-from">${icon('pin')} ${esc(t('useMyLocation'))}</button>
+      ${chip('to', saved.home, `${icon('home')} ${esc(t('homePlace'))}`)}
+      ${chip('to', saved.work, `${icon('work')} ${esc(t('workPlace'))}`)}
+      ${church ? chip('to', { lat: church.lat, lng: church.lng, label: pick(church) }, `✝ ${esc(t('myChurch'))}`) : ''}
+      ${mine[0] ? chip('to', { lat: mine[0].lat, lng: mine[0].lng, label: mine[0].name }, `★ ${shortName(mine[0].name)}`) : ''}
+      ${saved.recent.map(r => chip('to', r, `↺ ${shortName(r.label)}`)).join('')}
+    </div>
     <div class="stack">
-      <div class="seg">
-        <label><input type="radio" name="target" value="from" checked><span><span class="dot from"></span> ${esc(t('setPickup'))}</span></label>
-        <label><input type="radio" name="target" value="to"><span><span class="dot to"></span> ${esc(t('setDropoff'))}</span></label>
-      </div>
+      <div class="row wrap small"><span class="muted">${esc(t('tapSets'))}</span>
+        <div class="seg mini">
+          <label><input type="radio" name="target" value="from"><span><span class="dot from"></span> ${esc(t('tripFrom'))}</span></label>
+          <label><input type="radio" name="target" value="to" checked><span><span class="dot to"></span> ${esc(t('tripTo'))}</span></label>
+        </div></div>
       <div class="map map-pick" data-map="route"></div>
-      <div class="row wrap">
-        <button class="btn inline" type="button" data-action="locate-from">${esc(t('useMyLocation'))}</button>
-        ${church ? `<button class="btn inline" type="button" data-action="to-point" data-lat="${esc(church.lat)}" data-lng="${esc(church.lng)}" data-label="${esc(pick(church))}">✝ ${esc(t('myChurch'))}</button>` : ''}
-        ${mine[0] ? `<button class="btn inline" type="button" data-action="to-point" data-lat="${esc(mine[0].lat)}" data-lng="${esc(mine[0].lng)}" data-label="${esc(mine[0].name)}">★ ${esc(mine[0].name)}</button>` : ''}
+    </div>
+    <div class="card banded route-sum" data-summary hidden>
+      <div class="row between">
+        <div class="stack" style="gap:2px"><b data-distance>—</b><span class="small muted" data-time></span></div>
+        <div class="center"><div class="small muted">${esc(t('yourPrice2'))}</div><div class="fare-big price" data-total>—</div></div>
       </div>
     </div>
-    <div class="seg">
-      <label>${esc(t('tripFrom'))}<input name="pickup_label" type="text" maxlength="120" placeholder="${esc(t('pickupLabel'))}" value="${esc(from?.name ?? '')}"></label>
-      <label>${esc(t('tripTo'))}<input name="dropoff_label" type="text" maxlength="120" placeholder="${esc(t('dropoffLabel'))}"></label>
-    </div>
+    <p class="small muted" data-hint>${esc(t('setBoth'))}</p>
     ${kind === 'parcel' ? `<div class="seg">
       <label>${esc(t('parcelNote'))}<input name="parcel_note" type="text" maxlength="300" value="${esc(deal?.title ?? '')}"></label>
       <label>${esc(t('recipientPhone'))}<input name="recipient_phone" type="tel" inputmode="tel" pattern="\\+?[0-9 ]{7,16}"></label></div>` : ''}
     <fieldset class="stack" style="border:0;padding:0;margin:0">
-      <legend class="small muted" style="margin-bottom:8px">${esc(t('vehicle'))} · <span data-distance>${esc(t('setBoth'))}</span></legend>
+      <legend class="small muted" style="margin-bottom:8px">${esc(t('vehicle'))} · ${esc(t('perKm'))}</legend>
       <div class="vclass">${classes.map((c, i) => `<label><input type="radio" name="vehicle_class" value="${c}" ${i === (kind === 'ride' ? 1 : 0) ? 'checked' : ''}>
         <span><span class="v" aria-hidden="true">${VEH[c]}</span><span><b>${esc(t('vc_' + c))}</b><small>${esc(t('vh_' + c))}</small></span><b class="price" data-fare="${c}">—</b></span></label>`).join('')}</div>
-      <p class="small muted">${esc(t('fareUpfront'))}</p>
+      <p class="small muted">${esc(t('fareRule'))} ${esc(t('fareUpfront'))}</p>
     </fieldset>
     <div class="seg">
       <label><input type="radio" name="payment" value="cash" checked><span>${esc(t('payCash'))}</span></label>
       <label><input type="radio" name="payment" value="mobile"><span>${esc(t('payMobile'))}</span></label>
+    </div>
+    <div class="row wrap small">
+      <button class="btn ghost inline" type="button" data-action="save-place" data-slot="home">${icon('home')} ${esc(t('saveAsHome'))}</button>
+      <button class="btn ghost inline" type="button" data-action="save-place" data-slot="work">${icon('work')} ${esc(t('saveAsWork'))}</button>
     </div>
     ${m.level ? '' : `<div class="card flat stack"><p>${esc(t('needVerify'))}</p><a class="btn inline" href="#/verify">${esc(t('getVerified'))}</a></div>`}
     <button class="btn primary" type="submit">${esc(t('requestRide'))}</button>
@@ -676,8 +792,13 @@ export async function tripScreen(api, id) {
       &nbsp;→&nbsp; <span class="dot to"></span> ${esc(tr.dropoff_label || t('tripTo'))}</p>
     <p class="small muted">${esc(t(tr.kind === 'ride' ? 'kindRide' : 'kindParcel'))} · ${VEH[tr.vehicle_class] ?? ''} ${esc(t('vc_' + tr.vehicle_class))} · ${esc(tr.distance_km)} ${esc(t('km'))} ·
       <b class="price">${esc(birr(tr.fare))}</b> · ${esc(t(tr.payment === 'cash' ? 'payCash' : 'payMobile'))}</p>`;
-  const map = ACTIVE.includes(tr.status) ? `<div class="map map-small" data-map="trip" data-trip="${esc(tr.id)}"
-      data-from-lat="${esc(tr.pickup_lat)}" data-from-lng="${esc(tr.pickup_lng)}" data-to-lat="${esc(tr.dropoff_lat)}" data-to-lng="${esc(tr.dropoff_lng)}"></div>` : '';
+  const map = ACTIVE.includes(tr.status) ? `<div class="map map-small" data-map="trip" data-trip="${esc(tr.id)}" data-status="${esc(tr.status)}"
+      data-from-lat="${esc(tr.pickup_lat)}" data-from-lng="${esc(tr.pickup_lng)}" data-to-lat="${esc(tr.dropoff_lat)}" data-to-lng="${esc(tr.dropoff_lng)}"></div>
+    ${['accepted', 'in_progress'].includes(tr.status) ? `<p class="eta" data-eta aria-live="polite"></p>` : ''}` : '';
+  const shareText = [t('shareTripTxt') + ':', `${tr.pickup_label || t('tripFrom')} → ${tr.dropoff_label || t('tripTo')}`,
+    tr.driver ? `${t('driverLabel')}: ${tr.driver.name}${tr.vehicle ? ` · ${tr.vehicle.plate}${tr.vehicle.color ? ' · ' + tr.vehicle.color : ''}` : ''}` : '',
+    `${t('st_' + tr.status)}`].filter(Boolean).join('\n');
+  const share = `<button class="btn inline" type="button" data-action="share-text" data-text="${esc(shareText)}">${icon('share')} ${esc(t('shareTrip'))}</button>`;
   const geo = (lat, lng) => `<a class="btn inline" href="geo:${esc(lat)},${esc(lng)}?q=${esc(lat)},${esc(lng)}">${icon('map')} ${esc(t('navigate'))}</a>`;
   const sos = `<a class="btn inline sos" href="tel:991">${icon('sos')} ${esc(t('sos'))}</a>`;
   const rate = (who) => `<form class="card stack" data-form="rate-trip" data-trip="${esc(tr.id)}"><h2 class="rubric">${esc(t(who))}</h2>
@@ -694,7 +815,7 @@ export async function tripScreen(api, id) {
       const secret = tr.kind === 'ride' ? `<div class="stack"><p class="small muted">${esc(t('yourPin'))}</p><div class="code">${esc(tr.pin ?? '····')}</div></div>`
         : tr.code ? `<div class="stack"><p class="small muted">${esc(t('giveCode'))}</p><div class="code">${esc(tr.code)}</div></div>`
         : tr.deal_id ? `<p class="small muted">${esc(t('dealCodeHint'))} <a href="#/deal/${esc(tr.deal_id)}">→</a></p>` : '';
-      body = `${secret}<div class="row wrap">${sos}${tr.status !== 'in_progress' ? `<button class="btn ghost inline" data-action="cancel-trip" data-id="${esc(tr.id)}">${esc(t('cancelTrip'))}</button>` : ''}</div>`;
+      body = `${secret}<div class="row wrap">${share}${sos}${tr.status !== 'in_progress' ? `<button class="btn ghost inline" data-action="cancel-trip" data-id="${esc(tr.id)}">${esc(t('cancelTrip'))}</button>` : ''}</div>`;
     }
   } else {
     if (tr.status === 'accepted') body = `<div class="row wrap">${geo(tr.pickup_lat, tr.pickup_lng)}<button class="btn primary inline" data-action="trip-arrived" data-id="${esc(tr.id)}">${esc(t('iArrived'))}</button>
@@ -789,6 +910,7 @@ export async function render(path, q, api) {
     case 'drive':   return { html: await driveScreen(api), tab: 'me' };
     case 'place':   return { html: await placeForm(api), tab: 'map' };
     case 'me':      return { html: await me(api), tab: 'me' };
+    case 'saved':   return { html: await savedScreen(api), tab: 'me' };
     case 'page':    return { html: await page(api, arg), tab: 'me' };
     case 'verify':  return { html: await verify(api), tab: 'me' };
     case 'signin':  return { html: await signIn(api), tab: 'me' };

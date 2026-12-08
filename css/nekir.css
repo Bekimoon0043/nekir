@@ -290,3 +290,35 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 .loading svg { width: 52px; height: 52px; color: var(--rubric); }
 @media (prefers-reduced-motion: no-preference) { .loading svg { animation: breathe 1.6s ease-in-out infinite; } }
 @keyframes breathe { 50% { opacity: .35; transform: scale(.94); } }
+
+/* ---------- place search, route box (rides and delivery) ---------- */
+input[type="search"] { width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
+.place-field { position: relative; display: flex; align-items: center; gap: 10px; }
+.place-field > svg.i { position: absolute; left: 12px; width: 18px; height: 18px; color: var(--muted); pointer-events: none; }
+.place-field > svg.i + input { padding-left: 38px; }
+.place-field .dot { flex: none; }
+.suggest { position: absolute; z-index: 30; left: 0; right: 0; top: calc(100% + 4px); margin: 0; padding: 4px; list-style: none;
+  background: var(--surface); border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); max-height: 300px; overflow-y: auto; }
+.suggest li { display: grid; gap: 1px; padding: 10px 12px; border-radius: 8px; cursor: pointer; }
+.suggest li small { color: var(--muted); font-size: .78rem; }
+.suggest li[role="option"]:hover, .suggest li[aria-selected="true"] { background: var(--surface-2); }
+.route-box { position: relative; display: grid; gap: 4px; padding: 10px 52px 10px 12px; }
+.route-box .route-line { height: 10px; margin-left: 5px; border-left: 2px dotted var(--line); }
+.route-box .swap { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 1.1rem; cursor: pointer; }
+.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips::-webkit-scrollbar { display: none; }
+.chips .chip-btn { flex: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+.seg.mini { display: inline-grid; grid-template-columns: auto auto; gap: 6px; }
+.seg.mini > label > span { min-height: 34px; padding: 4px 12px; font-size: .84rem; }
+.route-sum .fare-big { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
+.eta { margin: -4px 0 0; font-weight: 700; color: var(--indigo); }
+[data-theme="mahlet"] .eta { color: var(--primary); }
+
+/* ---------- market extras ---------- */
+.btn.on { color: var(--rubric); border-color: color-mix(in srgb, var(--rubric) 45%, var(--line)); }
+.btn.on svg.i { fill: currentColor; }
+.filters summary, .safety summary { cursor: pointer; font-weight: 650; display: flex; align-items: center; gap: 8px; }
+.safety ul { margin: 10px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+.warn-text { color: var(--warn); }

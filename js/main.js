@@ -5,6 +5,9 @@ import { t, setLang, getLang, birr } from './i18n.js';
 import { mountMaps, setRoutePoint } from './map.js';
 import { icon, MARK } from './icons.js';
 import { dayInfo, formatEth } from './calendar.js';
+import { searchPlaces, reverse, roadRoute } from './geo.js';
+import { setSaved, addRecent, loadPlaces } from './places-store.js';
+import { tierPrice } from './filters.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -150,7 +153,9 @@ const forms = {
       price_min: num(f.price_min.value), city: f.city.value.trim() || null, quantity: num(f.quantity.value), unit: f.unit.value.trim() || null,
       min_order: num(f.min_order.value), sealed: f.sealed.checked, closes_at: iso(f.closes_at.value),
     };
-    if (num(f.tier_from.value) && num(f.tier_price.value)) o.price_tiers = [{ from: num(f.tier_from.value), price: num(f.tier_price.value) }];
+    const tiers = [1, 2, 3].map(i => ({ from: num(f['tier_from_' + i].value), price: num(f['tier_price_' + i].value) })).filter(x => x.from && x.price != null);
+    if (tiers.length) o.price_tiers = tiers.sort((a, b) => a.from - b.from);
+    if (f.condition.value) o.attrs = { condition: f.condition.value };
     if (f.slot_at.value && num(f.slot_capacity.value)) o.slots = [{ starts_at: iso(f.slot_at.value), capacity: num(f.slot_capacity.value), price: o.price_min }];
     if (o.sealed && !o.closes_at) throw new Error(t('closesAt'));
     const id = await api.createPost(o);
@@ -185,6 +190,14 @@ const forms = {
     route();
   },
 
+  filter: async f => {
+    const base = f.dataset.base, qs = new URLSearchParams(base.split('?')[1] ?? '');
+    for (const k of ['min', 'max', 'city', 'cond', 'sort']) { const v = f[k].value.trim(); if (v && !(k === 'sort' && v === 'new')) qs.set(k, v); else qs.delete(k); }
+    if (f.ver.checked) qs.set('ver', '1'); else qs.delete('ver');
+    const s = qs.toString(); go(base.split('?')[0] + (s ? '?' + s : ''));
+  },
+  'close-post': async f => { await api.markClosed(f.dataset.post, f.reason.value); toast(t('done')); route(); },
+
   place: async f => {
     if (!f.lat.value || !f.lng.value) throw new Error(t('pickOnMap'));
     await api.savePlace({
@@ -200,7 +213,10 @@ const forms = {
       kind: f.kind.value, vehicle_class: f.vehicle_class.value, payment: f.payment.value, deal_id: f.deal_id.value || null,
       pickup_lat: Number(f.pickup_lat.value), pickup_lng: Number(f.pickup_lng.value), pickup_label: f.pickup_label.value.trim(),
       dropoff_lat: Number(f.dropoff_lat.value), dropoff_lng: Number(f.dropoff_lng.value), dropoff_label: f.dropoff_label.value.trim(),
-      parcel_note: f.parcel_note?.value.trim() || null, recipient_phone: f.recipient_phone?.value.trim() || null });
+      parcel_note: f.parcel_note?.value.trim() || null, recipient_phone: f.recipient_phone?.value.trim() || null,
+      route_km: num(f.route_km.value) });
+    addRecent({ lat: f.dropoff_lat.value, lng: f.dropoff_lng.value, label: f.dropoff_label.value.trim() });
+    addRecent({ lat: f.pickup_lat.value, lng: f.pickup_lng.value, label: f.pickup_label.value.trim() });
     go(`#/trip/${id}`);
   },
   vehicle: async f => {
@@ -234,14 +250,92 @@ function pollDeal(id, tries = 24) {
   setTimeout(tick, 5000);
 }
 
-// When both route points are set, ask for the fares and fill them in.
-async function quoteRoute(f) {
+// When a route point changes: name it (if it came from a map tap), measure the road, draw it, price it.
+async function quoteRoute(f, detail = {}) {
+  if (detail.which && detail.needsLabel) {
+    const k = detail.which === 'from' ? 'pickup' : 'dropoff', input = f[k + '_label'];
+    const ll = { lat: +f[k + '_lat'].value, lng: +f[k + '_lng'].value };
+    input.value = '…';
+    reverse(ll, { lang: getLang() }).then(name => { if (input.value === '…') input.value = name; });
+  }
   if (!f.pickup_lat.value || !f.dropoff_lat.value) return;
   const a = { lat: +f.pickup_lat.value, lng: +f.pickup_lng.value }, b = { lat: +f.dropoff_lat.value, lng: +f.dropoff_lng.value };
-  const q = await api.quoteTrip(f.kind.value, a, b).catch(() => null);
-  if (!q) return;
-  f.querySelector('[data-distance]').textContent = `${Number(q.distance_km).toFixed(1)} ${t('km')}`;
+  const token = (f._quote = (f._quote ?? 0) + 1);
+  const hint = f.querySelector('[data-hint]'); if (hint) hint.textContent = t('searching');
+  const r = await roadRoute(a, b);
+  if (token !== f._quote) return;                                     // a newer change won
+  f._line = r.coords;
+  f.dispatchEvent(new CustomEvent('nekir:line', { detail: r }));
+  const q = await api.quoteTrip(f.kind.value, a, b, r.road ? r.km : null).catch(() => null);
+  if (!q || token !== f._quote) return;
+  f.route_km.value = r.road ? r.km : '';
+  const km = Number(q.distance_km);
+  const sum = f.querySelector('[data-summary]'); sum.hidden = false;
+  sum.querySelector('[data-distance]').textContent = `${km.toFixed(1)} ${t('km')}`;
+  sum.querySelector('[data-time]').textContent = `${t('aboutMin')} ${r.minutes} ${t('minutes')} · ${t(r.road ? 'roadRoute' : 'straightRoute')}`;
+  const pickFare = () => { const c = f.vehicle_class.value, o = q.options.find(x => x.class === c) ?? q.options[0]; sum.querySelector('[data-total]').textContent = birr(o.fare); };
   for (const o of q.options) { const el = f.querySelector(`[data-fare="${o.class}"]`); if (el) el.textContent = birr(o.fare); }
+  pickFare(); f.onchange = e => { if (e.target.name === 'vehicle_class') pickFare(); };
+  if (hint) hint.hidden = true;
+}
+
+// ---------- place search boxes ----------
+const sgTimers = new WeakMap();
+function placeInput(input) {
+  clearTimeout(sgTimers.get(input));
+  const list = input.parentElement.querySelector('.suggest');
+  const q = input.value.trim();
+  if (q.length < 2) { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+  sgTimers.set(input, setTimeout(async () => {
+    list.hidden = false; input.setAttribute('aria-expanded', 'true');
+    list.innerHTML = `<li class="muted small">${t('searching')}</li>`;
+    const saved = loadPlaces();
+    const extra = [saved.home && { ...saved.home, name: t('homePlace') + ' — ' + saved.home.label }, saved.work && { ...saved.work, name: t('workPlace') + ' — ' + saved.work.label }].filter(Boolean);
+    const near = sharing.last ?? null;
+    const found = await searchPlaces(q, { lang: getLang(), near, extra });
+    if (input.value.trim() !== q) return;                              // typed on meanwhile
+    list.innerHTML = '';
+    if (!found.length) { const li = document.createElement('li'); li.className = 'muted small'; li.textContent = t('noPlaces'); list.append(li); return; }
+    found.forEach((p, i) => {
+      const li = document.createElement('li'); li.setAttribute('role', 'option'); li.id = `${list.id}-${i}`; li.tabIndex = -1;
+      const name = getLang() === 'en' && p.name_en ? p.name_en : p.name;
+      const b = document.createElement('b'); b.textContent = name;
+      const sm = document.createElement('small'); sm.textContent = p.area || (p.source === 'known' ? (getLang() === 'en' ? p.name : p.name_en) : '');
+      li.append(b, sm);
+      li.addEventListener('mousedown', e => e.preventDefault());       // keep focus so the click lands
+      li.addEventListener('click', () => choosePlace(input, { lat: p.lat, lng: p.lng, label: name }));
+      list.append(li);
+    });
+  }, 300));
+}
+function choosePlace(input, p) {
+  const which = input.dataset.place, list = input.parentElement.querySelector('.suggest');
+  list.hidden = true; input.setAttribute('aria-expanded', 'false');
+  input.value = p.label;
+  if (which === 'from' || which === 'to') { const f = input.form; setRoutePoint(f, which, p, p.label); }
+  else if (which === 'pin') input.form.querySelector('[data-map="pick"]')?.dispatchEvent(new CustomEvent('nekir:locate', { detail: p }));
+  else if (which === 'fly') $('[data-map="browse"]')?.dispatchEvent(new CustomEvent('nekir:fly', { detail: p }));
+}
+function placeKeys(e) {
+  const input = e.target, list = input.parentElement.querySelector('.suggest');
+  const opts = [...list.querySelectorAll('[role="option"]')];
+  if (e.key === 'Enter') { e.preventDefault(); (list.querySelector('[aria-selected="true"]') ?? opts[0])?.click(); return; }
+  if (e.key === 'Escape') { list.hidden = true; input.setAttribute('aria-expanded', 'false'); return; }
+  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+  e.preventDefault();
+  const at = opts.findIndex(o => o.getAttribute('aria-selected') === 'true');
+  const next = opts[(at + (e.key === 'ArrowDown' ? 1 : opts.length - 1)) % opts.length];
+  opts.forEach(o => o.removeAttribute('aria-selected'));
+  if (next) { next.setAttribute('aria-selected', 'true'); input.setAttribute('aria-activedescendant', next.id); }
+}
+
+// Share a short text (trip status, an item) with Telegram or the phone's share sheet.
+async function shareText(text, link) {
+  const url = link ? `${location.origin}${location.pathname}?r=${link}` : '';
+  if (navigator.share) { try { await navigator.share({ text, ...(url && { url }) }); return; } catch (e) { if (e?.name === 'AbortError') return; } }
+  const tg = `https://t.me/share/url?url=${encodeURIComponent(url || location.origin + location.pathname)}&text=${encodeURIComponent(text)}`;
+  if (globalThis.Telegram?.WebApp?.openTelegramLink) globalThis.Telegram.WebApp.openTelegramLink(tg);
+  else window.open(tg, '_blank', 'noopener');
 }
 
 const pointTo = (which, detail) => { const f = $('form[data-form="trip"]'); if (f) setRoutePoint(f, which, detail, detail.label); };
@@ -252,7 +346,25 @@ const actions = {
   confirm: async id => { await api.confirmReceipt(id); toast(t('done')); route(); },
   locate: async () => { const p = await here(); $('[data-map="pick"]')?.dispatchEvent(new CustomEvent('nekir:locate', { detail: p })); },
   'locate-from': async () => pointTo('from', await here()),
-  'to-point': async (_id, el) => pointTo('to', { lat: +el.dataset.lat, lng: +el.dataset.lng, label: el.dataset.label }),
+  'to-point': async (_id, el) => pointTo(el.dataset.which === 'from' ? 'from' : 'to', { lat: +el.dataset.lat, lng: +el.dataset.lng, label: el.dataset.label }),
+  'swap-route': async () => {
+    const f = $('form[data-form="trip"]'); if (!f) return;
+    for (const k of ['lat', 'lng', 'label']) { const a = f['pickup_' + k], b = f['dropoff_' + k]; [a.value, b.value] = [b.value, a.value]; }
+    f.dispatchEvent(new CustomEvent('nekir:route', { bubbles: true, detail: {} }));
+  },
+  'save-place': async (_id, el) => {
+    const f = $('form[data-form="trip"]');
+    if (!f?.dropoff_lat.value) throw new Error(t('setBoth'));
+    setSaved(el.dataset.slot, { lat: f.dropoff_lat.value, lng: f.dropoff_lng.value, label: f.dropoff_label.value.trim() || t(el.dataset.slot === 'home' ? 'homePlace' : 'workPlace') });
+    toast(t('saved'));
+  },
+  fav: async (id, el) => {
+    const on = await api.toggleFavorite(id);
+    el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on));
+    el.lastChild.textContent = ' ' + t(on ? 'saved2' : 'save');
+    toast(t(on ? 'saved2' : 'done'));
+  },
+  'share-text': async (_id, el) => shareText(el.dataset.text, el.dataset.link),
   'share-deal': async id => { await startSharing('deal', id); route(); },
   'share-post': async id => { await startSharing('post', id); route(); },
   'share-stop': async () => { await stopAll(); route(); },
@@ -321,7 +433,22 @@ async function start() {
     if (fn) { e.preventDefault(); guarded(b, () => fn(b.dataset.id, b)); }
   });
   document.addEventListener('change', e => { if (e.target.dataset?.go) go(e.target.dataset.go); });
-  document.addEventListener('nekir:route', e => quoteRoute(e.target));
+  document.addEventListener('nekir:route', e => quoteRoute(e.target, e.detail ?? {}));
+  document.addEventListener('input', e => {
+    if (e.target.matches?.('[data-place]')) placeInput(e.target);
+    const calc = e.target.closest?.('[data-calc]');
+    if (calc && e.target.matches('[data-calc-qty]')) {
+      const qty = Number(e.target.value) || 0, min = Number(calc.dataset.min) || 0;
+      const r = tierPrice({ price_min: Number(calc.dataset.price), price_tiers: JSON.parse(calc.dataset.tiers || '[]') }, qty);
+      calc.querySelector('[data-calc-unit]').textContent = birr(r?.unit);
+      calc.querySelector('[data-calc-total]').textContent = birr(r?.total);
+      calc.querySelector('[data-calc-warn]').hidden = !(min && qty < min);
+    }
+  });
+  document.addEventListener('keydown', e => { if (e.target.matches?.('[data-place]')) placeKeys(e); });
+  document.addEventListener('focusout', e => {
+    if (e.target.matches?.('[data-place]')) setTimeout(() => { const l = e.target.parentElement?.querySelector('.suggest'); if (l) l.hidden = true; e.target.setAttribute('aria-expanded', 'false'); }, 150);
+  });
   $('#theme-btn').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'mahlet' ? 'brana' : 'mahlet';
     store.set('nekir_theme', next); applyTheme(next); route();   // maps re-read the colours
