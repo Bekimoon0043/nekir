@@ -8,11 +8,13 @@
 //   fileUrl(fileId, {download}) -> short-lived URL     attachFile(postId, file, {role:'book'|'cover'|'lesson', rights}) -> fileId
 //   reportFile(fileId, reason)   enrol(postId)   getLesson(lessonId)   markDone(lessonId, done) -> progress
 //   addLesson(postId, o)   editLesson(lessonId, o)   reorderLessons(postId, ids)   deleteLesson(lessonId)
-import { pdfReader, mountPdf } from './pdf-reader.js?v=9e4629110e';
-import { esc, getLang } from './i18n.js?v=9e4629110e';
+import { pdfReader, mountPdf } from './pdf-reader.js?v=95343a2b64';
+import { esc, getLang } from './i18n.js?v=95343a2b64';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {
+  tenderDoc:     ['የጨረታ ሰነድ', 'Tender document'],
+  tenderHint:    ['የጨረታ ሰነዱን (PDF) ያያይዙ፦ የገባ ማንኛውም ሰው እዚሁ ያነበዋል።', 'Attach the tender document (PDF): anyone signed in can read it here.'],
   book:          ['የPDF መጽሐፍ', 'PDF book'],
   free:          ['ነጻ', 'Free'],
   read:          ['አንብብ', 'Read'],
@@ -26,7 +28,7 @@ const S = {
   replacePdf:    ['PDF ወይም ሽፋን ቀይር', 'Replace the PDF or cover'],
   pdfFile:       ['PDF ፋይል (እስከ 25 MB)', 'PDF file (up to 25 MB)'],
   coverFile:     ['የሽፋን ምስል (ካለ)', 'Cover image (optional)'],
-  rights:        ['የዚህ መጽሐፍ መብት ባለቤት ነኝ፣ ወይም መጽሐፉ በነጻ ለማጋራት የተፈቀደ ነው።', 'I own the rights to this book, or it is free to share.'],
+  rights:        ['የዚህ ፋይል መብት ባለቤት ነኝ፣ ወይም በነጻ ለማጋራት የተፈቀደ ነው።', 'I own the rights to this file, or it is free to share.'],
   rightsNeeded:  ['መጽሐፉን ማጋራት እንደሚችሉ ያረጋግጡ።', 'Confirm that you may share this file.'],
   bookHint:      ['PDF ካያያዙ ነጻ ከሆነ ማንኛውም የገባ ሰው ያነበዋል፤ ዋጋ ካለው ገዢው ከከፈለ በኋላ ይከፈታል። ብዛት ባዶ ይተዉ።', 'Attach a PDF: if the price is empty it is free for anyone signed in; with a price it opens for each buyer after payment. Leave quantity empty.'],
   courseHint:    ['ከለጠፉ በኋላ ከልጥፉ ገጽ «ትምህርቶችን አስተካክል»ን ይጫኑ እና ክፍሎችን (ቪዲዮ፣ PDF ወይም ጽሑፍ) ይጨምሩ።', 'After publishing, open the post and choose “Edit lessons” to add lessons (video, PDF or text).'],
@@ -106,7 +108,8 @@ export const L = (k, vars = {}) => {
 
 // ---------- shared rules ----------
 export const COURSE_CATS = ['elearning', 'course-vocational', 'course-language'];
-export const learnKind = c => (c === 'books' ? 'book' : COURSE_CATS.includes(c) ? 'course' : null);
+export const TENDER_CATS = ['tender-vehicles', 'tender-projects'];          // a tender carries its document as a PDF
+export const learnKind = c => (c === 'books' || TENDER_CATS.includes(c) ? 'book' : COURSE_CATS.includes(c) ? 'course' : null);
 export const MAX_BYTES = 25 * 1024 * 1024;
 export const IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
 
@@ -217,7 +220,7 @@ function bookBlock(p, info, me, cover) {
     <div class="learn-head">
       ${coverImg(cover)}
       <div class="grow stack-sm">
-        <h2>${esc(L('book'))}</h2>
+        <h2>${esc(L(TENDER_CATS.includes(p?.category) ? 'tenderDoc' : 'book'))}</h2>
         ${b ? `<div class="small muted learn-file">${esc(b.name)}${fmtSize(b.size) ? ' · ' + esc(fmtSize(b.size)) : ''}</div>` : ''}
         ${info.free ? `<span class="badge ok">${esc(L('free'))}</span>` : ''}
       </div>
@@ -385,10 +388,12 @@ export async function lessonEditor(api, courseId) {
 // Rendered inside the new-post form; shown only while a matching category is selected.
 export function newPostExtras(category = '') {
   const kind = learnKind(category);
-  return `<div class="card flat stack learn-extras" data-learn-extras data-for="books" ${kind === 'book' ? '' : 'hidden'}>
-      <p class="small muted">${esc(L('bookHint'))}</p>
+  const tender = TENDER_CATS.includes(category);
+  return `<div class="card flat stack learn-extras" data-learn-extras data-for="books ${TENDER_CATS.join(' ')}" ${kind === 'book' ? '' : 'hidden'}>
+      <p class="small muted" data-learn-extras data-for="books" ${tender ? 'hidden' : ''}>${esc(L('bookHint'))}</p>
+      <p class="small muted" data-learn-extras data-for="${TENDER_CATS.join(' ')}" ${tender ? '' : 'hidden'}>${esc(L('tenderHint'))}</p>
       ${fileInput('learn_pdf', L('pdfFile'), 'application/pdf,.pdf')}
-      ${fileInput('learn_cover', L('coverFile'), 'image/jpeg,image/png,image/webp')}
+      <div data-learn-extras data-for="books" ${tender ? 'hidden' : ''}>${fileInput('learn_cover', L('coverFile'), 'image/jpeg,image/png,image/webp')}</div>
       ${rightsBox('learn_rights', L('rights'))}
     </div>
     <div class="card flat learn-extras" data-learn-extras data-for="${esc(COURSE_CATS.join(' '))}" ${kind === 'course' ? '' : 'hidden'}>

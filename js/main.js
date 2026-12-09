@@ -1,22 +1,22 @@
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=9e4629110e';
-import { render } from './views.js?v=9e4629110e';
-import { t, setLang, getLang, birr } from './i18n.js?v=9e4629110e';
-import { mountMaps, setRoutePoint } from './map.js?v=9e4629110e';
-import { icon, MARK } from './icons.js?v=9e4629110e';
-import { dayInfo, formatEth } from './calendar.js?v=9e4629110e';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=9e4629110e';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=9e4629110e';
-import { tierPrice } from './filters.js?v=9e4629110e';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=9e4629110e';
-import { loadGov, govAsPlaces } from './gov.js?v=9e4629110e';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=9e4629110e';
-import { catBySlug } from './categories.js?v=9e4629110e';
-import { isWorkCat, postRules } from './views.js?v=9e4629110e';
-import { authForms, authActions, mountAuth, authBoot } from './auth.js?v=9e4629110e';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=9e4629110e';
-import { specAttrs } from './post-fields.js?v=9e4629110e';
-import { mountPdf } from './pdf-reader.js?v=9e4629110e';
+import { createApi } from './api.js?v=95343a2b64';
+import { render } from './views.js?v=95343a2b64';
+import { t, setLang, getLang, birr } from './i18n.js?v=95343a2b64';
+import { mountMaps, setRoutePoint } from './map.js?v=95343a2b64';
+import { icon, MARK } from './icons.js?v=95343a2b64';
+import { dayInfo, formatEth } from './calendar.js?v=95343a2b64';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=95343a2b64';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=95343a2b64';
+import { tierPrice } from './filters.js?v=95343a2b64';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=95343a2b64';
+import { loadGov, govAsPlaces } from './gov.js?v=95343a2b64';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=95343a2b64';
+import { catBySlug } from './categories.js?v=95343a2b64';
+import { isWorkCat, postRules } from './views.js?v=95343a2b64';
+import { authForms, authActions, mountAuth, authBoot } from './auth.js?v=95343a2b64';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=95343a2b64';
+import { specAttrs } from './post-fields.js?v=95343a2b64';
+import { mountPdf } from './pdf-reader.js?v=95343a2b64';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -170,7 +170,14 @@ const forms = {
     const tiers = [1, 2, 3].map(i => ({ from: num(f['tier_from_' + i].value), price: num(f['tier_price_' + i].value) })).filter(x => x.from && x.price != null);
     if (tiers.length) o.price_tiers = tiers.sort((a, b) => a.from - b.from);
     if (f.condition.value) o.attrs = { condition: f.condition.value };
-    const R = postRules(catBySlug[o.category], o.direction), sp = specAttrs(f, catBySlug[o.category]);
+    let R = postRules(catBySlug[o.category], o.direction);
+    if (R.tender) {                                   // a tender is always sealed bids with a closing time
+      o.direction = R.forceDir; R = postRules(catBySlug[o.category], o.direction);
+      if (!f.tender_closes.value) throw new Error(t('tenderNeedsDate'));
+      if (new Date(f.tender_closes.value) <= new Date()) throw new Error(t('tenderDatePast'));
+      o.sealed = true; o.closes_at = iso(f.tender_closes.value); o.unit = null; o.quantity = null;
+    }
+    const sp = specAttrs(f, catBySlug[o.category]);
     if (sp) {
       if (Object.keys(sp.spec).length) o.attrs = { ...(o.attrs ?? {}), spec: sp.spec, spec_group: R.spec };
       if (sp.mode) { o.mode = sp.mode; if (sp.mode === 'rent') { o.unit = null; o.attrs = { ...(o.attrs ?? {}), pay_period: R.spec === 'vehicle' ? 'day' : 'month' }; } }
@@ -379,7 +386,7 @@ function applyPostRules(f) {
   for (const el of f.querySelectorAll('[data-show]')) {
     el.hidden = !R.show[el.dataset.show];
     // a field that is no longer shown must not send a stale value
-    if (el.hidden) for (const i of el.querySelectorAll('input, select')) { if (i.type === 'checkbox' || i.type === 'radio') i.checked = false; else if (i.tagName !== 'SELECT' || i.name === 'condition') i.value = ''; }
+    if (el.hidden && el.dataset.show !== 'dir') for (const i of el.querySelectorAll('input, select')) { if (i.type === 'checkbox' || i.type === 'radio') i.checked = false; else if (i.tagName !== 'SELECT' || i.name === 'condition') i.value = ''; }
   }
   for (const el of f.querySelectorAll('[data-l]')) el.textContent = t(R.label[el.dataset.l]);
   for (const el of f.querySelectorAll('[data-spec]')) el.hidden = el.dataset.spec !== R.spec;   // the fields this kind of post needs

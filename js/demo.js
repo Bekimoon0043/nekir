@@ -1,9 +1,9 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=9e4629110e';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=9e4629110e';
-import { applyFilters } from './filters.js?v=9e4629110e';
-import { extendDemo } from './learn-demo.js?v=9e4629110e';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=95343a2b64';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=95343a2b64';
+import { applyFilters } from './filters.js?v=95343a2b64';
+import { extendDemo } from './learn-demo.js?v=95343a2b64';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -78,6 +78,14 @@ const posts = [
 ];
 
 // one of the demo user's own posts, with responses waiting
+posts.push(
+  post(people.kidus, { category: 'tender-vehicles', title: 'የያገለገሉ 3 ተሽከርካሪዎች ጨረታ — Toyota Hilux እና Corolla', sealed: true, closes_at: ahead(9), h: 7,
+    body: 'ተሽከርካሪዎቹን በሥራ ሰዓት በግቢያችን መመልከት ይቻላል። አሸናፊው በ5 ቀን ውስጥ ክፍያ ይፈጽማል።',
+    attrs: { spec_group: 'tender_car', spec: { ref: 'KT/VEH/02/2019', org: 'ቅዱስ ትሬዲንግ', make: 'Toyota Hilux / Corolla', year: 2012, lots: 3, floor_price: 950000, cpo: 50000, transmission: 'manual', fuel: 'diesel', viewing: 'ቃሊቲ መጋዘን፣ ከ2:30–11:00', submit_at: 'ዋና ቢሮ፣ 2ኛ ፎቅ' } } }),
+  post(people.parish, { category: 'tender-projects', direction: 'request', title: 'የሰንበት ት/ቤት አዳራሽ እድሳት ሥራ ጨረታ', sealed: true, closes_at: ahead(14), h: 20,
+    body: 'የጣሪያ፣ የቀለም እና የኤሌክትሪክ ሥራ። የጨረታ ሰነዱን ከዚህ ማንበብ ይችላሉ።',
+    attrs: { spec_group: 'tender_project', spec: { ref: 'HTC/PRJ/01/2019', org: 'ቅድስት ሥላሴ ካቴድራል', ttype: 'construction', doc_price: 300, cpo: 20000, license: 'GC/BC ደረጃ 7 እና በላይ', opening: 'በመዝጊያው ቀን 8:00፣ በሰበካ ጉባኤ ጽ/ቤት', submit_at: 'የሰበካ ጉባኤ ጽ/ቤት' } } }),
+);
 const mine = post(ME, { category: 'goods-electronics', title: 'Lenovo ላፕቶፕ i5 — 8GB', price_min: 32000, quantity: 1, h: 14, attrs: { condition: 'used' } });
 posts.unshift(mine);
 

@@ -8,6 +8,7 @@ export const DOORS = [
   { id: 'places',   am: 'ቦታ እና ጉዞ',   en: 'Places & Trips',   hint_am: 'አልጋ፣ ምግብ፣ ፀጉር ቤት፣ ጉዞ',  hint_en: 'Lodging, food, salons, trips' },
   { id: 'learn',    am: 'ትምህርት',      en: 'Learn',            hint_am: 'ኮርሶች እና ተማሪዎች',         hint_en: 'Courses and students' },
   { id: 'services', am: 'አገልግሎት',     en: 'Services',         hint_am: 'ዴሊቨሪ፣ ትራንስፖርት፣ ማስታወቂያ፣ ብድር', hint_en: 'Delivery, transport, ads, finance' },
+  { id: 'tender',   am: 'ጨረታ',         en: 'Bids & Tenders',   hint_am: 'የመኪና ጨረታ፣ የፕሮጀክት ጨረታ ሰነድ',   hint_en: 'Car tenders, project bid documents' },
 ];
 
 // card: the structured response people send to a post in this category
@@ -52,6 +53,10 @@ const C = [
   ['course-language',    'courses',  'learn',    'courses',     'booking', 'ቋንቋ',                'Languages'],
   ['elearning',          'courses',  'learn',    'courses',     'booking', 'የኦንላይን ትምህርት',      'Online courses (e-learning)'],
   ['books',              'courses',  'learn',    'library',     'goods',   'መጻሕፍት እና PDF',      'Books and PDFs'],
+
+  // Bids and tenders (ጨረታ): always sealed bids with a closing date; a tender document (PDF) can be attached
+  ['tender-vehicles',    null,       'tender',   'tender',      'goods',   'የያገለገለ መኪና ጨረታ',   'Used car tender'],
+  ['tender-projects',    null,       'tender',   'tender',      'service', 'የፕሮጀክት ጨረታ ሰነድ',    'Project bid document'],
 
   ['delivery',           null,       'services', 'delivery',    'service', 'ዴሊቨሪ',              'Delivery'],
   ['freight',            null,       'services', 'transport',   'service', 'የጭነት ትራንስፖርት',     'Freight transport'],

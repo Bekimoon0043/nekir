@@ -467,3 +467,8 @@ img.thumb.photo { width: 76px; height: 76px; object-fit: cover; border-radius: 1
 .spec-list dt { font-size: .76rem; color: var(--muted); }
 .spec-list dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
 .post-main .sub.facts { color: var(--text); font-weight: 600; }
+
+/* ---------- door 7: bids and tenders ---------- */
+.thumb.d-tender { color: var(--warn); background: color-mix(in srgb, var(--gold-bright) 16%, var(--surface)); border-color: color-mix(in srgb, var(--gold-bright) 40%, var(--line)); }
+.tender-box { border-color: color-mix(in srgb, var(--gold-bright) 45%, var(--line)); }
+@media (min-width: 960px) { .doors { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }

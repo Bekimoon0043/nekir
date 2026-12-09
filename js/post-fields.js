@@ -2,7 +2,7 @@
 // a course needs a duration, a loan an interest rate. The new-post form shows the group that fits
 // the chosen category; the answers are stored in posts.attrs.spec and shown on the post and its card.
 // Pure strings and data: safe to use in tests.
-import { esc, getLang } from './i18n.js?v=9e4629110e';
+import { esc, getLang } from './i18n.js?v=95343a2b64';
 
 const en = () => getLang() === 'en';
 export const say = pair => (pair ? pair[en() ? 1 : 0] : '');
@@ -19,6 +19,8 @@ const O = {
   am: ['አማርኛ', 'Amharic'], en: ['እንግሊዝኛ', 'English'], gz: ['ግዕዝ', 'Ge\'ez'], om: ['አፋን ኦሮሞ', 'Afaan Oromoo'], ti: ['ትግርኛ', 'Tigrinya'], other: ['ሌላ', 'Other'],
   motorbike: ['ሞተር ሳይክል', 'Motorbike'], bajaj: ['ባጃጅ', 'Bajaj'], car: ['መኪና', 'Car'], minibus: ['ሚኒባስ', 'Minibus'], bus: ['አውቶቡስ', 'Bus'],
   pickup: ['ፒክአፕ', 'Pickup'], isuzu: ['አይሱዙ', 'Isuzu truck'], truck: ['ከባድ መኪና', 'Heavy truck'],
+  construction: ['ግንባታ', 'Construction'], supply: ['የዕቃ አቅርቦት', 'Supply of goods'], consultancy: ['የማማከር አገልግሎት', 'Consultancy'],
+  it: ['አይ.ቲ / ሶፍትዌር', 'IT / software'], maintenance: ['ጥገና', 'Maintenance'], servicesT: ['አገልግሎት', 'Services'],
   business: ['ለንግድ', 'Business'], personal: ['ለግል', 'Personal'], housing: ['ለቤት', 'Housing'], vehicle: ['ለመኪና', 'Vehicle'], farm: ['ለእርሻ', 'Farming'],
   daily: ['በየቀኑ', 'Every day'], weekdays: ['ከሰኞ–ዓርብ', 'Weekdays'], weekends: ['ቅዳሜ እና እሑድ', 'Weekends'], oncall: ['በጥሪ', 'On call'],
 };
@@ -141,6 +143,40 @@ export const GROUPS = {
       F('year', 'text', ['የታተመበት ዓመት', 'Year published']),
     ],
   },
+  tender_car: {
+    title: ['የመኪና ጨረታው ዝርዝር', 'About the car tender'], card: ['make', 'year', 'floor_price'], noPrice: true,
+    titlePh: ['ለምሳሌ፦ የያገለገሉ 3 ተሽከርካሪዎች ጨረታ', 'e.g. Tender for 3 used vehicles'],
+    fields: [
+      F('ref', 'text', ['የጨረታ ቁጥር', 'Tender number']),
+      F('org', 'text', ['ጨረታውን ያወጣው ድርጅት', 'Organisation selling']),
+      F('make', 'text', ['ስሪት እና ሞዴል', 'Make and model']),
+      F('year', 'number', ['የምርት ዓመት', 'Year']),
+      F('lots', 'number', ['የተሽከርካሪዎች ብዛት', 'Number of vehicles'], null, ['ተሽከርካሪ', 'vehicles']),
+      F('mileage', 'number', ['የተጓዘው (ኪ.ሜ)', 'Mileage (km)'], null, ['ኪ.ሜ', 'km']),
+      F('floor_price', 'number', ['መነሻ ዋጋ (ብር)', 'Starting price (ETB)'], null, ['ብር መነሻ', 'ETB start']),
+      F('cpo', 'number', ['የጨረታ ማስከበሪያ / ሲፒኦ (ብር)', 'Bid bond / CPO (ETB)'], null, ['ብር', 'ETB']),
+      F('transmission', 'pills', ['ማርሽ', 'Gearbox'], ['automatic', 'manual']),
+      F('fuel', 'pills', ['ነዳጅ', 'Fuel'], ['petrol', 'diesel', 'hybrid', 'electric']),
+      F('plate', 'text', ['የሰሌዳ ኮድ', 'Plate code']),
+      F('viewing', 'text', ['መኪናውን የሚመለከቱበት ቦታ እና ሰዓት', 'Where and when to inspect']),
+      F('submit_at', 'text', ['ሰነድ የሚገባበት ቦታ', 'Where to hand in the bid']),
+    ],
+  },
+  tender_project: {
+    title: ['የፕሮጀክት ጨረታው ዝርዝር', 'About the project tender'], card: ['ttype', 'org'], noPrice: true,
+    titlePh: ['ለምሳሌ፦ የቢሮ ሕንጻ እድሳት ሥራ ጨረታ', 'e.g. Tender for office building renovation'],
+    fields: [
+      F('ref', 'text', ['የጨረታ ቁጥር', 'Tender number']),
+      F('org', 'text', ['ጨረታውን ያወጣው ድርጅት', 'Procuring organisation']),
+      F('ttype', 'select', ['የጨረታ ዓይነት', 'Kind of tender'], ['construction', 'supply', 'consultancy', 'it', 'maintenance', 'servicesT']),
+      F('doc_price', 'number', ['የጨረታ ሰነድ ዋጋ (ብር)', 'Bid document price (ETB)'], null, ['ብር', 'ETB']),
+      F('cpo', 'number', ['የጨረታ ማስከበሪያ / ሲፒኦ (ብር)', 'Bid security / CPO (ETB)'], null, ['ብር', 'ETB']),
+      F('budget', 'number', ['የተገመተ በጀት (ብር፣ አማራጭ)', 'Estimated budget (ETB, optional)'], null, ['ብር', 'ETB']),
+      F('license', 'text', ['የሚፈለግ ፈቃድ / ደረጃ', 'Licence or grade required']),
+      F('opening', 'text', ['ጨረታው የሚከፈትበት ቀን እና ቦታ', 'Bid opening date and place']),
+      F('submit_at', 'text', ['ሰነድ የሚገባበት ቦታ', 'Where to hand in the bid']),
+    ],
+  },
   finance: {
     title: ['የብድሩ / አገልግሎቱ ዝርዝር', 'About the loan or service'], card: ['purpose', 'rate'], noPrice: true,
     titlePh: ['ለምሳሌ፦ ለአነስተኛ ንግድ ብድር', 'e.g. Small business loan'],
@@ -157,6 +193,8 @@ export const GROUPS = {
 // which group a category uses ('' = none: jobs have their own block)
 export function groupFor(cat) {
   if (!cat) return '';
+  if (cat.slug === 'tender-vehicles') return 'tender_car';
+  if (cat.slug === 'tender-projects') return 'tender_project';
   if (cat.slug === 'property') return 'property';
   if (cat.slug === 'vehicles') return 'vehicle';
   if (cat.pack === 'library') return 'book';
@@ -234,7 +272,7 @@ export function specTable(p) {
   const def = defOf(p), spec = p?.attrs?.spec;
   if (!def || !spec) return '';
   const rows = def.fields.filter(f => f.key !== 'mode' && spec[f.key] != null && spec[f.key] !== '').map(f =>
-    `<div><dt>${esc(say(f.label).replace(/\s*\(.*\)$/, ''))}</dt><dd>${esc(shown(f, spec[f.key]))}${f.type === 'number' && f.unit && !/%/.test(say(f.unit)) && !['years', 'beds', 'baths', 'rooms', 'guests', 'days', 'pages'].includes(f.key) ? ' ' + esc(say(f.unit)) : ''}</dd></div>`);
+    `<div><dt>${esc(say(f.label).replace(/\s*\(.*\)$/, ''))}</dt><dd>${esc(shown(f, spec[f.key]))}${f.type === 'number' && f.unit && !/%/.test(say(f.unit)) && !['years', 'beds', 'baths', 'rooms', 'guests', 'days', 'pages', 'lots'].includes(f.key) ? ' ' + esc(say(f.unit)) : ''}</dd></div>`);
   return rows.length ? `<section class="card flat stack"><h3>${esc(say(def.title))}</h3><dl class="spec-list">${rows.join('')}</dl></section>` : '';
 }
 

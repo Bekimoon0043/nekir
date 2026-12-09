@@ -1,26 +1,26 @@
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=9e4629110e';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=9e4629110e';
-import { dayInfo, nextFeast } from './calendar.js?v=9e4629110e';
-import { icon, MARK } from './icons.js?v=9e4629110e';
-import { loadPlaces } from './places-store.js?v=9e4629110e';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=9e4629110e';
-import { SECTORS } from './taxonomy-sectors.js?v=9e4629110e';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=9e4629110e';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=9e4629110e';
-import { dayBanner, dayScreen } from './day.js?v=9e4629110e';
-import { coverImg, gallery, photoField } from './photos.js?v=9e4629110e';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=9e4629110e';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=95343a2b64';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=95343a2b64';
+import { dayInfo, nextFeast } from './calendar.js?v=95343a2b64';
+import { icon, MARK } from './icons.js?v=95343a2b64';
+import { loadPlaces } from './places-store.js?v=95343a2b64';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=95343a2b64';
+import { SECTORS } from './taxonomy-sectors.js?v=95343a2b64';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=95343a2b64';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=95343a2b64';
+import { dayBanner, dayScreen } from './day.js?v=95343a2b64';
+import { coverImg, gallery, photoField } from './photos.js?v=95343a2b64';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=95343a2b64';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
 const verifiedBadge = a => a?.level
   ? `<span class="badge verified" title="${esc(t('verifiedBy'))} ${esc(pick(a.parish))}">✓ ${esc(t('level_' + a.level))}</span>` : '';
 // job posts speak the language of hiring, not of buying and selling
-const dirLabel = p => (catBySlug[p.category]?.pack === 'jobs' ? t(p.direction === 'request' ? 'jobHiring' : 'jobSeeking') : t(p.direction));
-const dirBadge = p => `<span class="badge ${p.direction}">${esc(dirLabel(p))}</span>`;
-const DOOR_ICON = { market: 'bag', work: 'work', supply: 'box', places: 'pin', learn: 'book', services: 'steer' };
+const dirLabel = p => (catBySlug[p.category]?.pack === 'tender' ? t('tenderTag') : catBySlug[p.category]?.pack === 'jobs' ? t(p.direction === 'request' ? 'jobHiring' : 'jobSeeking') : t(p.direction));
+const dirBadge = p => `<span class="badge ${catBySlug[p.category]?.pack === 'tender' ? 'request' : p.direction}">${esc(dirLabel(p))}</span>`;
+const DOOR_ICON = { tender: 'gavel', market: 'bag', work: 'work', supply: 'box', places: 'pin', learn: 'book', services: 'steer' };
 const stars = n => (n ? `<span class="stars" aria-label="${esc(n)} / 5">★</span> ${esc(Number(n).toFixed(1))}` : '');
 const perOf = p => (PAY_PERIODS.includes(p.attrs?.pay_period) ? t('per_' + p.attrs.pay_period) : p.unit);
 const priceOf = p => (p.price_min != null ? `<span class="price">${esc(birr(p.price_min))}${perOf(p) ? ' / ' + esc(perOf(p)) : ''}</span>` : '');
@@ -46,6 +46,7 @@ export function postCard(p) {
       ${dirBadge(p)}
       ${p.boosted ? `<span class="badge">${esc(t('boosted'))}</span>` : ''}
       ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}</span>` : ''}
+      ${cat?.pack === 'tender' && p.closes_at ? `<span class="badge ${new Date(p.closes_at) > new Date() ? 'ok' : 'danger'}">${esc(t(new Date(p.closes_at) > new Date() ? 'tenderCloses' : 'tenderClosed'))} ${esc(dateTime(p.closes_at))}</span>` : ''}
       ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}
       ${p.attrs?.condition ? `<span class="badge">${esc(t('cond_' + p.attrs.condition))}</span>` : ''}
       ${jobBadges(p)}${fieldBadge(p)}
@@ -144,7 +145,8 @@ export async function door(api, doorId, q) {
     <h1>${esc(pick(d))}</h1>
     ${learn ? soonCard() : ''}
     ${learn ? `<h2 class="rubric">${esc(t('otherCourses'))}</h2>` : ''}
-    <div class="tabs" role="tablist">
+    ${doorId === 'tender' ? `<p class="muted small">${esc(t('tenderIntro'))}</p>` : ''}
+    <div class="tabs" role="tablist" ${doorId === 'tender' ? 'hidden' : ''}>
       <a class="tab" aria-current="${!dir}" href="${link({ dir: '' })}">${esc(t('all'))}</a>
       <a class="tab" aria-current="${dir === 'offer'}" href="${link({ dir: 'offer' })}">${esc(t('offers'))}</a>
       <a class="tab" aria-current="${dir === 'request'}" href="${link({ dir: 'request' })}">${esc(t('requests'))}</a>
@@ -323,18 +325,19 @@ export function fieldPicker(cat) {
 // Which fields a new post needs, by category and direction. Pure, so the screen and the change handler agree.
 export function postRules(cat, dir) {
   const goods = cat?.kind === 'goods' && cat.pack !== 'library', job = cat?.pack === 'jobs';
-  const spec = groupFor(cat), def = GROUPS[spec];
+  const spec = groupFor(cat), def = GROUPS[spec], tender = cat?.pack === 'tender';
   return {
-    spec,
+    spec, tender,
+    forceDir: tender ? (cat.kind === 'goods' ? 'offer' : 'request') : null,   // a car tender sells; a project tender buys work
     titlePhText: def?.titlePh ? say(def.titlePh) : null,
     show: {
-      job, per: job || !!def?.per, price: !def?.noPrice,
+      job, per: job || !!def?.per, price: !def?.noPrice, tender, dir: !tender,
       unit: !cat || spec === 'goods' || spec === 'wholesale',
       qty: !cat || spec === 'goods' || spec === 'wholesale',
-      cond: !cat || (goods && cat.pack !== 'wholesale'),
-      whole: goods && cat.pack !== 'property' && dir === 'offer',
+      cond: !cat || (goods && cat.pack !== 'wholesale' && !tender),
+      whole: goods && cat.pack !== 'property' && dir === 'offer' && !tender,
       slot: cat?.kind === 'booking' && cat.slug !== 'elearning',
-      sealed: dir === 'request' && cat?.kind !== 'finance' && !job,
+      sealed: dir === 'request' && cat?.kind !== 'finance' && !job && !tender,
     },
     label: {
       price: job ? 'pay' : dir === 'request' ? 'budget' : (def?.price ?? 'price'),
@@ -355,7 +358,7 @@ export async function newPost(api, q) {
   const R = postRules(catBySlug[selected], dir), hid = k => (R.show[k] ? '' : 'hidden');
   return `<form class="stack-lg" data-form="post">
     <div class="stack">${backLink()}<h1>${esc(t('newPost'))}</h1></div>
-    <div class="seg" role="radiogroup" aria-label="${esc(t('what'))}">
+    <div class="seg" role="radiogroup" aria-label="${esc(t('what'))}" data-show="dir" ${hid('dir')}>
       <label><input type="radio" name="direction" value="offer" ${dir === 'offer' ? 'checked' : ''}><span data-l="have">${esc(t(R.label.have))}</span></label>
       <label><input type="radio" name="direction" value="request" ${dir === 'request' ? 'checked' : ''}><span data-l="need">${esc(t(R.label.need))}</span></label>
     </div>
@@ -371,6 +374,10 @@ export async function newPost(api, q) {
     </div>
     ${fieldPicker(catBySlug[selected])}
     <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(R.titlePhText ?? t(R.titlePh))}" value="${esc(q.title ?? '')}"></label>
+    <div class="card flat stack tender-box" data-show="tender" ${hid('tender')}>
+      <p class="small muted">${esc(t('tenderFormHint'))}</p>
+      <label>${esc(t('tenderClosesAt'))}<input name="tender_closes" type="datetime-local"></label>
+    </div>
     ${specFields(catBySlug[selected])}
     <label>${esc(t('details'))}<textarea name="body" maxlength="2000"></textarea></label>
     ${photoField()}
