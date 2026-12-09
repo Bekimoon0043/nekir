@@ -74,3 +74,19 @@ a.lesson-row:hover { border-color: var(--rubric); }
   .pdf-frame { min-height: 300px; }
   .lesson-row { padding: 9px 10px; gap: 8px; }
 }
+
+/* ---------- the in-app PDF reader (pdf-reader.js) ---------- */
+.pdf-reader { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.pdf-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.pdf-bar button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 1.15rem; line-height: 1; cursor: pointer; }
+.pdf-bar button:hover { border-color: var(--muted); }
+.pdf-bar .grow { flex: 1; }
+.pdf-count { font-size: .86rem; font-weight: 650; font-variant-numeric: tabular-nums; min-width: 64px; text-align: center; }
+.pdf-pages { height: min(76vh, 820px); min-height: 340px; overflow: auto; padding: 8px; display: grid; gap: 8px; justify-items: center; align-content: start; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+.pdf-page { width: calc(100% * var(--pdf-zoom, 1)); background: #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+.pdf-page canvas { display: block; width: 100%; height: auto; }
+.pdf-note { padding: 28px 12px; text-align: center; color: var(--muted); font-size: .9rem; }
+.pdf-reader:fullscreen, .pdf-reader.pdf-max { position: fixed; inset: 0; z-index: 30; border-radius: 0; border: 0; }
+.pdf-reader:fullscreen .pdf-pages, .pdf-reader.pdf-max .pdf-pages { height: auto; }
+@media (min-width: 960px) { .pdf-page { width: calc(min(100%, 820px) * var(--pdf-zoom, 1)); } }
+.pdf-reader { scroll-margin-top: 76px; }

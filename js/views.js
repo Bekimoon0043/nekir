@@ -11,6 +11,7 @@ import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.j
 import { authRoutes, profileHeader, A as authT } from './auth.js';
 import { dayBanner, dayScreen } from './day.js';
 import { coverImg, gallery, photoField } from './photos.js';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -50,6 +51,7 @@ export function postCard(p) {
       ${jobBadges(p)}${fieldBadge(p)}
       ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}</span>` : ''}
     </div>
+    ${specLine(p) ? `<div class="sub facts">${esc(specLine(p))}</div>` : ''}
     <div class="sub">${[pick(cat), p.city, when(p.created_at)].filter(Boolean).map(esc).join(' · ')}</div>
     <div class="meta by"><span class="ellipsis">${esc(p.author?.name)}</span>${verifiedBadge(p.author)}${p.author?.rating ? `<span>${stars(p.author.rating)}</span>` : ''}</div>
     </div>
@@ -270,7 +272,7 @@ export async function post(api, id) {
         <button class="btn ghost inline" type="button" data-action="share-text" data-text="${esc(shareText)}" data-link="post/${esc(p.id)}">${icon('share')} ${esc(t('share'))}</button>
       </div>
     </div>
-    ${calculator(p)}${slots}
+    ${specTable(p)}${calculator(p)}${slots}
     ${await postExtras(api, p, me)}
     <a class="card flat row" href="#/page/${esc(p.author.id)}">
       <div class="grow"><b>${esc(p.author.name)}</b>
@@ -321,17 +323,21 @@ export function fieldPicker(cat) {
 // Which fields a new post needs, by category and direction. Pure, so the screen and the change handler agree.
 export function postRules(cat, dir) {
   const goods = cat?.kind === 'goods' && cat.pack !== 'library', job = cat?.pack === 'jobs';
+  const spec = groupFor(cat), def = GROUPS[spec];
   return {
+    spec,
+    titlePhText: def?.titlePh ? say(def.titlePh) : null,
     show: {
-      job, unit: !job,
-      qty: !cat || goods,
+      job, per: job || !!def?.per, price: !def?.noPrice,
+      unit: !cat || spec === 'goods' || spec === 'wholesale',
+      qty: !cat || spec === 'goods' || spec === 'wholesale',
       cond: !cat || (goods && cat.pack !== 'wholesale'),
       whole: goods && cat.pack !== 'property' && dir === 'offer',
       slot: cat?.kind === 'booking' && cat.slug !== 'elearning',
       sealed: dir === 'request' && cat?.kind !== 'finance' && !job,
     },
     label: {
-      price: job ? 'pay' : dir === 'request' ? 'budget' : 'price',
+      price: job ? 'pay' : dir === 'request' ? 'budget' : (def?.price ?? 'price'),
       unit: job ? 'payPer' : 'unit',
       have: job ? 'jobSeekingMe' : 'iHave',
       need: job ? 'jobHiringMe' : 'iNeed',
@@ -364,13 +370,14 @@ export async function newPost(api, q) {
       <div class="stack" style="gap:6px"><span class="small muted">${esc(t('experience'))}</span>${pills('experience', EXPERIENCE, 'xp_')}</div>
     </div>
     ${fieldPicker(catBySlug[selected])}
-    <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(t(R.titlePh))}" value="${esc(q.title ?? '')}"></label>
+    <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(R.titlePhText ?? t(R.titlePh))}" value="${esc(q.title ?? '')}"></label>
+    ${specFields(catBySlug[selected])}
     <label>${esc(t('details'))}<textarea name="body" maxlength="2000"></textarea></label>
     ${photoField()}
     <div class="seg">
-      <label><em class="lbl" data-l="price">${esc(t(R.label.price))}</em><input name="price_min" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label data-show="price" ${hid('price')}><em class="lbl" data-l="price">${esc(t(R.label.price))}</em><input name="price_min" type="number" min="0" step="any" inputmode="decimal"></label>
       <label data-show="unit" ${hid('unit')}><em class="lbl" data-l="unit">${esc(t(R.label.unit))}</em><input name="unit" type="text" maxlength="20"></label>
-      <label data-show="job" ${hid('job')}>${esc(t('payPer'))}<select name="pay_period">${PAY_PERIODS.map(v => `<option value="${v}" ${v === (selected === 'job-freelance' ? 'project' : 'month') ? 'selected' : ''}>${esc(t('per_' + v))}</option>`).join('')}</select></label>
+      <label data-show="per" ${hid('per')}>${esc(t('payPer'))}<select name="pay_period">${PAY_PERIODS.map(v => `<option value="${v}" ${v === (selected === 'job-freelance' ? 'project' : R.show.job ? 'month' : 'day') ? 'selected' : ''}>${esc(t('per_' + v))}</option>`).join('')}</select></label>
     </div>
     <div class="seg">
       <label data-show="qty" ${hid('qty')}>${esc(t('quantity'))}<input name="quantity" type="number" min="0" step="any" inputmode="decimal"></label>

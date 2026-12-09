@@ -15,6 +15,8 @@ import { catBySlug } from './categories.js';
 import { isWorkCat, postRules } from './views.js';
 import { authForms, authActions, mountAuth, authBoot } from './auth.js';
 import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js';
+import { specAttrs } from './post-fields.js';
+import { mountPdf } from './pdf-reader.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -131,6 +133,7 @@ async function route(soft = false) {
       const h1 = view.querySelector('h1')?.textContent?.trim();
       document.title = h1 && document.body.dataset.route !== 'home' ? `${h1} · Nekir` : 'Nekir';
       mountAuth(view, authCtx);
+      mountPdf(view);
       mountMaps(view, api).then(stop => { if (token === navToken) unmountMaps = stop; else stop(); });
       for (const a of document.querySelectorAll('.nav a')) {
         if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -167,6 +170,13 @@ const forms = {
     const tiers = [1, 2, 3].map(i => ({ from: num(f['tier_from_' + i].value), price: num(f['tier_price_' + i].value) })).filter(x => x.from && x.price != null);
     if (tiers.length) o.price_tiers = tiers.sort((a, b) => a.from - b.from);
     if (f.condition.value) o.attrs = { condition: f.condition.value };
+    const R = postRules(catBySlug[o.category], o.direction), sp = specAttrs(f, catBySlug[o.category]);
+    if (sp) {
+      if (Object.keys(sp.spec).length) o.attrs = { ...(o.attrs ?? {}), spec: sp.spec, spec_group: R.spec };
+      if (sp.mode) { o.mode = sp.mode; if (sp.mode === 'rent') { o.unit = null; o.attrs = { ...(o.attrs ?? {}), pay_period: R.spec === 'vehicle' ? 'day' : 'month' }; } }
+    }
+    if (R.show.per && !R.show.job) { o.unit = null; o.attrs = { ...(o.attrs ?? {}), pay_period: f.pay_period.value || 'day' }; }
+    if (!R.show.price) o.price_min = null;
     if (catBySlug[o.category]?.pack === 'jobs') {
       o.unit = null;
       o.attrs = { ...(o.attrs ?? {}), pay_period: f.pay_period.value || 'month',
@@ -372,7 +382,8 @@ function applyPostRules(f) {
     if (el.hidden) for (const i of el.querySelectorAll('input, select')) { if (i.type === 'checkbox' || i.type === 'radio') i.checked = false; else if (i.tagName !== 'SELECT' || i.name === 'condition') i.value = ''; }
   }
   for (const el of f.querySelectorAll('[data-l]')) el.textContent = t(R.label[el.dataset.l]);
-  f.title.placeholder = t(R.titlePh);
+  for (const el of f.querySelectorAll('[data-spec]')) el.hidden = el.dataset.spec !== R.spec;   // the fields this kind of post needs
+  f.title.placeholder = R.titlePhText ?? t(R.titlePh);
   // sensible defaults so a job post is mostly taps: the category sets the job type, on-site unless said otherwise
   if (R.show.job) {
     const want = f.category.value === 'job-freelance' ? 'freelance' : f.category.value === 'job-employment' ? 'full_time' : '';

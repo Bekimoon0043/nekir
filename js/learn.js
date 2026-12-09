@@ -8,6 +8,7 @@
 //   fileUrl(fileId, {download}) -> short-lived URL     attachFile(postId, file, {role:'book'|'cover'|'lesson', rights}) -> fileId
 //   reportFile(fileId, reason)   enrol(postId)   getLesson(lessonId)   markDone(lessonId, done) -> progress
 //   addLesson(postId, o)   editLesson(lessonId, o)   reorderLessons(postId, ids)   deleteLesson(lessonId)
+import { pdfReader, mountPdf } from './pdf-reader.js';
 import { esc, getLang } from './i18n.js';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
@@ -157,8 +158,7 @@ function progressBar(pr) {
 // The PDF viewer: an in-page frame plus a way out (some phone browsers and Telegram on Android cannot show PDFs inline).
 export function pdfViewer(url, title = '') {
   return `<div class="pdf-view stack">
-    <iframe class="pdf-frame" src="${esc(url)}" title="${esc(title || L('book'))}" loading="lazy"></iframe>
-    <p class="small muted">${esc(L('viewerHint'))}</p>
+    ${pdfReader(url, title || L('book'))}
   </div>`;
 }
 
@@ -190,7 +190,7 @@ function bookBlock(p, info, me, cover) {
   else if (b.blocked && !mine) body = `<p class="small warn-text">${esc(L('blocked'))}</p>`;
   else if (info.can_read) {
     body = `<div class="row wrap">
-        <button class="btn primary inline" type="button" data-action="read-file" data-id="${esc(b.id)}">${esc(L('read'))}</button>
+        <button class="btn primary inline" type="button" data-action="read-file" data-id="${esc(b.id)}" data-title="${esc(b.id)}">${esc(L('read'))}</button>
         <button class="btn ghost inline" type="button" data-action="open-file" data-id="${esc(b.id)}">${esc(L('openFile'))}</button>
       </div>
       ${b.blocked ? `<p class="small warn-text">${esc(L('blocked'))}</p>` : ''}
@@ -481,11 +481,10 @@ export const learnActions = {
   'read-file': async (id, el, { api }) => {
     const url = await api.fileUrl(id);
     const tg = globalThis.Telegram?.WebApp;
-    // Telegram on Android shows no PDFs inside the app, so open them in the browser there
-    if (tg?.platform === 'android' && /^https?:/.test(url)) { openExternal(url); return; }
     const box = el?.closest?.('[data-reader-wrap]')?.querySelector('[data-reader]');
     if (!box) { openExternal(url); return; }
-    box.innerHTML = pdfViewer(url);
+    box.innerHTML = pdfViewer(url, el?.dataset?.title ?? '');
+    mountPdf(box);                                  // the in-app reader (pdf-reader.js)
     box.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
   },
   'open-file': async (id, _el, { api }) => openExternal(await api.fileUrl(id, { download: true })),

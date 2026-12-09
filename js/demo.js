@@ -39,9 +39,11 @@ const posts = [
   post(people.yonas, { category: 'goods-church', title: 'ጧፍ — የንብ ሰም፣ 100 ፍሬ', price_min: 1800, unit: 'እሽግ', quantity: 60, min_order: 5, h: 9,
     price_tiers: [{ from: 5, price: 1700 }, { from: 20, price: 1600 }] }),
   post(people.kidus, { category: 'goods-cosmetics', title: 'ሻምፖ እና ኮንዲሽነር — የተለያዩ ዓይነቶች', price_min: 450, quantity: 200, h: 30, attrs: { condition: 'new' } }),
-  post(people.dawit, { category: 'vehicles', title: 'Toyota Vitz 2008 — አውቶማቲክ', price_min: 1450000, h: 40, attrs: { condition: 'used' },
+  post(people.dawit, { category: 'vehicles', title: 'Toyota Vitz 2008 — አውቶማቲክ', price_min: 1450000, h: 40,
+    attrs: { condition: 'used', spec_group: 'vehicle', spec: { make: 'Toyota Vitz', year: 2008, mileage: 142000, transmission: 'automatic', fuel: 'petrol', color: 'ነጭ', plate: 'ኮድ 2' } },
     body: 'ሊብሬ በአረጋጋጭ ታይቷል። ለማየት ቀጠሮ ይያዙ።', attest: 'vehicle_book_sighted' }),
-  post(people.kidus, { category: 'property', title: 'ባለ 2 መኝታ ኮንዶሚኒየም — ኪራይ፣ ሰሚት', price_min: 28000, mode: 'rent', unit: 'ወር', h: 50 }),
+  post(people.kidus, { category: 'property', title: 'ባለ 2 መኝታ ኮንዶሚኒየም — ኪራይ፣ ሰሚት', price_min: 28000, mode: 'rent', h: 50,
+    attrs: { pay_period: 'month', spec_group: 'property', spec: { ptype: 'apartment', beds: 2, baths: 1, area: 75, floor: '3', furnished: 'no', area_name: 'ሰሚት' } } }),
 
   post(people.kidus, { category: 'jobs', direction: 'request', title: 'የሱቅ ሻጭ — ፒያሳ', price_min: 9000, h: 3, attrs: { job_type: 'full_time', workplace: 'onsite', experience: 'entry', pay_period: 'month' },
     body: 'ሙሉ ቀን። ቢያንስ 1 ዓመት ልምድ። ማንኛውም አመልካች ማመልከት ይችላል።' }),
@@ -433,7 +435,7 @@ export const demo = {
     const p = post(ME, {
       category: o.category, direction: o.direction, title: o.title.trim(), body: o.body ?? '', h: 0,
       price_min: o.price_min ?? null, quantity: o.quantity ?? null, unit: o.unit || null, min_order: o.min_order ?? null,
-      price_tiers: o.price_tiers ?? null, attrs: o.attrs ?? {}, sealed: !!o.sealed, closes_at: o.closes_at ?? null, city: o.city || 'Addis Ababa',
+      price_tiers: o.price_tiers ?? null, attrs: o.attrs ?? {}, mode: o.mode === 'rent' ? 'rent' : 'sell', sealed: !!o.sealed, closes_at: o.closes_at ?? null, city: o.city || 'Addis Ababa',
       slots: (o.slots ?? []).map(s => ({ id: id('s'), booked: 0, ...s })), status: 'live',   // the demo skips review
     });
     posts.unshift(p);

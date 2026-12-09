@@ -457,3 +457,13 @@ img.thumb.photo { width: 76px; height: 76px; object-fit: cover; border-radius: 1
 .pills span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: .9rem; font-weight: 600; cursor: pointer; }
 .pills input:checked + span { background: var(--text); color: var(--bg); border-color: var(--text); }
 .pills input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* ---------- details that fit the kind of post ---------- */
+.spec-box { border: 1px solid var(--line); margin: 0; }
+.spec-box legend { float: left; width: 100%; padding: 0; }
+.spec-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 8px; align-items: end; }
+.spec-grid:empty { display: none; }
+.spec-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 16px; margin: 0; }
+.spec-list dt { font-size: .76rem; color: var(--muted); }
+.spec-list dd { margin: 0; font-weight: 650; overflow-wrap: anywhere; }
+.post-main .sub.facts { color: var(--text); font-weight: 600; }
