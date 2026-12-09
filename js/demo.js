@@ -43,9 +43,10 @@ const posts = [
     body: 'ሊብሬ በአረጋጋጭ ታይቷል። ለማየት ቀጠሮ ይያዙ።', attest: 'vehicle_book_sighted' }),
   post(people.kidus, { category: 'property', title: 'ባለ 2 መኝታ ኮንዶሚኒየም — ኪራይ፣ ሰሚት', price_min: 28000, mode: 'rent', unit: 'ወር', h: 50 }),
 
-  post(people.kidus, { category: 'jobs', direction: 'request', title: 'የሱቅ ሻጭ — ፒያሳ', price_min: 9000, unit: 'ወር', h: 3,
+  post(people.kidus, { category: 'jobs', direction: 'request', title: 'የሱቅ ሻጭ — ፒያሳ', price_min: 9000, h: 3, attrs: { job_type: 'full_time', workplace: 'onsite', experience: 'entry', pay_period: 'month' },
     body: 'ሙሉ ቀን። ቢያንስ 1 ዓመት ልምድ። ማንኛውም አመልካች ማመልከት ይችላል።' }),
-  post(people.parish, { category: 'jobs', direction: 'request', title: 'የሰንበት ት/ቤት ጽሕፈት ቤት ረዳት', price_min: 7000, unit: 'ወር', h: 26 }),
+  post(people.parish, { category: 'jobs', direction: 'request', title: 'የሰንበት ት/ቤት ጽሕፈት ቤት ረዳት', price_min: 7000, h: 26, attrs: { job_type: 'part_time', workplace: 'hybrid', pay_period: 'month' } }),
+  post(people.selam, { category: 'job-freelance', title: 'ግራፊክ ዲዛይነር — ሎጎ እና ማስታወቂያ', price_min: 2500, h: 5, attrs: { job_type: 'freelance', workplace: 'remote', experience: 'mid', pay_period: 'project' } }),
   post(people.yonas, { category: 'trade-electrician', title: 'ኤሌክትሪሽያን — የቤት እና የሕንጻ ሥራ', price_min: 1200, unit: 'ቀን', h: 12,
     body: 'የ8 ዓመት ልምድ። የሙያ ማረጋገጫ በአረጋጋጭ ታይቷል።', attest: 'trade_certificate_sighted' }),
   post(people.selam, { category: 'trade-mason', direction: 'request', title: 'ግንበኛ እፈልጋለሁ — ባለ 1 ፎቅ አጥር', price_min: 45000, h: 8,

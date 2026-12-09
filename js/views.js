@@ -5,7 +5,7 @@ import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js';
 import { dayInfo, nextFeast } from './calendar.js';
 import { icon, MARK } from './icons.js';
 import { loadPlaces } from './places-store.js';
-import { readFilters, hasFilters, CONDITIONS, tierPrice } from './filters.js';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js';
 import { SECTORS } from './taxonomy-sectors.js';
 import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js';
 import { authRoutes, profileHeader, A as authT } from './auth.js';
@@ -21,7 +21,16 @@ const dirLabel = p => (catBySlug[p.category]?.pack === 'jobs' ? t(p.direction ==
 const dirBadge = p => `<span class="badge ${p.direction}">${esc(dirLabel(p))}</span>`;
 const DOOR_ICON = { market: 'bag', work: 'work', supply: 'box', places: 'pin', learn: 'book', services: 'steer' };
 const stars = n => (n ? `<span class="stars" aria-label="${esc(n)} / 5">★</span> ${esc(Number(n).toFixed(1))}` : '');
-const priceOf = p => (p.price_min != null ? `<span class="price">${esc(birr(p.price_min))}${p.unit ? ' / ' + esc(p.unit) : ''}</span>` : '');
+const perOf = p => (PAY_PERIODS.includes(p.attrs?.pay_period) ? t('per_' + p.attrs.pay_period) : p.unit);
+const priceOf = p => (p.price_min != null ? `<span class="price">${esc(birr(p.price_min))}${perOf(p) ? ' / ' + esc(perOf(p)) : ''}</span>` : '');
+// full-time / remote / senior … on a job post
+const jobBadges = p => [
+  JOB_TYPES.includes(p.attrs?.job_type) ? `<span class="badge">${esc(t('jt_' + p.attrs.job_type))}</span>` : '',
+  WORKPLACES.includes(p.attrs?.workplace) ? `<span class="badge ${p.attrs.workplace === 'onsite' ? '' : 'ok'}">${esc(t('wp_' + p.attrs.workplace))}</span>` : '',
+  EXPERIENCE.includes(p.attrs?.experience) ? `<span class="badge">${esc(t('xp_' + p.attrs.experience))}</span>` : ''].join('');
+// a row of tap-to-choose pills (radio buttons underneath)
+const pills = (name, values, key, chosen = '') => `<div class="pills" role="radiogroup">${values.map(v =>
+  `<label><input type="radio" name="${name}" value="${v}" ${chosen === v ? 'checked' : ''}><span>${esc(t(key + v))}</span></label>`).join('')}</div>`;
 const empty = (msg, extra = '', ic = 'search') => `<div class="empty"><span class="empty-ic">${icon(ic)}</span><p>${esc(msg)}</p>${extra}</div>`;
 const emptyCta = (href, label) => `<p class="empty-cta"><a class="btn primary inline" href="${href}">${esc(label)}</a></p>`;
 const backLink = (href = '#/') => `<a class="small muted" href="${href}">← ${esc(t('back'))}</a>`;
@@ -38,7 +47,7 @@ export function postCard(p) {
       ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}</span>` : ''}
       ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}
       ${p.attrs?.condition ? `<span class="badge">${esc(t('cond_' + p.attrs.condition))}</span>` : ''}
-      ${fieldBadge(p)}
+      ${jobBadges(p)}${fieldBadge(p)}
       ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}</span>` : ''}
     </div>
     <div class="sub">${[pick(cat), p.city, when(p.created_at)].filter(Boolean).map(esc).join(' · ')}</div>
@@ -91,11 +100,11 @@ export async function home(api, now = new Date()) {
 }
 
 // ---------- door / search ----------
-const FKEYS = ['min', 'max', 'city', 'cond', 'sector', 'ver', 'sort'];
+const FKEYS = ['min', 'max', 'city', 'cond', 'sector', 'jtype', 'place', 'ver', 'sort'];
 const keepFilters = q => Object.fromEntries(FKEYS.filter(k => q[k] != null && q[k] !== '').map(k => [k, q[k]]));
 // Jiji-style filters. The form is turned into URL parameters, so a filtered list can be shared as a link.
 function filterBar(f, base, work = false) {
-  const n = [f.min != null || f.max != null, !!f.city, !!f.cond, !!f.sector, f.ver, f.sort !== 'new'].filter(Boolean).length;
+  const n = [f.min != null || f.max != null, !!f.city, !!f.cond, !!f.sector, !!f.jtype, !!f.place, f.ver, f.sort !== 'new'].filter(Boolean).length;
   return `<details class="card flat filters" ${n ? 'open' : ''}><summary>${icon('filter')} ${esc(t('filters'))}${n ? ` <span class="badge request">${n}</span>` : ''}</summary>
     <form class="stack" style="margin-top:12px" data-form="filter" data-base="${esc(base)}">
       <div class="seg">
@@ -106,6 +115,10 @@ function filterBar(f, base, work = false) {
         <label>${esc(t('city'))}<input name="city" type="text" maxlength="40" value="${esc(f.city)}"></label>
         <label>${esc(t('condition'))}<select name="cond"><option value="">${esc(t('cond_any'))}</option>${CONDITIONS.map(c => `<option value="${c}" ${f.cond === c ? 'selected' : ''}>${esc(t('cond_' + c))}</option>`).join('')}</select></label>
       </div>
+      ${work ? `<div class="seg">
+        <label>${esc(t('jobType'))}<select name="jtype"><option value="">${esc(t('cond_any'))}</option>${JOB_TYPES.map(v => `<option value="${v}" ${f.jtype === v ? 'selected' : ''}>${esc(t('jt_' + v))}</option>`).join('')}</select></label>
+        <label>${esc(t('workplace'))}<select name="place"><option value="">${esc(t('cond_any'))}</option>${WORKPLACES.map(v => `<option value="${v}" ${f.place === v ? 'selected' : ''}>${esc(t('wp_' + v))}</option>`).join('')}</select></label>
+      </div>` : ''}
       ${work ? `<label>${esc(t('fieldOfWork'))}<select name="sector"><option value="">${esc(t('cond_any'))}</option>${SECTORS.map(s => `<option value="${s.code}" ${f.sector === s.code ? 'selected' : ''}>${esc(pick(s))}</option>`).join('')}</select></label>` : `<input type="hidden" name="sector" value="${esc(f.sector)}">`}
       <label>${esc(t('sortBy'))}<select name="sort">${['new', 'cheap', 'dear'].map(x => `<option value="${x}" ${f.sort === x ? 'selected' : ''}>${esc(t('sort_' + x))}</option>`).join('')}</select></label>
       <label class="row"><input type="checkbox" name="ver" value="1" ${f.ver ? 'checked' : ''} style="width:auto;min-height:0"> <span>${esc(t('verifiedOnly'))}</span></label>
@@ -237,7 +250,7 @@ export async function post(api, id) {
   return `<div class="stack-lg">
     ${backLink(`#/door/${cat.door}`)}
     <div class="stack">
-      <div class="row wrap">${dirBadge(p)}<span class="badge">${esc(pick(cat))}</span>${condBadge(p)}${fieldBadge(p)}
+      <div class="row wrap">${dirBadge(p)}<span class="badge">${esc(pick(cat))}</span>${condBadge(p)}${jobBadges(p)}${fieldBadge(p)}
         ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}${p.attrs?.closed_reason ? ' · ' + esc(t('reason_' + p.attrs.closed_reason)) : ''}</span>` : ''}
         ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}${p.closes_at ? ' · ' + esc(dateTime(p.closes_at)) : ''}</span>` : ''}
         ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}</div>
@@ -310,6 +323,7 @@ export function postRules(cat, dir) {
   const goods = cat?.kind === 'goods' && cat.pack !== 'library', job = cat?.pack === 'jobs';
   return {
     show: {
+      job, unit: !job,
       qty: !cat || goods,
       cond: !cat || (goods && cat.pack !== 'wholesale'),
       whole: goods && cat.pack !== 'property' && dir === 'offer',
@@ -344,13 +358,19 @@ export async function newPost(api, q) {
         ${DOORS.map(d => `<optgroup label="${esc(pick(d))}">${leaf.filter(c => c.door === d.id).map(c =>
           `<option value="${c.slug}" ${selected === c.slug ? 'selected' : ''}>${esc(pick(c))}</option>`).join('')}</optgroup>`).join('')}
       </select></label>
+    <div class="card flat stack job-box" data-show="job" ${hid('job')}>
+      <div class="stack" style="gap:6px"><span class="small muted">${esc(t('jobType'))}</span>${pills('job_type', JOB_TYPES, 'jt_', selected === 'job-freelance' ? 'freelance' : selected === 'job-employment' ? 'full_time' : '')}</div>
+      <div class="stack" style="gap:6px"><span class="small muted">${esc(t('workplace'))}</span>${pills('workplace', WORKPLACES, 'wp_', 'onsite')}</div>
+      <div class="stack" style="gap:6px"><span class="small muted">${esc(t('experience'))}</span>${pills('experience', EXPERIENCE, 'xp_')}</div>
+    </div>
     ${fieldPicker(catBySlug[selected])}
     <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(t(R.titlePh))}" value="${esc(q.title ?? '')}"></label>
     <label>${esc(t('details'))}<textarea name="body" maxlength="2000"></textarea></label>
     ${photoField()}
     <div class="seg">
       <label><em class="lbl" data-l="price">${esc(t(R.label.price))}</em><input name="price_min" type="number" min="0" step="any" inputmode="decimal"></label>
-      <label><em class="lbl" data-l="unit">${esc(t(R.label.unit))}</em><input name="unit" type="text" maxlength="20"></label>
+      <label data-show="unit" ${hid('unit')}><em class="lbl" data-l="unit">${esc(t(R.label.unit))}</em><input name="unit" type="text" maxlength="20"></label>
+      <label data-show="job" ${hid('job')}>${esc(t('payPer'))}<select name="pay_period">${PAY_PERIODS.map(v => `<option value="${v}" ${v === (selected === 'job-freelance' ? 'project' : 'month') ? 'selected' : ''}>${esc(t('per_' + v))}</option>`).join('')}</select></label>
     </div>
     <div class="seg">
       <label data-show="qty" ${hid('qty')}>${esc(t('quantity'))}<input name="quantity" type="number" min="0" step="any" inputmode="decimal"></label>

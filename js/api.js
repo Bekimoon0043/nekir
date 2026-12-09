@@ -111,6 +111,8 @@ function supabaseApi(sb) {
       if (f?.city) query = query.ilike('city', `%${f.city.replace(/[%_,()\\]/g, ' ').trim()}%`);
       if (f?.cond) query = query.eq('attrs->>condition', f.cond);
       if (f?.sector) query = query.eq('attrs->>field_sector', f.sector);
+      if (f?.jtype) query = query.eq('attrs->>job_type', f.jtype);
+      if (f?.place) query = query.eq('attrs->>workplace', f.place);
       if (f?.sort === 'cheap' || f?.sort === 'dear') query = query.order('price_min', { ascending: f.sort === 'cheap', nullsFirst: false });
       const rows = must(await query.order('boosted_until', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(limit));
       const out = await shapePosts(rows, me);

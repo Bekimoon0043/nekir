@@ -167,6 +167,11 @@ const forms = {
     const tiers = [1, 2, 3].map(i => ({ from: num(f['tier_from_' + i].value), price: num(f['tier_price_' + i].value) })).filter(x => x.from && x.price != null);
     if (tiers.length) o.price_tiers = tiers.sort((a, b) => a.from - b.from);
     if (f.condition.value) o.attrs = { condition: f.condition.value };
+    if (catBySlug[o.category]?.pack === 'jobs') {
+      o.unit = null;
+      o.attrs = { ...(o.attrs ?? {}), pay_period: f.pay_period.value || 'month',
+        ...(f.job_type.value && { job_type: f.job_type.value }), ...(f.workplace.value && { workplace: f.workplace.value }), ...(f.experience.value && { experience: f.experience.value }) };
+    }
     const field = isWorkCat(catBySlug[o.category]) ? fieldAttrs(f) : null;
     if (field) o.attrs = { ...(o.attrs ?? {}), ...field };
     if (f.slot_at.value && num(f.slot_capacity.value)) o.slots = [{ starts_at: iso(f.slot_at.value), capacity: num(f.slot_capacity.value), price: o.price_min }];
@@ -208,7 +213,7 @@ const forms = {
 
   filter: async f => {
     const base = f.dataset.base, qs = new URLSearchParams(base.split('?')[1] ?? '');
-    for (const k of ['min', 'max', 'city', 'cond', 'sort']) { const v = f[k].value.trim(); if (v && !(k === 'sort' && v === 'new')) qs.set(k, v); else qs.delete(k); }
+    for (const k of ['min', 'max', 'city', 'cond', 'sector', 'jtype', 'place', 'sort']) { const v = (f[k]?.value ?? '').trim(); if (v && !(k === 'sort' && v === 'new')) qs.set(k, v); else qs.delete(k); }
     if (f.ver.checked) qs.set('ver', '1'); else qs.delete('ver');
     const s = qs.toString(); go(base.split('?')[0] + (s ? '?' + s : ''));
   },
@@ -364,10 +369,17 @@ function applyPostRules(f) {
   for (const el of f.querySelectorAll('[data-show]')) {
     el.hidden = !R.show[el.dataset.show];
     // a field that is no longer shown must not send a stale value
-    if (el.hidden) for (const i of el.querySelectorAll('input, select')) { if (i.type === 'checkbox') i.checked = false; else i.value = ''; }
+    if (el.hidden) for (const i of el.querySelectorAll('input, select')) { if (i.type === 'checkbox' || i.type === 'radio') i.checked = false; else if (i.tagName !== 'SELECT' || i.name === 'condition') i.value = ''; }
   }
   for (const el of f.querySelectorAll('[data-l]')) el.textContent = t(R.label[el.dataset.l]);
   f.title.placeholder = t(R.titlePh);
+  // sensible defaults so a job post is mostly taps: the category sets the job type, on-site unless said otherwise
+  if (R.show.job) {
+    const want = f.category.value === 'job-freelance' ? 'freelance' : f.category.value === 'job-employment' ? 'full_time' : '';
+    if (want && !f.job_type.value) f.job_type.value = want;
+    if (!f.workplace.value) f.workplace.value = 'onsite';
+    if (f.job_type.value === 'freelance' && f.pay_period.dataset.touched !== '1') f.pay_period.value = 'project';
+  }
 }
 const actions = {
   'hide-demo': async () => { $('#demo-banner').classList.add('hide'); try { sessionStorage.setItem('nekir_demo_hidden', '1'); } catch { /* ignore */ } },
@@ -473,7 +485,8 @@ async function start() {
   document.addEventListener('change', e => {
     if (e.target.dataset?.go) go(e.target.dataset.go);
     // the field-of-work picker appears for work and service categories
-    if ((e.target.name === 'category' || e.target.name === 'direction') && e.target.form?.dataset.form === 'post') applyPostRules(e.target.form);
+    if (e.target.name === 'pay_period') e.target.dataset.touched = '1';
+    if (['category', 'direction', 'job_type'].includes(e.target.name) && e.target.form?.dataset.form === 'post') applyPostRules(e.target.form);
     if (e.target.name === 'category' && e.target.form?.dataset.form === 'post') {
       const box = e.target.form.querySelector('[data-field-picker]');
       if (box) { box.hidden = !isWorkCat(catBySlug[e.target.value]); wireFieldPicker(box); }

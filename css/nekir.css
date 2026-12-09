@@ -449,3 +449,11 @@ img.thumb.photo { width: 76px; height: 76px; object-fit: cover; border-radius: 1
   .gallery figure { flex-basis: 60%; }
   .gallery.one figure { flex-basis: 100%; max-height: 460px; }
 }
+
+/* ---------- tap-to-choose pills (job type, workplace, experience) ---------- */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pills label { display: block; }
+.pills input { position: absolute; opacity: 0; pointer-events: none; }
+.pills span { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: .9rem; font-weight: 600; cursor: pointer; }
+.pills input:checked + span { background: var(--text); color: var(--bg); border-color: var(--text); }
+.pills input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
