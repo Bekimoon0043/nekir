@@ -1,17 +1,17 @@
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js';
-import { dayInfo, nextFeast } from './calendar.js';
-import { icon, MARK } from './icons.js';
-import { loadPlaces } from './places-store.js';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js';
-import { SECTORS } from './taxonomy-sectors.js';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js';
-import { authRoutes, profileHeader, A as authT } from './auth.js';
-import { dayBanner, dayScreen } from './day.js';
-import { coverImg, gallery, photoField } from './photos.js';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=9e4629110e';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=9e4629110e';
+import { dayInfo, nextFeast } from './calendar.js?v=9e4629110e';
+import { icon, MARK } from './icons.js?v=9e4629110e';
+import { loadPlaces } from './places-store.js?v=9e4629110e';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=9e4629110e';
+import { SECTORS } from './taxonomy-sectors.js?v=9e4629110e';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=9e4629110e';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=9e4629110e';
+import { dayBanner, dayScreen } from './day.js?v=9e4629110e';
+import { coverImg, gallery, photoField } from './photos.js?v=9e4629110e';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=9e4629110e';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 

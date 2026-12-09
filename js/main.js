@@ -1,22 +1,22 @@
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js';
-import { render } from './views.js';
-import { t, setLang, getLang, birr } from './i18n.js';
-import { mountMaps, setRoutePoint } from './map.js';
-import { icon, MARK } from './icons.js';
-import { dayInfo, formatEth } from './calendar.js';
-import { searchPlaces, reverse, roadRoute } from './geo.js';
-import { setSaved, addRecent, loadPlaces } from './places-store.js';
-import { tierPrice } from './filters.js';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js';
-import { loadGov, govAsPlaces } from './gov.js';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js';
-import { catBySlug } from './categories.js';
-import { isWorkCat, postRules } from './views.js';
-import { authForms, authActions, mountAuth, authBoot } from './auth.js';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js';
-import { specAttrs } from './post-fields.js';
-import { mountPdf } from './pdf-reader.js';
+import { createApi } from './api.js?v=9e4629110e';
+import { render } from './views.js?v=9e4629110e';
+import { t, setLang, getLang, birr } from './i18n.js?v=9e4629110e';
+import { mountMaps, setRoutePoint } from './map.js?v=9e4629110e';
+import { icon, MARK } from './icons.js?v=9e4629110e';
+import { dayInfo, formatEth } from './calendar.js?v=9e4629110e';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=9e4629110e';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=9e4629110e';
+import { tierPrice } from './filters.js?v=9e4629110e';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=9e4629110e';
+import { loadGov, govAsPlaces } from './gov.js?v=9e4629110e';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=9e4629110e';
+import { catBySlug } from './categories.js?v=9e4629110e';
+import { isWorkCat, postRules } from './views.js?v=9e4629110e';
+import { authForms, authActions, mountAuth, authBoot } from './auth.js?v=9e4629110e';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=9e4629110e';
+import { specAttrs } from './post-fields.js?v=9e4629110e';
+import { mountPdf } from './pdf-reader.js?v=9e4629110e';
 
 const $ = s => document.querySelector(s);
 const store = {

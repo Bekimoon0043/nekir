@@ -4,7 +4,7 @@
 // NOTE: written against the schema and the supabase-js v2 Storage API, not yet run against a live project.
 //
 // extendApi(api, { sb, rpc, must, uid }) — the same helpers api.js builds inside supabaseApi().
-import { checkFile } from './learn.js';
+import { checkFile } from './learn.js?v=9e4629110e';
 
 const BUCKET = 'library';
 const URL_SECONDS = 60 * 60;              // a signed URL works for one hour
