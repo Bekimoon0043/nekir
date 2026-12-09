@@ -12,7 +12,7 @@ import { wireFieldPicker, fieldAttrs } from './field-picker.js';
 import { loadGov, govAsPlaces } from './gov.js';
 import { bindLearn, checkNewPost, afterCreatePost } from './learn.js';
 import { catBySlug } from './categories.js';
-import { isWorkCat } from './views.js';
+import { isWorkCat, postRules } from './views.js';
 import { authForms, authActions, mountAuth, authBoot } from './auth.js';
 
 const $ = s => document.querySelector(s);
@@ -126,6 +126,9 @@ async function route(soft = false) {
     if (!soft || (html !== lastHtml && !typing)) {
       unmountMaps(); unmountMaps = () => {};
       view.innerHTML = html; lastHtml = html;
+      document.body.dataset.route = path.split('/')[1] || 'home';
+      const h1 = view.querySelector('h1')?.textContent?.trim();
+      document.title = h1 && document.body.dataset.route !== 'home' ? `${h1} · Nekir` : 'Nekir';
       mountAuth(view, authCtx);
       mountMaps(view, api).then(stop => { if (token === navToken) unmountMaps = stop; else stop(); });
       for (const a of document.querySelectorAll('.nav a')) {
@@ -352,7 +355,20 @@ async function shareText(text, link) {
 
 const pointTo = (which, detail) => { const f = $('form[data-form="trip"]'); if (f) setRoutePoint(f, which, detail, detail.label); };
 
+const sessionGet = k => { try { return sessionStorage.getItem(k); } catch { return null; } };
+// the new-post form shows only the fields its category needs (rules live in views.postRules)
+function applyPostRules(f) {
+  const R = postRules(catBySlug[f.category.value], f.direction.value);
+  for (const el of f.querySelectorAll('[data-show]')) {
+    el.hidden = !R.show[el.dataset.show];
+    // a field that is no longer shown must not send a stale value
+    if (el.hidden) for (const i of el.querySelectorAll('input, select')) { if (i.type === 'checkbox') i.checked = false; else i.value = ''; }
+  }
+  for (const el of f.querySelectorAll('[data-l]')) el.textContent = t(R.label[el.dataset.l]);
+  f.title.placeholder = t(R.titlePh);
+}
 const actions = {
+  'hide-demo': async () => { $('#demo-banner').classList.add('hide'); try { sessionStorage.setItem('nekir_demo_hidden', '1'); } catch { /* ignore */ } },
   accept: async id => { const deal = await api.acceptResponse(id); toast(t('done')); go(`#/deal/${deal}`); },
   decline: async id => { await api.declineResponse(id); route(); },
   confirm: async id => { await api.confirmReceipt(id); toast(t('done')); route(); },
@@ -430,7 +446,7 @@ async function start() {
   if (startParam?.startsWith('r_')) { try { sessionStorage.setItem('nekir_ref', startParam.slice(2)); } catch { /* ignore */ } }
 
   api = await createApi();
-  if (api.isDemo) $('#demo-banner').classList.remove('hide');
+  if (api.isDemo && !sessionGet('nekir_demo_hidden')) $('#demo-banner').classList.remove('hide');
   if (!initData) { const next = await authBoot(api); if (next) first = next; }
   if (initData && api.signInTelegram) {
     try { await api.signInTelegram(initData); } catch (e) { console.error(e); toast(e.message, true); }
@@ -454,6 +470,7 @@ async function start() {
   document.addEventListener('change', e => {
     if (e.target.dataset?.go) go(e.target.dataset.go);
     // the field-of-work picker appears for work and service categories
+    if ((e.target.name === 'category' || e.target.name === 'direction') && e.target.form?.dataset.form === 'post') applyPostRules(e.target.form);
     if (e.target.name === 'category' && e.target.form?.dataset.form === 'post') {
       const box = e.target.form.querySelector('[data-field-picker]');
       if (box) { box.hidden = !isWorkCat(catBySlug[e.target.value]); wireFieldPicker(box); }

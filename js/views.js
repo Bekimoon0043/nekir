@@ -15,16 +15,22 @@ const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
 const verifiedBadge = a => a?.level
   ? `<span class="badge verified" title="${esc(t('verifiedBy'))} ${esc(pick(a.parish))}">✓ ${esc(t('level_' + a.level))}</span>` : '';
-const dirBadge = p => `<span class="badge ${p.direction}">${esc(t(p.direction))}</span>`;
+// job posts speak the language of hiring, not of buying and selling
+const dirLabel = p => (catBySlug[p.category]?.pack === 'jobs' ? t(p.direction === 'request' ? 'jobHiring' : 'jobSeeking') : t(p.direction));
+const dirBadge = p => `<span class="badge ${p.direction}">${esc(dirLabel(p))}</span>`;
+const DOOR_ICON = { market: 'bag', work: 'work', supply: 'box', places: 'pin', learn: 'book', services: 'steer' };
 const stars = n => (n ? `<span class="stars" aria-label="${esc(n)} / 5">★</span> ${esc(Number(n).toFixed(1))}` : '');
 const priceOf = p => (p.price_min != null ? `<span class="price">${esc(birr(p.price_min))}${p.unit ? ' / ' + esc(p.unit) : ''}</span>` : '');
-const empty = (msg, extra = '') => `<div class="empty"><p>${esc(msg)}</p>${extra}</div>`;
+const empty = (msg, extra = '', ic = 'search') => `<div class="empty"><span class="empty-ic">${icon(ic)}</span><p>${esc(msg)}</p>${extra}</div>`;
+const emptyCta = (href, label) => `<p class="empty-cta"><a class="btn primary inline" href="${href}">${esc(label)}</a></p>`;
 const backLink = (href = '#/') => `<a class="small muted" href="${href}">← ${esc(t('back'))}</a>`;
 
 export function postCard(p) {
   const cat = catBySlug[p.category];
-  return `<a class="card post" href="#/post/${esc(p.id)}">
-    <div class="row between"><span class="title grow">${esc(p.title)}</span>${priceOf(p)}</div>
+  return `<a class="card post listing" href="#/post/${esc(p.id)}">
+    <span class="thumb d-${esc(cat?.door ?? 'market')}" aria-hidden="true">${icon(DOOR_ICON[cat?.door] ?? 'box')}</span>
+    <div class="post-main">
+    <div class="row between head"><span class="title grow">${esc(p.title)}</span>${priceOf(p)}</div>
     <div class="meta">
       ${dirBadge(p)}
       ${p.boosted ? `<span class="badge">${esc(t('boosted'))}</span>` : ''}
@@ -33,9 +39,10 @@ export function postCard(p) {
       ${p.attrs?.condition ? `<span class="badge">${esc(t('cond_' + p.attrs.condition))}</span>` : ''}
       ${fieldBadge(p)}
       ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}</span>` : ''}
-      <span>${esc(pick(cat))}</span>${p.city ? `<span>· ${esc(p.city)}</span>` : ''}<span>· ${esc(when(p.created_at))}</span>
     </div>
-    <div class="meta"><span>${esc(p.author?.name)}</span>${verifiedBadge(p.author)}${p.author?.rating ? `<span>${stars(p.author.rating)}</span>` : ''}</div>
+    <div class="sub">${[pick(cat), p.city, when(p.created_at)].filter(Boolean).map(esc).join(' · ')}</div>
+    <div class="meta by"><span class="ellipsis">${esc(p.author?.name)}</span>${verifiedBadge(p.author)}${p.author?.rating ? `<span>${stars(p.author.rating)}</span>` : ''}</div>
+    </div>
   </a>`;
 }
 
@@ -296,17 +303,39 @@ export function fieldPicker(cat) {
     <input type="hidden" name="field_en"><input type="hidden" name="field_am"><input type="hidden" name="field_path">
   </fieldset>`;
 }
+// Which fields a new post needs, by category and direction. Pure, so the screen and the change handler agree.
+export function postRules(cat, dir) {
+  const goods = cat?.kind === 'goods' && cat.pack !== 'library', job = cat?.pack === 'jobs';
+  return {
+    show: {
+      qty: !cat || goods,
+      cond: !cat || (goods && cat.pack !== 'wholesale'),
+      whole: goods && cat.pack !== 'property' && dir === 'offer',
+      slot: cat?.kind === 'booking' && cat.slug !== 'elearning',
+      sealed: dir === 'request' && cat?.kind !== 'finance' && !job,
+    },
+    label: {
+      price: job ? 'pay' : dir === 'request' ? 'budget' : 'price',
+      unit: job ? 'payPer' : 'unit',
+      have: job ? 'jobSeekingMe' : 'iHave',
+      need: job ? 'jobHiringMe' : 'iNeed',
+    },
+    titlePh: job ? (dir === 'request' ? 'titlePhJob' : 'titlePhSeek') : 'titlePh',
+  };
+}
+
 export async function newPost(api, q) {
   const me = await api.me();
   if (!me) return signIn(api);
   const dir = q.dir === 'request' ? 'request' : 'offer';
   const leaf = CATEGORIES.filter(c => c.enabled && !CATEGORIES.some(x => x.parent === c.slug));
   const selected = catBySlug[q.cat] ? q.cat : '';
+  const R = postRules(catBySlug[selected], dir), hid = k => (R.show[k] ? '' : 'hidden');
   return `<form class="stack-lg" data-form="post">
     <div class="stack">${backLink()}<h1>${esc(t('newPost'))}</h1></div>
     <div class="seg" role="radiogroup" aria-label="${esc(t('what'))}">
-      <label><input type="radio" name="direction" value="offer" ${dir === 'offer' ? 'checked' : ''}><span>${esc(t('iHave'))}</span></label>
-      <label><input type="radio" name="direction" value="request" ${dir === 'request' ? 'checked' : ''}><span>${esc(t('iNeed'))}</span></label>
+      <label><input type="radio" name="direction" value="offer" ${dir === 'offer' ? 'checked' : ''}><span data-l="have">${esc(t(R.label.have))}</span></label>
+      <label><input type="radio" name="direction" value="request" ${dir === 'request' ? 'checked' : ''}><span data-l="need">${esc(t(R.label.need))}</span></label>
     </div>
     <label>${esc(t('category'))}
       <select name="category" required><option value="">—</option>
@@ -314,18 +343,18 @@ export async function newPost(api, q) {
           `<option value="${c.slug}" ${selected === c.slug ? 'selected' : ''}>${esc(pick(c))}</option>`).join('')}</optgroup>`).join('')}
       </select></label>
     ${fieldPicker(catBySlug[selected])}
-    <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(t('titlePh'))}" value="${esc(q.title ?? '')}"></label>
+    <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(t(R.titlePh))}" value="${esc(q.title ?? '')}"></label>
     <label>${esc(t('details'))}<textarea name="body" maxlength="2000"></textarea></label>
     <div class="seg">
-      <label>${esc(t('price'))} / ${esc(t('budget'))}<input name="price_min" type="number" min="0" step="any" inputmode="decimal"></label>
-      <label>${esc(t('city'))}<input name="city" type="text" value="Addis Ababa"></label>
+      <label><em class="lbl" data-l="price">${esc(t(R.label.price))}</em><input name="price_min" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label><em class="lbl" data-l="unit">${esc(t(R.label.unit))}</em><input name="unit" type="text" maxlength="20"></label>
     </div>
     <div class="seg">
-      <label>${esc(t('quantity'))}<input name="quantity" type="number" min="0" step="any" inputmode="decimal"></label>
-      <label>${esc(t('unit'))}<input name="unit" type="text" maxlength="20"></label>
+      <label data-show="qty" ${hid('qty')}>${esc(t('quantity'))}<input name="quantity" type="number" min="0" step="any" inputmode="decimal"></label>
+      <label data-show="cond" ${hid('cond')}>${esc(t('condition'))}<select name="condition"><option value="">—</option>${CONDITIONS.map(c => `<option value="${c}">${esc(t('cond_' + c))}</option>`).join('')}</select></label>
     </div>
-    <label>${esc(t('condition'))}<select name="condition"><option value="">—</option>${CONDITIONS.map(c => `<option value="${c}">${esc(t('cond_' + c))}</option>`).join('')}</select></label>
-    <details class="card flat"><summary>${esc(t('wholesaleOpt'))}</summary>
+    <label>${esc(t('city'))}<input name="city" type="text" value="Addis Ababa"></label>
+    <details class="card flat" data-show="whole" ${hid('whole')}><summary>${esc(t('wholesaleOpt'))}</summary>
       <div class="stack" style="margin-top:12px">
         <label>${esc(t('minOrder'))}<input name="min_order" type="number" min="0" step="any" inputmode="decimal"></label>
         ${[1, 2, 3].map(i => `<div class="seg">
@@ -333,12 +362,12 @@ export async function newPost(api, q) {
           <label>${esc(t('tierPrice'))}<input name="tier_price_${i}" type="number" min="0" step="any" inputmode="decimal"></label>
         </div>`).join('')}
       </div></details>
-    <details class="card flat"><summary>${esc(t('slotDate'))} / ${esc(t('capacity'))}</summary>
+    <details class="card flat" data-show="slot" ${hid('slot')}><summary>${esc(t('slotDate'))} / ${esc(t('capacity'))}</summary>
       <div class="seg" style="margin-top:12px">
         <label>${esc(t('slotDate'))}<input name="slot_at" type="datetime-local"></label>
         <label>${esc(t('capacity'))}<input name="slot_capacity" type="number" min="1" inputmode="numeric"></label>
       </div></details>
-    <details class="card flat"><summary>${esc(t('sealed'))}</summary>
+    <details class="card flat" data-show="sealed" ${hid('sealed')}><summary>${esc(t('sealed'))}</summary>
       <div class="stack" style="margin-top:12px">
         <label class="row"><input type="checkbox" name="sealed" style="width:auto;min-height:0"> <span>${esc(t('sealedOpt'))}</span></label>
         <label>${esc(t('closesAt'))}<input name="closes_at" type="datetime-local"></label>
@@ -358,8 +387,8 @@ export async function inbox(api) {
       <div class="row between"><span class="title ellipsis grow">${esc(th.other.name)}</span>
         ${th.open_cards ? `<span class="badge request">${esc(th.open_cards)}</span>` : ''}<span class="small muted">${esc(when(th.last_at))}</span></div>
       <div class="meta"><span class="ellipsis">${esc(th.post_title)}</span></div>
-      <div class="small muted ellipsis">${th.last_type !== 'message' ? esc(t('card_' + th.last_type)) + ' · ' : ''}${esc(th.last_text)}</div>
-    </a>`).join('') : empty(t('noThreads'))}</div>`;
+      <div class="small muted ellipsis">${th.last_type !== 'message' ? esc(t('card_' + th.last_type)) + ' · ' : ''}${esc(/^\d+(\.\d+)?$/.test(String(th.last_text ?? '')) && th.last_type !== 'message' ? birr(Number(th.last_text)) : th.last_text)}</div>
+    </a>`).join('') : empty(t('noThreads'), emptyCta('#/', t('browse')), 'chat')}</div>`;
 }
 
 export async function thread(api, id) {
@@ -409,7 +438,7 @@ export async function deals(api) {
     <a class="card post" href="#/deal/${esc(d.id)}">
       <div class="row between"><span class="title grow">${esc(d.title)}</span>${d.amount != null ? `<span class="price">${esc(birr(d.amount))}</span>` : ''}</div>
       <div class="meta">${statusBadge(d.status)}<span>${esc(t(d.role === 'payer' ? 'youPay' : 'youReceive'))}</span><span>· ${esc(d.other.name)}</span><span>· ${esc(when(d.created_at))}</span></div>
-    </a>`).join('') : empty(t('noDeals'))}</div></div>`;
+    </a>`).join('') : empty(t('noDeals'), emptyCta('#/door/market', t('browse')), 'deals')}</div></div>`;
 }
 
 export async function deal(api, id) {
@@ -488,9 +517,8 @@ export async function deal(api, id) {
 function priceTable(rows, compact = false) {
   if (!rows.length) return empty(t('nothing'));
   return `<div class="table-wrap"><table>
-    <thead><tr><th>${esc(t('item'))}</th>${compact ? '' : `<th>${esc(t('market'))}</th>`}<th class="num">${esc(t('latestPrice'))}</th>${compact ? '' : `<th class="num">${esc(t('median7'))}</th>`}</tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${esc(r.item)}<div class="small muted">${esc(r.unit)}</div></td>
-      ${compact ? '' : `<td class="muted">${esc(r.market ?? '')}</td>`}
+    <thead><tr><th>${esc(t('item'))}</th><th class="num">${esc(t('latestPrice'))}</th>${compact ? '' : `<th class="num">${esc(t('median7'))}</th>`}</tr></thead>
+    <tbody>${rows.map(r => `<tr><td>${esc(r.item)}<div class="small muted">${[r.unit, compact ? '' : r.market].filter(Boolean).map(esc).join(' · ')}</div></td>
       <td class="num price">${esc(birr(r.latest_price))}</td>
       ${compact ? '' : `<td class="num muted">${esc(birr(r.median_7d))}</td>`}</tr>`).join('')}</tbody></table></div>`;
 }
@@ -505,7 +533,7 @@ export async function prices(api) {
 export async function savedScreen(api) {
   if (!(await api.me())) return signIn(api);
   const list = await api.favorites();
-  return `<div class="stack">${backLink('#/me')}<h1>${esc(t('savedItems'))}</h1>${postList(list, empty(t('noSaved')))}</div>`;
+  return `<div class="stack">${backLink('#/me')}<h1>${esc(t('savedItems'))}</h1>${postList(list, empty(t('noSaved'), emptyCta('#/door/market', t('browse')), 'heart'))}</div>`;
 }
 
 // ---------- me / page / verify / sign in ----------
@@ -890,7 +918,7 @@ export async function driveScreen(api) {
   const sellerOk = m.level === 'seller' || m.level === 'organisation';
   return `<div class="stack-lg" ${online ? 'data-refresh="6000"' : ''}>
     <div class="stack">${backLink('#/me')}<h1>${esc(t('driveTitle'))}</h1><p class="small muted">${esc(t('driveIntro'))}</p>
-      ${courier ? `<p><span class="badge ok">${icon('shield')} ${esc(t('nekirTeam'))}</span> <span class="small muted">${esc(t('nekirTeamHint'))}</span></p>` : ''}</div>
+      ${courier ? `<p><span class="badge ok">${icon('shield')} ${esc(t('nekirTeam'))}</span></p><p class="small muted">${esc(t('nekirTeamHint'))}</p>` : ''}</div>
     ${sellerOk ? '' : `<div class="card flat stack"><p>${esc(t('needVerify'))}</p><a class="btn inline" href="#/verify">${esc(t('getVerified'))}</a></div>`}
     <div class="card banded stack">
       <div class="row between"><b>${online ? `<span class="badge ok">● ${esc(t('online'))}</span>` : `<span class="badge">${esc(t('offline'))}</span>`}</b>
@@ -926,7 +954,7 @@ export async function driveScreen(api) {
   </div>`;
 }
 
-export const notFound = () => `<div class="stack">${backLink()}${empty(t('nothing'))}</div>`;
+export const notFound = () => `<div class="stack">${backLink()}${empty(t('notFoundPage'), emptyCta('#/', t('goHome')))}</div>`;
 
 // ---------- router ----------
 export async function render(path, q, api) {
