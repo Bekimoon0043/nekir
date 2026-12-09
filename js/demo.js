@@ -27,7 +27,7 @@ const ME = people.me;
 const post = (author, o) => ({
   id: id('p'), author, direction: 'offer', kind: catBySlug[o.category].kind, body: '', negotiable: true,
   mode: 'sell', sealed: false, status: 'live', city: 'Addis Ababa', boosted: false, created_at: ago(o.h ?? 5),
-  slots: [], quantity: null, unit: null, min_order: null, price_tiers: null, price_min: null, closes_at: null, attrs: {}, ...o,
+  slots: [], photos: [], quantity: null, unit: null, min_order: null, price_tiers: null, price_min: null, closes_at: null, attrs: {}, ...o,
 });
 
 const posts = [
@@ -409,6 +409,20 @@ export const demo = {
     return v;
   },
 
+  // photos: the demo keeps them in memory as object URLs
+  async addPhoto(postId, blob) {
+    const p = posts.find(x => x.id === postId) ?? fail('not found');
+    if (p.author.id !== ME.id) fail('not yours');
+    if (p.photos.length >= 6) fail('a post can have at most 6 photos');
+    const url = typeof URL !== 'undefined' && URL.createObjectURL && typeof Blob !== 'undefined' && blob instanceof Blob ? URL.createObjectURL(blob) : `demo-photo-${id('f')}`;
+    p.photos.push({ url, path: url });
+    return p.photos.length;
+  },
+  async removePhoto(postId, path) {
+    const p = posts.find(x => x.id === postId) ?? fail('not found');
+    if (p.author.id !== ME.id) fail('not yours');
+    p.photos = p.photos.filter(ph => ph.path !== path);
+  },
   async createPost(o) {
     const cat = catBySlug[o.category] ?? fail('unknown category');
     const kind = cat.kind, lvl = rank[verification.status === 'approved' ? verification.level : ''] ?? 0;

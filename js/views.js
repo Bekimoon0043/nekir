@@ -10,6 +10,7 @@ import { SECTORS } from './taxonomy-sectors.js';
 import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js';
 import { authRoutes, profileHeader, A as authT } from './auth.js';
 import { dayBanner, dayScreen } from './day.js';
+import { coverImg, gallery, photoField } from './photos.js';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -28,7 +29,7 @@ const backLink = (href = '#/') => `<a class="small muted" href="${href}">← ${e
 export function postCard(p) {
   const cat = catBySlug[p.category];
   return `<a class="card post listing" href="#/post/${esc(p.id)}">
-    <span class="thumb d-${esc(cat?.door ?? 'market')}" aria-hidden="true">${icon(DOOR_ICON[cat?.door] ?? 'box')}</span>
+    ${coverImg(p) || `<span class="thumb d-${esc(cat?.door ?? 'market')}" aria-hidden="true">${icon(DOOR_ICON[cat?.door] ?? 'box')}</span>`}
     <div class="post-main">
     <div class="row between head"><span class="title grow">${esc(p.title)}</span>${priceOf(p)}</div>
     <div class="meta">
@@ -46,7 +47,7 @@ export function postCard(p) {
   </a>`;
 }
 
-const postList = (posts, emptyHtml) => (posts.length ? `<div class="stack">${posts.map(postCard).join('')}</div>` : emptyHtml);
+const postList = (posts, emptyHtml) => (posts.length ? `<div class="stack post-list">${posts.map(postCard).join('')}</div>` : emptyHtml);
 
 // ---------- home ----------
 export async function home(api, now = new Date()) {
@@ -78,11 +79,11 @@ export async function home(api, now = new Date()) {
         <span class="small muted" style="display:block">${esc(pick(day.fast))}</span></span><span aria-hidden="true">→</span></a>` : ''}
     <div class="doors">${DOORS.map((d, i) =>
       `<a class="door" href="#/door/${d.id}"><span class="num" aria-hidden="true">${GEEZ[i]}</span><b>${esc(pick(d))}</b><span>${esc(getLang() === 'en' ? d.hint_en : d.hint_am)}</span></a>`).join('')}</div>
-    <section class="stack">
+    <section class="stack home-prices">
       <div class="section-head"><h2 class="rubric">${esc(t('priceBoard'))}</h2><a href="#/prices">${esc(t('seeAll'))} →</a></div>
       <div class="card flat banded">${priceTable(prices.slice(0, 4), true)}</div>
     </section>
-    <section class="stack">
+    <section class="stack home-latest">
       <div class="section-head"><h2 class="rubric">${esc(t('latest'))}</h2></div>
       ${postList(latest, empty(t('nothing')))}
     </section>
@@ -240,6 +241,7 @@ export async function post(api, id) {
         ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}${p.attrs?.closed_reason ? ' · ' + esc(t('reason_' + p.attrs.closed_reason)) : ''}</span>` : ''}
         ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}${p.closes_at ? ' · ' + esc(dateTime(p.closes_at)) : ''}</span>` : ''}
         ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}</div>
+      ${gallery(p)}
       <h1>${esc(p.title)}</h1>
       <div class="row between">${priceOf(p)}${p.negotiable && p.price_min != null ? `<span class="small muted">${esc(t('negotiable'))}</span>` : ''}</div>
       ${typical}
@@ -345,6 +347,7 @@ export async function newPost(api, q) {
     ${fieldPicker(catBySlug[selected])}
     <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(t(R.titlePh))}" value="${esc(q.title ?? '')}"></label>
     <label>${esc(t('details'))}<textarea name="body" maxlength="2000"></textarea></label>
+    ${photoField()}
     <div class="seg">
       <label><em class="lbl" data-l="price">${esc(t(R.label.price))}</em><input name="price_min" type="number" min="0" step="any" inputmode="decimal"></label>
       <label><em class="lbl" data-l="unit">${esc(t(R.label.unit))}</em><input name="unit" type="text" maxlength="20"></label>
@@ -774,7 +777,7 @@ export async function goScreen(api, q) {
   const from = deal && deal.role === 'provider' ? mine[0] : null;
   const saved = loadPlaces();
   const shortName = s => esc(String(s ?? '').split(/[,،፣]/)[0].slice(0, 22));
-  return `<form class="stack-lg" data-form="trip">
+  return `<form class="stack-lg go-form" data-form="trip">
     <div class="stack">${backLink()}<h1>${esc(t(kind === 'ride' ? 'rideTitle' : 'sendTitle'))}</h1>
       ${deal ? `<p class="small muted">${icon('deals')} ${esc(deal.title)}</p>` : ''}</div>
     <input type="hidden" name="kind" value="${kind}"><input type="hidden" name="deal_id" value="${esc(deal?.id ?? '')}">
@@ -810,6 +813,10 @@ export async function goScreen(api, q) {
         <div class="stack" style="gap:2px"><b data-distance>—</b><span class="small muted" data-time></span></div>
         <div class="center"><div class="small muted">${esc(t('yourPrice2'))}</div><div class="fare-big price" data-total>—</div></div>
       </div>
+      <div class="row wrap save-row">
+        <button class="btn ghost inline" type="button" data-action="save-place" data-slot="home">${icon('home')} ${esc(t('saveHomeShort'))}</button>
+        <button class="btn ghost inline" type="button" data-action="save-place" data-slot="work">${icon('work')} ${esc(t('saveWorkShort'))}</button>
+      </div>
     </div>
     <p class="small muted" data-hint>${esc(t('setBoth'))}</p>
     ${kind === 'parcel' ? `<div class="seg">
@@ -821,15 +828,11 @@ export async function goScreen(api, q) {
       <legend class="small muted" style="margin-bottom:8px">${esc(t('vehicle'))} · ${esc(t('perKm'))}</legend>
       <div class="vclass">${classes.map((c, i) => `<label><input type="radio" name="vehicle_class" value="${c}" ${i === (kind === 'ride' ? 1 : 0) ? 'checked' : ''}>
         <span><span class="v" aria-hidden="true">${VEH[c]}</span><span><b>${esc(t('vc_' + c))}</b><small>${esc(t('vh_' + c))}</small></span><b class="price" data-fare="${c}">—</b></span></label>`).join('')}</div>
-      <p class="small muted">${esc(t('fareRule'))} ${esc(t('fareUpfront'))}</p>
+      <details class="small muted how-price"><summary>${esc(t('howPrice'))}</summary><p>${esc(t('fareRule'))} ${esc(t('fareUpfront'))}</p></details>
     </fieldset>
     <div class="seg">
       <label><input type="radio" name="payment" value="cash" checked><span>${esc(t('payCash'))}</span></label>
       <label><input type="radio" name="payment" value="mobile"><span>${esc(t('payMobile'))}</span></label>
-    </div>
-    <div class="row wrap small">
-      <button class="btn ghost inline" type="button" data-action="save-place" data-slot="home">${icon('home')} ${esc(t('saveAsHome'))}</button>
-      <button class="btn ghost inline" type="button" data-action="save-place" data-slot="work">${icon('work')} ${esc(t('saveAsWork'))}</button>
     </div>
     ${m.level ? '' : `<div class="card flat stack"><p>${esc(t('needVerify'))}</p><a class="btn inline" href="#/verify">${esc(t('getVerified'))}</a></div>`}
     <button class="btn primary" type="submit">${esc(t('requestRide'))}</button>

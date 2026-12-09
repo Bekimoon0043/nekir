@@ -14,6 +14,7 @@ import { bindLearn, checkNewPost, afterCreatePost } from './learn.js';
 import { catBySlug } from './categories.js';
 import { isWorkCat, postRules } from './views.js';
 import { authForms, authActions, mountAuth, authBoot } from './auth.js';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -171,8 +172,9 @@ const forms = {
     if (f.slot_at.value && num(f.slot_capacity.value)) o.slots = [{ starts_at: iso(f.slot_at.value), capacity: num(f.slot_capacity.value), price: o.price_min }];
     if (o.sealed && !o.closes_at) throw new Error(t('closesAt'));
     checkNewPost(f);
+    const photos = checkPhotos(f.photos?.files);
     const id = await api.createPost(o);
-    const upWarn = await afterCreatePost(api, id, f);
+    const upWarn = (await afterCreatePost(api, id, f)) ?? (await uploadPhotos(api, id, photos));
     if (upWarn) toast(upWarn, true); else toast(api.isDemo ? t('done') : t('posted'));
     go(`#/post/${id}`);
   },
@@ -406,6 +408,7 @@ const actions = {
   retry: async () => route(),
 };
 bindLearn(forms, actions, { get api() { return api; }, toast, go, route });   // books and e-learning
+bindPhotos(forms, actions, { get api() { return api; }, toast, route });   // photos on posts
 // accounts: Telegram profile, email sign-up / log-in, linking (auth.js)
 const authCtx = { get api() { return api; }, toast, go, route, t,
   setLang: l => { store.set('nekir_lang', l); applyLang(l); } };

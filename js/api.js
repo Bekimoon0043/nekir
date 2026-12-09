@@ -37,12 +37,14 @@ function supabaseApi(sb) {
   }
   const unknown = id => ({ id, name: '—', level: null, rating: null, reviews: 0, parish: null });
 
-  const POST_COLS = 'id, title, body, direction, kind, category, price_min, negotiable, quantity, unit, min_order, price_tiers, attrs, mode, sealed, closes_at, city, boosted_until, status, created_at, author_id';
+  const POST_COLS = 'id, title, body, direction, kind, category, price_min, negotiable, quantity, unit, min_order, price_tiers, attrs, mode, sealed, closes_at, city, boosted_until, status, created_at, author_id, photos';
+  const photoUrl = path => sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
   async function shapePosts(rows, me) {
     const who = await people(rows.map(r => r.author_id));
     return rows.map(r => ({ ...r, price_min: r.price_min == null ? null : Number(r.price_min),
       boosted: !!r.boosted_until && new Date(r.boosted_until) > new Date(),
-      author: who[r.author_id] ?? unknown(r.author_id), mine: r.author_id === me, slots: [] }));
+      author: who[r.author_id] ?? unknown(r.author_id), mine: r.author_id === me, slots: [],
+      photos: (r.photos ?? []).map(path => ({ path, url: photoUrl(path) })) }));
   }
 
   async function shapeDeal(d, me) {
@@ -143,6 +145,20 @@ function supabaseApi(sb) {
     },
 
     createPost: o => rpc('create_post', { p: o }),
+    // photos go to the public 'photos' bucket under <me>/<post>/<random>.jpg, then the post records the name
+    async addPhoto(postId, blob) {
+      const me = await uid();
+      const ext = blob.type === 'image/png' ? 'png' : blob.type === 'image/webp' ? 'webp' : 'jpg';
+      const path = `${me}/${postId}/${crypto.randomUUID().replace(/-/g, '')}.${ext}`;
+      const up = await sb.storage.from('photos').upload(path, blob, { contentType: blob.type || 'image/jpeg', upsert: false, cacheControl: '31536000' });
+      if (up.error) throw new Error(up.error.message);
+      try { return await rpc('add_post_photo', { p_post: postId, p_path: path }); }
+      catch (e) { await sb.storage.from('photos').remove([path]).catch(() => {}); throw e; }   // no orphan files
+    },
+    async removePhoto(postId, path) {
+      await rpc('remove_post_photo', { p_post: postId, p_path: path });
+      await sb.storage.from('photos').remove([path]).catch(() => {});
+    },
     async favorites() {
       const rows = must(await sb.from('favorites').select('post_id').eq('owner_id', await uid()).order('created_at', { ascending: false }));
       return rows.length ? this.listPosts({ ids: rows.map(r => r.post_id), limit: 100 }) : [];
