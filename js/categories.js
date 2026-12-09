@@ -23,6 +23,9 @@ const C = [
   ['vehicles',           null,       'market',   'property',    'goods',   'መኪና',                'Cars'],
 
   ['jobs',               null,       'work',     'jobs',        'work',    'ሥራ እና ሠራተኛ',        'Jobs and workers'],
+  ['job-employment',     'jobs',     'work',     'jobs',        'work',    'ቋሚ እና ኮንትራት ሥራ',    'Employment'],
+  ['job-freelance',      'jobs',     'work',     'jobs',        'work',    'ፍሪላንስ',             'Freelance'],
+  ['job-consultant',     'jobs',     'work',     'jobs',        'service', 'አማካሪ',               'Consultants'],
   ['trades',             null,       'work',     'trades',      'service', 'የእጅ ሙያ',            'Skilled trades'],
   ['trade-electrician',  'trades',   'work',     'trades',      'service', 'ኤሌክትሪሽያን',          'Electrician'],
   ['trade-plumber',      'trades',   'work',     'trades',      'service', 'ቧንቧ ሠራተኛ',          'Plumber'],
@@ -47,6 +50,8 @@ const C = [
   ['course-church',      'courses',  'learn',    'courses',     'booking', 'የኦርቶዶክስ ትምህርት',     'Orthodox teaching'],
   ['course-vocational',  'courses',  'learn',    'courses',     'booking', 'የሙያ ሥልጠና',          'Vocational training'],
   ['course-language',    'courses',  'learn',    'courses',     'booking', 'ቋንቋ',                'Languages'],
+  ['elearning',          'courses',  'learn',    'courses',     'booking', 'የኦንላይን ትምህርት',      'Online courses (e-learning)'],
+  ['books',              'courses',  'learn',    'library',     'goods',   'መጻሕፍት እና PDF',      'Books and PDFs'],
 
   ['delivery',           null,       'services', 'delivery',    'service', 'ዴሊቨሪ',              'Delivery'],
   ['freight',            null,       'services', 'transport',   'service', 'የጭነት ትራንስፖርት',     'Freight transport'],

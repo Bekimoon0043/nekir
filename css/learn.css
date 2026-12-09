@@ -1,0 +1,76 @@
+/* Library and e-learning (web/js/learn.js). Uses the theme tokens from nekir.css, so it follows
+   Brana (day) and Mahlet (night) without overrides. Everything fits a 360px phone with no sideways scroll. */
+
+.learn { min-width: 0; }
+.learn h2 { color: var(--rubric); }
+.stack-sm { display: grid; gap: 6px; min-width: 0; }
+.stack-sm > .badge { justify-self: start; }
+
+/* inputs nekir.css does not style */
+.learn-editor input[type="url"], .learn-extras input[type="url"], .lesson-form input[type="url"] {
+  width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text);
+}
+input[type="file"] {
+  width: 100%; max-width: 100%; min-height: 48px; padding: 9px 10px; border-radius: 12px; border: 1px dashed var(--line);
+  background: var(--surface-2); color: var(--text); font-size: .86rem;
+}
+input[type="file"]::file-selector-button {
+  font: inherit; font-weight: 650; margin-right: 10px; padding: 6px 12px; border-radius: 999px; border: 1px solid var(--line);
+  background: var(--surface); color: var(--text); cursor: pointer;
+}
+.learn-check { display: flex; align-items: flex-start; gap: 10px; color: var(--text); cursor: pointer; }
+.learn-check > input { width: 20px; height: 20px; margin-top: 2px; flex: none; accent-color: var(--primary); }
+
+/* header: cover + title */
+.learn-head { display: flex; gap: 14px; align-items: flex-start; min-width: 0; }
+.learn-cover { width: 76px; aspect-ratio: 3 / 4; flex: none; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); box-shadow: var(--shadow); }
+.learn-cover.ph { display: grid; place-items: center; font-size: 1.8rem; color: var(--gold); }
+.learn-file { overflow-wrap: anywhere; }
+
+/* PDF reader */
+.pdf-view { min-width: 0; }
+.pdf-frame { display: block; width: 100%; height: min(78vh, 760px); min-height: 360px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+
+/* course: progress, lesson list */
+.learn-progress { height: 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); overflow: hidden; }
+.learn-progress > span { display: block; height: 100%; background: var(--green); border-radius: inherit; transition: width .3s ease; }
+.learn-done { padding: 10px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, var(--gold) 50%, var(--line));
+  background: color-mix(in srgb, var(--gold-bright) 10%, var(--surface)); color: var(--gold); display: grid; gap: 4px; }
+
+.lesson-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.lesson-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); color: var(--text); text-decoration: none; min-width: 0; }
+a.lesson-row:hover { border-color: var(--rubric); }
+.lesson-row.done { border-color: color-mix(in srgb, var(--green) 45%, var(--line)); }
+.lesson-row.locked { opacity: .65; }
+.lesson-row .badge { flex: none; }
+.lesson-t { display: grid; gap: 2px; min-width: 0; }
+.lesson-title { font-weight: 650; overflow-wrap: anywhere; }
+.lesson-n { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-size: .82rem; font-weight: 700;
+  background: var(--surface-2); color: var(--gold); border: 1px solid var(--line); }
+.lesson-row.done .lesson-n { background: var(--green); color: var(--bg); border-color: var(--green); }
+
+/* one lesson */
+.learn-lesson h1 { overflow-wrap: anywhere; }
+.lesson-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; font-size: 1.02rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px; }
+.video-frame { position: relative; width: 100%; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; border: 1px solid var(--line); }
+.video-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.lesson-nav { gap: 8px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--indigo); text-decoration: underline; cursor: pointer; font: inherit; }
+
+/* lesson editor */
+.lesson-edit-list { list-style: none; margin: 0; padding: 0; }
+.lesson-edit-list .row.wrap .btn.inline { min-width: 44px; }
+/* show only the fields that belong to the chosen lesson type (where :has() is supported) */
+.lesson-form:has(select[name="kind"] option[value="text"]:checked) .f-video,
+.lesson-form:has(select[name="kind"] option[value="text"]:checked) .f-pdf,
+.lesson-form:has(select[name="kind"] option[value="video"]:checked) .f-pdf,
+.lesson-form:has(select[name="kind"] option[value="pdf"]:checked) .f-video { display: none; }
+
+/* new-post extras */
+.learn-extras[hidden] { display: none; }
+
+@media (max-width: 380px) {
+  .learn-cover { width: 60px; }
+  .pdf-frame { min-height: 300px; }
+  .lesson-row { padding: 9px 10px; gap: 8px; }
+}

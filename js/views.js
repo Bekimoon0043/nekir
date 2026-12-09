@@ -6,6 +6,10 @@ import { dayInfo, nextFeast } from './calendar.js';
 import { icon, MARK } from './icons.js';
 import { loadPlaces } from './places-store.js';
 import { readFilters, hasFilters, CONDITIONS, tierPrice } from './filters.js';
+import { SECTORS } from './taxonomy-sectors.js';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js';
+import { authRoutes, profileHeader, A as authT } from './auth.js';
+import { dayBanner, dayScreen } from './day.js';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -27,6 +31,7 @@ export function postCard(p) {
       ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}</span>` : ''}
       ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}
       ${p.attrs?.condition ? `<span class="badge">${esc(t('cond_' + p.attrs.condition))}</span>` : ''}
+      ${fieldBadge(p)}
       ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}</span>` : ''}
       <span>${esc(pick(cat))}</span>${p.city ? `<span>· ${esc(p.city)}</span>` : ''}<span>· ${esc(when(p.created_at))}</span>
     </div>
@@ -39,17 +44,15 @@ const postList = (posts, emptyHtml) => (posts.length ? `<div class="stack">${pos
 // ---------- home ----------
 export async function home(api, now = new Date()) {
   const [latest, prices, me] = await Promise.all([api.listPosts({ limit: 6 }), api.prices(), api.me()]);
-  const day = dayInfo(now), feast = nextFeast(now), h = now.getHours();
+  const day = dayInfo(now), feast = nextFeast(now), h = now.getHours();   // today's feast and fast chips are in the day banner
   const greet = t(h < 12 ? 'greetMorning' : h < 18 ? 'greetDay' : 'greetEvening');
   const name = me?.name ? `${getLang() === 'en' ? ',' : '፣'} ${esc(String(me.name).split(' ')[0])}` : '';
-  const feastToday = day.feasts[0];
   return `<div class="stack-lg">
+    ${dayBanner(now)}
     <div class="hero">
       <p class="greet">${esc(greet)}${name}</p>
       <h1>${esc(t('tagline'))}</h1>
       <div class="row wrap" style="margin-top:8px">
-        ${feastToday ? `<span class="feast-chip">✦ ${esc(pick(feastToday))}</span>` : ''}
-        ${day.fast ? `<span class="feast-chip fast">${esc(t('fastDay'))} · ${esc(pick(day.fast))}</span>` : ''}
         ${feast ? `<span class="feast-chip">${esc(t('nextFeast'))}: ${esc(pick(feast))} · ${esc(feast.days)} ${esc(t('inDays'))}</span>` : ''}
       </div>
     </div>
@@ -80,11 +83,11 @@ export async function home(api, now = new Date()) {
 }
 
 // ---------- door / search ----------
-const FKEYS = ['min', 'max', 'city', 'cond', 'ver', 'sort'];
+const FKEYS = ['min', 'max', 'city', 'cond', 'sector', 'ver', 'sort'];
 const keepFilters = q => Object.fromEntries(FKEYS.filter(k => q[k] != null && q[k] !== '').map(k => [k, q[k]]));
 // Jiji-style filters. The form is turned into URL parameters, so a filtered list can be shared as a link.
-function filterBar(f, base) {
-  const n = [f.min != null || f.max != null, !!f.city, !!f.cond, f.ver, f.sort !== 'new'].filter(Boolean).length;
+function filterBar(f, base, work = false) {
+  const n = [f.min != null || f.max != null, !!f.city, !!f.cond, !!f.sector, f.ver, f.sort !== 'new'].filter(Boolean).length;
   return `<details class="card flat filters" ${n ? 'open' : ''}><summary>${icon('filter')} ${esc(t('filters'))}${n ? ` <span class="badge request">${n}</span>` : ''}</summary>
     <form class="stack" style="margin-top:12px" data-form="filter" data-base="${esc(base)}">
       <div class="seg">
@@ -95,6 +98,7 @@ function filterBar(f, base) {
         <label>${esc(t('city'))}<input name="city" type="text" maxlength="40" value="${esc(f.city)}"></label>
         <label>${esc(t('condition'))}<select name="cond"><option value="">${esc(t('cond_any'))}</option>${CONDITIONS.map(c => `<option value="${c}" ${f.cond === c ? 'selected' : ''}>${esc(t('cond_' + c))}</option>`).join('')}</select></label>
       </div>
+      ${work ? `<label>${esc(t('fieldOfWork'))}<select name="sector"><option value="">${esc(t('cond_any'))}</option>${SECTORS.map(s => `<option value="${s.code}" ${f.sector === s.code ? 'selected' : ''}>${esc(pick(s))}</option>`).join('')}</select></label>` : `<input type="hidden" name="sector" value="${esc(f.sector)}">`}
       <label>${esc(t('sortBy'))}<select name="sort">${['new', 'cheap', 'dear'].map(x => `<option value="${x}" ${f.sort === x ? 'selected' : ''}>${esc(t('sort_' + x))}</option>`).join('')}</select></label>
       <label class="row"><input type="checkbox" name="ver" value="1" ${f.ver ? 'checked' : ''} style="width:auto;min-height:0"> <span>${esc(t('verifiedOnly'))}</span></label>
       <div class="row"><button class="btn primary inline" type="submit">${esc(t('apply'))}</button>
@@ -126,7 +130,7 @@ export async function door(api, doorId, q) {
       <a class="tab" aria-current="${!cat}" href="${link({ cat: '' })}">${esc(t('all'))}</a>
       ${cats.map(c => `<a class="tab" aria-current="${cat === c.slug}" href="${link({ cat: c.slug })}">${esc(pick(c))}</a>`).join('')}
     </div>
-    ${filterBar(f, link({}, false))}
+    ${filterBar(f, link({}, false), doorId === 'work')}
     ${postList(posts, empty(t('nothing'), `<p style="margin-top:14px"><a class="btn primary inline" href="#/new?dir=request${cat ? '&cat=' + cat : ''}">${esc(t('iNeed'))}</a></p>`))}
   </div>`;
 }
@@ -150,6 +154,7 @@ export async function search(api, q) {
 }
 
 // ---------- post detail ----------
+const fieldBadge = p => (p.attrs?.field_en ? `<span class="badge offer" title="${esc(p.attrs.field_path ?? '')}">${esc(getLang() === 'en' ? p.attrs.field_en : (p.attrs.field_am || p.attrs.field_en))}</span>` : '');
 const condBadge = p => (p.attrs?.condition ? `<span class="badge ${p.attrs.condition === 'new' ? 'ok' : ''}">${esc(t('cond_' + p.attrs.condition))}</span>` : '');
 
 // Alibaba-style quantity calculator: shows the unit price for the tier reached and the total.
@@ -224,7 +229,7 @@ export async function post(api, id) {
   return `<div class="stack-lg">
     ${backLink(`#/door/${cat.door}`)}
     <div class="stack">
-      <div class="row wrap">${dirBadge(p)}<span class="badge">${esc(pick(cat))}</span>${condBadge(p)}
+      <div class="row wrap">${dirBadge(p)}<span class="badge">${esc(pick(cat))}</span>${condBadge(p)}${fieldBadge(p)}
         ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}${p.attrs?.closed_reason ? ' · ' + esc(t('reason_' + p.attrs.closed_reason)) : ''}</span>` : ''}
         ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}${p.closes_at ? ' · ' + esc(dateTime(p.closes_at)) : ''}</span>` : ''}
         ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}</div>
@@ -244,6 +249,7 @@ export async function post(api, id) {
       </div>
     </div>
     ${calculator(p)}${slots}
+    ${await postExtras(api, p, me)}
     <a class="card flat row" href="#/page/${esc(p.author.id)}">
       <div class="grow"><b>${esc(p.author.name)}</b>
         <div class="small muted">${p.author.parish ? esc(t('verifiedBy')) + ' ' + esc(pick(p.author.parish)) : ''}</div></div>
@@ -273,6 +279,23 @@ function responseForm(p, card) {
 }
 
 // ---------- new post ----------
+// Field of work (profession / service) from the worldwide taxonomy: type to search, or browse sector → category → service.
+// The data (67 KB) loads only when someone touches the picker (main.js). Shown for work and service categories.
+export const isWorkCat = c => !!c && (c.door === 'work' || c.kind === 'work' || c.kind === 'service');
+export function fieldPicker(cat) {
+  return `<fieldset class="card flat stack field-picker" data-field-picker ${isWorkCat(cat) ? '' : 'hidden'}>
+    <legend class="small"><b>${esc(t('fieldOfWork'))}</b> · <span class="muted">${esc(t('fieldHint'))}</span></legend>
+    <div class="place-field">${icon('search')}<input type="search" data-field-search placeholder="${esc(t('fieldSearch'))}" aria-label="${esc(t('fieldSearch'))}" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="sg-field"><ul class="suggest" id="sg-field" role="listbox" hidden></ul></div>
+    <div class="seg">
+      <label>${esc(t('sector'))}<select data-field-sector><option value="">—</option>${SECTORS.map(s => `<option value="${s.code}">${esc(pick(s))}</option>`).join('')}</select></label>
+      <label>${esc(t('fieldCategory'))}<select data-field-cat disabled><option value="">—</option></select></label>
+    </div>
+    <label>${esc(t('fieldService'))}<select data-field-item disabled><option value="">—</option></select></label>
+    <p class="small" data-field-chosen></p>
+    <input type="hidden" name="field_sector"><input type="hidden" name="field_cat"><input type="hidden" name="field_item">
+    <input type="hidden" name="field_en"><input type="hidden" name="field_am"><input type="hidden" name="field_path">
+  </fieldset>`;
+}
 export async function newPost(api, q) {
   const me = await api.me();
   if (!me) return signIn(api);
@@ -290,6 +313,7 @@ export async function newPost(api, q) {
         ${DOORS.map(d => `<optgroup label="${esc(pick(d))}">${leaf.filter(c => c.door === d.id).map(c =>
           `<option value="${c.slug}" ${selected === c.slug ? 'selected' : ''}>${esc(pick(c))}</option>`).join('')}</optgroup>`).join('')}
       </select></label>
+    ${fieldPicker(catBySlug[selected])}
     <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(t('titlePh'))}" value="${esc(q.title ?? '')}"></label>
     <label>${esc(t('details'))}<textarea name="body" maxlength="2000"></textarea></label>
     <div class="seg">
@@ -319,6 +343,7 @@ export async function newPost(api, q) {
         <label class="row"><input type="checkbox" name="sealed" style="width:auto;min-height:0"> <span>${esc(t('sealedOpt'))}</span></label>
         <label>${esc(t('closesAt'))}<input name="closes_at" type="datetime-local"></label>
       </div></details>
+    ${newPostExtras(selected)}
     ${me.level ? '' : `<div class="card flat stack"><p>${esc(t('needVerify'))}</p><a class="btn inline" href="#/verify">${esc(t('getVerified'))}</a></div>`}
     <button class="btn primary" type="submit">${esc(t('publish'))}</button>
   </form>`;
@@ -490,13 +515,14 @@ export async function me(api) {
   const mine = await api.listPosts({ authorId: m.id });
   return `<div class="stack-lg">
     <div class="card stack">
-      <div class="row between"><h1>${esc(m.name)}</h1>${verifiedBadge(m)}</div>
+      <div class="row between">${profileHeader(m)}${verifiedBadge(m)}</div>
       ${m.level ? `<p class="small muted">${esc(t('verifiedBy'))} ${esc(pick(m.parish))}</p>`
         : `<p class="muted">${esc(m.pendingVerification ? t('pending') : t('notVerified'))}</p>
            ${m.pendingVerification ? '' : `<a class="btn primary" href="#/verify">${esc(t('getVerified'))}</a>`}`}
       <div class="row wrap"><a class="btn inline" href="#/page/${esc(m.id)}">${esc(t('myPage'))}</a>
         <a class="btn inline" href="#/drive">${icon('steer')} ${esc(t('driverMode'))}</a>
         <a class="btn inline" href="#/saved">${icon('heart')} ${esc(t('savedItems'))}</a>
+        <a class="btn inline" href="#/account">${esc(authT('account'))}</a>
         ${m.level && m.level !== 'organisation' ? `<a class="btn ghost inline" href="#/verify">${esc(t('level'))} ↑</a>` : ''}
         <button class="btn ghost inline" data-action="signout">${esc(t('signOut'))}</button></div>
     </div>
@@ -539,15 +565,8 @@ export async function verify(api) {
   </form>`;
 }
 
-export async function signIn(api) {
-  const bot = api.botUsername ? `<a class="btn" href="https://t.me/${esc(api.botUsername)}" rel="noopener">${esc(t('openBot'))}</a>` : '';
-  return `<form class="stack-lg" data-form="signin">
-    <div class="stack"><h1>${esc(t('signIn'))}</h1><p class="muted">${esc(t('signInHint'))}</p></div>
-    ${bot}
-    <label>${esc(t('code'))}<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
-    <button class="btn primary" type="submit">${esc(t('signIn'))}</button>
-  </form>`;
-}
+// sign-in now lives in auth.js (Telegram, email + password, or a bot code)
+export async function signIn(api) { return authRoutes.signin(api, {}); }
 
 // ---------- map ----------
 // Popups are built here (not in map.js) so they can be tested and are always escaped.
@@ -558,6 +577,7 @@ export function placePopup(p) {
     <div><b>${esc(p.name)}</b>${p.verified_level ? ` <span class="badge verified">✓ ${esc(t('level_' + p.verified_level))}</span>` : ''}</div>
     <div class="small muted">${cat ? esc(pick(cat)) : ''}${p.avg_rating ? ` · ★ ${esc(Number(p.avg_rating).toFixed(1))}` : ''}${p.live_posts ? ` · ${esc(p.live_posts)} ${esc(t('livePosts'))}` : ''}</div>
     ${p.address ? `<div class="small">${esc(p.address)}</div>` : ''}
+    ${p.delivers ? `<div class="small"><span class="badge ok">${esc(t('nekirDelivery'))}</span></div>` : ''}
     ${p.about ? `<div class="small muted">${esc(String(p.about).slice(0, 160))}</div>` : ''}
     <div class="row wrap">
       ${p.phone ? `<a class="btn primary inline" href="tel:${esc(telLink(p.phone))}">${esc(t('call'))}</a>` : ''}
@@ -568,12 +588,24 @@ export function placePopup(p) {
 }
 export const churchPopup = c => `<div class="popup stack"><b>✝ ${esc(getLang() === 'en' ? (c.name_en ?? c.name_am) : c.name_am)}</b>
   ${c.pickup_am ? `<div class="small muted">${esc(t('pickup'))}: ${esc(getLang() === 'en' ? (c.pickup_en ?? c.pickup_am) : c.pickup_am)}</div>` : ''}</div>`;
+export const govPopup = o => `<div class="popup stack">
+  <b>${esc(getLang() === 'en' ? (o.name_en || o.name_am) : (o.name_am || o.name_en))}</b>
+  ${o.name_am && o.name_en ? `<div class="small muted">${esc(getLang() === 'en' ? o.name_am : o.name_en)}</div>` : ''}
+  <div class="small"><span class="badge offer">${esc(t('gov_' + (o.kind ?? 'other_gov')))}</span></div>
+  ${o.address ? `<div class="small">${esc(o.address)}</div>` : ''}
+  ${o.hours ? `<div class="small muted">${esc(o.hours)}</div>` : ''}
+  <div class="row wrap">
+    ${o.phone ? `<a class="btn primary inline" href="tel:${esc(telLink(o.phone))}">${esc(t('call'))}</a>` : ''}
+    ${/^https?:\/\//.test(o.website ?? '') ? `<a class="btn inline" href="${esc(o.website)}" target="_blank" rel="noopener">${esc(t('open'))} ↗</a>` : ''}
+    <a class="btn ghost inline" href="geo:${esc(o.lat)},${esc(o.lng)}?q=${esc(o.lat)},${esc(o.lng)}">${esc(t('directions'))}</a>
+  </div>
+  <div class="small muted">${esc(t('govNote'))}</div></div>`;
 export const vehiclePopup = v => `<div class="popup stack"><b>${esc(v.title ?? v.display_name ?? '')}</b>
   <div class="small muted">${esc(v.display_name ?? '')}${v.speed_kmh != null ? ` · ${esc(Math.round(v.speed_kmh))} km/h` : ''} · ${esc(when(v.updated_at))}</div>
   ${v.post_id ? `<a class="btn inline" href="#/post/${esc(v.post_id)}">${esc(t('open'))} →</a>` : ''}</div>`;
 
 export async function mapScreen(api, q) {
-  const layers = (q.layers ?? 'places,vehicles,churches').split(',').filter(x => ['places', 'vehicles', 'churches'].includes(x));
+  const layers = (q.layers ?? 'places,vehicles,churches,gov').split(',').filter(x => ['places', 'vehicles', 'churches', 'gov'].includes(x));
   const cat = catBySlug[q.cat] ? q.cat : '';
   const [places, m] = await Promise.all([api.mapPlaces({ category: cat || null }), api.me()]);
   const toggle = name => {
@@ -588,7 +620,7 @@ export async function mapScreen(api, q) {
       ${m ? `<a class="btn primary inline" href="#/place/edit">${esc(t(mine ? 'editPlace' : 'addPlace'))}</a>` : ''}</div>
     <p class="small muted">${esc(t('mapIntro'))}</p>
     ${placeField('fly', 'mapq', t('findPlace'))}
-    <div class="tabs">${toggle('places')}${toggle('vehicles')}${toggle('churches')}</div>
+    <div class="tabs">${toggle('places')}${toggle('vehicles')}${toggle('churches')}${toggle('gov')}</div>
     <div class="map" data-map="browse" data-layers="${esc(layers.join(','))}" data-category="${esc(cat)}"></div>
     <section class="stack">${places.length ? places.map(p => `
       <div class="card flat row">
@@ -628,10 +660,13 @@ export async function placeForm(api) {
     </div>
     <label>${esc(t('address'))}<input name="address" type="text" maxlength="200" value="${v('address')}"></label>
     <div class="seg">
-      <label>${esc(t('phonePublic'))}<input name="phone" type="tel" inputmode="tel" pattern="\\+?[0-9 ]{7,16}" value="${v('phone')}"></label>
+      <label>${esc(t('phonePublic'))} *<input name="phone" type="tel" inputmode="tel" pattern="\\+?[0-9 ]{7,16}" required value="${v('phone')}"></label>
       <label>${esc(t('telegramUser'))}<input name="telegram" type="text" pattern="@?[A-Za-z0-9_]{4,32}" value="${v('telegram')}"></label>
     </div>
     <label>${esc(t('about'))}<textarea name="about" maxlength="500">${v('about')}</textarea></label>
+    <label class="card flat row check"><input type="checkbox" name="delivers" ${mine?.delivers ? 'checked' : ''} style="width:auto;min-height:0">
+      <span class="stack" style="gap:2px"><b>${icon('box')} ${esc(t('weDeliver'))}</b><span class="small muted">${esc(t('weDeliverHint'))}</span></span></label>
+    <p class="small muted">${esc(t('placeRequired'))}</p>
     <button class="btn primary" type="submit">${esc(t('send'))}</button>
   </form>`;
 }
@@ -684,7 +719,7 @@ export const tripCard = tr => `<a class="card post" href="#/trip/${esc(tr.id)}">
 export function deliveryButton(d) {
   if (d.kind !== 'goods' || !['agreed', 'paid'].includes(d.status) || d.payment_mode === 'none') return '';
   if (d.trip) return `<a class="card flat row" href="#/trip/${esc(d.trip.id)}"><span class="grow">${VEH[d.trip.vehicle_class] ?? ''} ${esc(t('st_' + d.trip.status))}</span><span>→</span></a>`;
-  return `<a class="btn" href="#/go?kind=parcel&deal=${esc(d.id)}">${icon('box')} ${esc(t('requestDelivery'))}</a>`;
+  return `<a class="btn" href="#/go?kind=parcel&deal=${esc(d.id)}">${icon('box')} ${esc(t(d.nekir_delivery ? 'nekirDelivery' : 'requestDelivery'))}</a>`;
 }
 
 // A search box for places: type a name, pick from the list (known areas + OpenStreetMap).
@@ -751,7 +786,9 @@ export async function goScreen(api, q) {
     <p class="small muted" data-hint>${esc(t('setBoth'))}</p>
     ${kind === 'parcel' ? `<div class="seg">
       <label>${esc(t('parcelNote'))}<input name="parcel_note" type="text" maxlength="300" value="${esc(deal?.title ?? '')}"></label>
-      <label>${esc(t('recipientPhone'))}<input name="recipient_phone" type="tel" inputmode="tel" pattern="\\+?[0-9 ]{7,16}"></label></div>` : ''}
+      <label>${esc(t('recipientPhone'))}<input name="recipient_phone" type="tel" inputmode="tel" pattern="\\+?[0-9 ]{7,16}"></label></div>
+    <label class="card flat row check"><input type="checkbox" name="fleet" value="nekir" ${deal?.nekir_delivery ? 'checked disabled' : ''} style="width:auto;min-height:0">
+      <span class="stack" style="gap:2px"><b>${icon('shield')} ${esc(t('nekirDelivery'))}</b><span class="small muted">${esc(t(deal?.nekir_delivery ? 'nekirDeliveryShop' : 'nekirDeliveryHint'))}</span></span></label>` : ''}
     <fieldset class="stack" style="border:0;padding:0;margin:0">
       <legend class="small muted" style="margin-bottom:8px">${esc(t('vehicle'))} · ${esc(t('perKm'))}</legend>
       <div class="vclass">${classes.map((c, i) => `<label><input type="radio" name="vehicle_class" value="${c}" ${i === (kind === 'ride' ? 1 : 0) ? 'checked' : ''}>
@@ -847,12 +884,13 @@ export async function tripScreen(api, id) {
 export async function driveScreen(api) {
   const m = await api.me();
   if (!m) return signIn(api);
-  const [vehicles, state, summary, requests] = await Promise.all([api.myVehicles(), api.driverState(), api.driverSummary(), api.openTrips()]);
+  const [vehicles, state, summary, requests, courier] = await Promise.all([api.myVehicles(), api.driverState(), api.driverSummary(), api.openTrips(), api.amCourier()]);
   const online = state?.mode === 'online' || state?.mode === 'trip';
   if (state?.mode === 'trip' && state.trip_id) return tripScreen(api, state.trip_id);
   const sellerOk = m.level === 'seller' || m.level === 'organisation';
   return `<div class="stack-lg" ${online ? 'data-refresh="6000"' : ''}>
-    <div class="stack">${backLink('#/me')}<h1>${esc(t('driveTitle'))}</h1><p class="small muted">${esc(t('driveIntro'))}</p></div>
+    <div class="stack">${backLink('#/me')}<h1>${esc(t('driveTitle'))}</h1><p class="small muted">${esc(t('driveIntro'))}</p>
+      ${courier ? `<p><span class="badge ok">${icon('shield')} ${esc(t('nekirTeam'))}</span> <span class="small muted">${esc(t('nekirTeamHint'))}</span></p>` : ''}</div>
     ${sellerOk ? '' : `<div class="card flat stack"><p>${esc(t('needVerify'))}</p><a class="btn inline" href="#/verify">${esc(t('getVerified'))}</a></div>`}
     <div class="card banded stack">
       <div class="row between"><b>${online ? `<span class="badge ok">● ${esc(t('online'))}</span>` : `<span class="badge">${esc(t('offline'))}</span>`}</b>
@@ -868,7 +906,7 @@ export async function driveScreen(api) {
     </div>
     ${online ? `<section class="stack"><h2 class="rubric">${esc(t('openRequests'))}</h2>${requests.length ? requests.map(r => `
       <div class="card stack">
-        <div class="row between"><b>${VEH[r.vehicle_class] ?? ''} ${esc(t(r.kind === 'ride' ? 'kindRide' : 'kindParcel'))}</b><span class="price">${esc(birr(r.fare))}</span></div>
+        <div class="row between"><b>${VEH[r.vehicle_class] ?? ''} ${esc(t(r.kind === 'ride' ? 'kindRide' : 'kindParcel'))}${r.fleet === 'nekir' ? ` <span class="badge ok">${esc(t('nekirTeam'))}</span>` : ''}</b><span class="price">${esc(birr(r.fare))}</span></div>
         <p class="small">${esc(r.pickup_label || t('tripFrom'))} → ${esc(r.dropoff_label || t('tripTo'))}</p>
         <p class="small muted">${esc(r.away_km)} ${esc(t('km'))} ${esc(t('away'))} · ${esc(r.distance_km)} ${esc(t('km'))} · ${esc(t(r.payment === 'cash' ? 'payCash' : 'payMobile'))}${r.parcel_note ? ' · ' + esc(r.parcel_note) : ''}</p>
         <button class="btn primary" data-action="accept-trip" data-id="${esc(r.id)}">${esc(t('acceptTrip'))}</button>
@@ -910,10 +948,13 @@ export async function render(path, q, api) {
     case 'drive':   return { html: await driveScreen(api), tab: 'me' };
     case 'place':   return { html: await placeForm(api), tab: 'map' };
     case 'me':      return { html: await me(api), tab: 'me' };
+    case 'lesson':  return { html: await lessonScreen(api, arg, q.l), tab: 'home' };
+    case 'day':     return { html: await dayScreen(api, q), tab: 'home' };
+    case 'lessons': return { html: await lessonEditor(api, arg), tab: 'home' };
     case 'saved':   return { html: await savedScreen(api), tab: 'me' };
     case 'page':    return { html: await page(api, arg), tab: 'me' };
     case 'verify':  return { html: await verify(api), tab: 'me' };
-    case 'signin':  return { html: await signIn(api), tab: 'me' };
+    case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };
   }
 }

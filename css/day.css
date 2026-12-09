@@ -1,0 +1,35 @@
+/* "Today in the Church": home banner and the #/day screen. Uses the tokens in nekir.css,
+   so it follows both themes (Brana and Mahlet). */
+
+.day-banner { display: grid; gap: 6px; min-width: 0; }
+.day-banner > span { min-width: 0; }
+.day-top { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: .84rem; }
+.day-top .mark { width: 22px; height: 22px; flex: none; color: var(--rubric); }
+.day-date { min-width: 0; overflow-wrap: anywhere; }
+.day-main { display: block; overflow-wrap: anywhere; }
+.day-main b { font-family: "Noto Serif Ethiopic", "Abyssinica SIL", "Noto Sans Ethiopic", Georgia, serif; font-size: 1.08rem; color: var(--rubric); }
+.day-label { display: block; font-size: .74rem; letter-spacing: .04em; color: var(--gold); font-weight: 600; }
+.day-plus { font-size: .8rem; color: var(--muted); white-space: nowrap; }
+.day-banner .feast-chip { justify-self: start; max-width: 100%; }
+.day-quote { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-style: italic; color: var(--text); font-size: .92rem; }
+.day-more { justify-self: end; font-size: .84rem; font-weight: 600; color: var(--indigo); }
+.day-banner:hover .day-more { text-decoration: underline; }
+
+.day-screen h1 { overflow-wrap: anywhere; }
+.day-head { display: grid; gap: 8px; }
+.day-head .row { gap: 6px; }
+.day-fast-note { color: var(--muted); }
+.day-nav { gap: 8px; flex-wrap: wrap; }
+.day-nav .btn { flex: 1 1 auto; justify-content: center; text-align: center; min-height: 44px; }
+.day-entry { display: grid; gap: 6px; }
+.day-entry h3 { font-size: 1.02rem; color: var(--text); min-width: 0; overflow-wrap: anywhere; }
+.day-entry p { color: var(--text); }
+.day-tags { gap: 4px; }
+.day-quote-card { margin: 0; display: grid; gap: 8px; border-left: 4px solid var(--gold-bright); }
+.day-quote-card blockquote { margin: 0; font-family: "Noto Serif Ethiopic", "Abyssinica SIL", "Noto Sans Ethiopic", Georgia, serif; font-size: 1.08rem; line-height: 1.6; }
+.day-quote-card figcaption { font-size: .86rem; color: var(--gold); font-weight: 600; }
+.day-note { margin: 0; }
+
+@media (max-width: 380px) {
+  .day-nav .btn { padding-left: 10px; padding-right: 10px; font-size: .86rem; }
+}

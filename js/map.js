@@ -1,7 +1,8 @@
 // Map widget. MapLibre GL (open source) + OpenFreeMap vector tiles (free, no API key).
 // The library is loaded only when a screen contains a map, so other screens stay light.
 // Map data © OpenStreetMap contributors — the attribution control must stay visible.
-import { placePopup, churchPopup, vehiclePopup } from './views.js';
+import { placePopup, churchPopup, vehiclePopup, govPopup } from './views.js';
+import { loadGov } from './gov.js';
 import { t } from './i18n.js';
 import { roadRoute, etaMinutes } from './geo.js';
 
@@ -192,7 +193,7 @@ async function mountOne(el, api) {
   }
 
   // ---- browse: places (clustered), churches, vehicles ----
-  const layers = new Set((el.dataset.layers ?? 'places,vehicles,churches').split(','));
+  const layers = new Set((el.dataset.layers ?? 'places,vehicles,churches,gov').split(','));
   const category = el.dataset.category || null;
   const [places, churches] = await Promise.all([api.mapPlaces({ category }), api.mapChurches()]);
 
@@ -228,6 +229,29 @@ async function mountOne(el, api) {
     map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
   }
   if (!layers.has('places')) for (const id of ['clusters', 'cluster-count', 'place-dot']) map.setLayoutProperty(id, 'visibility', 'none');
+
+  if (layers.has('gov')) {
+    // government offices: indigo dots, clustered, below the shops
+    const offices = await loadGov();
+    const indigo = v('--indigo', '#24386b');
+    map.addSource('gov', { type: 'geojson', cluster: true, clusterRadius: 40, clusterMaxZoom: 14,
+      data: { type: 'FeatureCollection', features: offices.map((o, i) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [o.lng, o.lat] }, properties: { i } })) } });
+    map.addLayer({ id: 'gov-clusters', type: 'circle', source: 'gov', filter: ['has', 'point_count'],
+      paint: { 'circle-color': indigo, 'circle-stroke-color': leaf, 'circle-stroke-width': 2, 'circle-radius': ['step', ['get', 'point_count'], 13, 20, 17, 80, 22] } }, 'clusters');
+    map.addLayer({ id: 'gov-count', type: 'symbol', source: 'gov', filter: ['has', 'point_count'],
+      layout: { 'text-field': ['get', 'point_count_abbreviated'], 'text-size': 12, 'text-font': ['Noto Sans Bold'] }, paint: { 'text-color': leaf } }, 'clusters');
+    map.addLayer({ id: 'gov-dot', type: 'circle', source: 'gov', filter: ['!', ['has', 'point_count']],
+      paint: { 'circle-color': indigo, 'circle-stroke-color': leaf, 'circle-stroke-width': 2, 'circle-radius': 6 } }, 'clusters');
+    map.on('click', 'gov-dot', e => { const o = offices[e.features[0].properties.i]; if (o) popup(govPopup(o)).setLngLat([o.lng, o.lat]).addTo(map); });
+    map.on('click', 'gov-clusters', async e => {
+      const f = e.features[0];
+      map.easeTo({ center: f.geometry.coordinates, zoom: await map.getSource('gov').getClusterExpansionZoom(f.properties.cluster_id) });
+    });
+    for (const id of ['gov-dot', 'gov-clusters']) {
+      map.on('mouseenter', id, () => { map.getCanvas().style.cursor = 'pointer'; });
+      map.on('mouseleave', id, () => { map.getCanvas().style.cursor = ''; });
+    }
+  }
 
   if (layers.has('churches')) {
     for (const c of churches) {

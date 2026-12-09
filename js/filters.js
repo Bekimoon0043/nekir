@@ -11,12 +11,13 @@ export function readFilters(q = {}) {
     min: n(q.min), max: n(q.max),
     city: String(q.city ?? '').trim().slice(0, 40),
     cond: CONDITIONS.includes(q.cond) ? q.cond : '',
+    sector: /^[A-V]$/.test(q.sector ?? '') ? q.sector : '',
     ver: q.ver === '1',
     sort: SORTS.includes(q.sort) ? q.sort : 'new',
   };
 }
 
-export const hasFilters = f => f.min != null || f.max != null || !!f.city || !!f.cond || f.ver || f.sort !== 'new';
+export const hasFilters = f => f.min != null || f.max != null || !!f.city || !!f.cond || !!f.sector || f.ver || f.sort !== 'new';
 
 // Applies the filters to already-loaded posts (the demo does all of it here; the live API does the
 // price/city/condition part in the database and the rest here).
@@ -26,6 +27,7 @@ export function applyFilters(list, f) {
   if (f.max != null) out = out.filter(p => p.price_min != null && p.price_min <= f.max);
   if (f.city) { const c = f.city.toLowerCase(); out = out.filter(p => String(p.city ?? '').toLowerCase().includes(c)); }
   if (f.cond) out = out.filter(p => p.attrs?.condition === f.cond);
+  if (f.sector) out = out.filter(p => p.attrs?.field_sector === f.sector);
   if (f.ver) out = out.filter(p => p.author?.level === 'seller' || p.author?.level === 'organisation');
   if (f.sort === 'cheap') out = [...out].sort((a, b) => (a.price_min ?? Infinity) - (b.price_min ?? Infinity));
   if (f.sort === 'dear') out = [...out].sort((a, b) => (b.price_min ?? -Infinity) - (a.price_min ?? -Infinity));

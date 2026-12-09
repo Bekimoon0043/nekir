@@ -3,6 +3,7 @@
 import { PARISHES, catBySlug, cardFor } from './categories.js';
 import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js';
 import { applyFilters } from './filters.js';
+import { extendDemo } from './learn-demo.js';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -125,8 +126,8 @@ let verification = { status: 'approved', level: 'seller', parish: P1 };
 const place = (owner, o) => ({ id: id('pl'), owner_id: owner.id, kind: 'business', verified_level: owner.level, avg_rating: owner.rating,
   live_posts: posts.filter(p => p.author.id === owner.id && p.status === 'live').length, city: 'Addis Ababa', about: '', ...o });
 const places = [
-  place(people.almaz, { name: 'አልማዝ ኤሌክትሮኒክስ', category: 'goods-electronics', lat: 9.0336, lng: 38.7369, address: 'መርካቶ፣ ሸማ ተራ አጠገብ', phone: '0911000001', telegram: 'almaz_demo' }),
-  place(people.dawit, { name: 'ዳዊት የግንባታ እቃዎች', category: 'goods-construction', lat: 9.0255, lng: 38.7329, address: 'መርካቶ፣ ብረት ተራ', phone: '0911000002' }),
+  place(people.almaz, { name: 'አልማዝ ኤሌክትሮኒክስ', category: 'goods-electronics', lat: 9.0336, lng: 38.7369, address: 'መርካቶ፣ ሸማ ተራ አጠገብ', phone: '0911000001', telegram: 'almaz_demo', delivers: true }),
+  place(people.dawit, { name: 'ዳዊት የግንባታ እቃዎች', category: 'goods-construction', lat: 9.0255, lng: 38.7329, address: 'መርካቶ፣ ብረት ተራ', phone: '0911000002', delivers: true }),
   place(people.kidus, { name: 'ቅዱስ ትሬዲንግ — ጅምላ', category: 'wholesale-food', lat: 9.0290, lng: 38.7420, address: 'እህል በረንዳ', phone: '0911000003', telegram: 'kidus_trading_demo' }),
   place(people.yonas, { name: 'ዮናስ የጾም ምግብ ቤት', kind: 'place', category: 'restaurants', lat: 9.0368, lng: 38.7525, address: 'ፒያሳ፣ ከቅዱስ ጊዮርጊስ አጠገብ', phone: '0911000004' }),
   place(people.selam, { name: 'ሰላም ፀጉር ቤት', kind: 'place', category: 'salons', lat: 9.0060, lng: 38.7830, address: 'ቦሌ፣ ኤድና ሞል አካባቢ', phone: '0911000005', telegram: 'selam_salon_demo' }),
@@ -194,7 +195,7 @@ const tripView = tr => {
 };
 const SAMPLE_REQUESTS = [
   { kind: 'ride', from: [9.0368, 38.7525, 'ፒያሳ — ጊዮርጊስ'], to: [9.0060, 38.7830, 'ቦሌ — ኤድና ሞል'], who: people.selam, payment: 'cash' },
-  { kind: 'parcel', from: [9.0336, 38.7369, 'መርካቶ — ሸማ ተራ'], to: [9.0185, 38.7615, 'ካዛንቺስ'], who: people.almaz, payment: 'mobile', note: 'ልብስ' },
+  { kind: 'parcel', from: [9.0336, 38.7369, 'መርካቶ — ሸማ ተራ'], to: [9.0185, 38.7615, 'ካዛንቺስ'], who: people.almaz, payment: 'mobile', note: 'ልብስ', fleet: 'nekir' },
   { kind: 'ride', from: [9.0306, 38.7636, 'ቅድስት ሥላሴ'], to: [9.0120, 38.7520, 'ሜክሲኮ'], who: people.kidus, payment: 'cash' },
 ];
 
@@ -216,7 +217,8 @@ export const demo = {
     if (km < 0.2) fail('pickup and destination are the same place');
     if (o.kind === 'ride' && !['bajaj', 'car', 'minivan'].includes(o.vehicle_class)) fail('that vehicle does not carry passengers');
     const deal = o.deal_id ? deals.find(x => x.id === o.deal_id) : null;
-    const tr = { id: id('tr'), kind: o.kind, customer: ME, driver: null, vehicle: null, vehicle_class: o.vehicle_class,
+    const fleet = o.kind === 'parcel' && (o.fleet === 'nekir' || (deal && places.some(pl => pl.owner_id === deal.provider.id && pl.delivers))) ? 'nekir' : 'open';
+    const tr = { fleet, id: id('tr'), kind: o.kind, customer: ME, driver: null, vehicle: null, vehicle_class: o.vehicle_class,
       pickup_lat: o.pickup_lat, pickup_lng: o.pickup_lng, pickup_label: o.pickup_label || '', dropoff_lat: o.dropoff_lat, dropoff_lng: o.dropoff_lng,
       dropoff_label: o.dropoff_label || '', distance_km: km, fare: fareFor(o.vehicle_class, km), payment: o.payment || 'cash',
       deal_id: deal?.id ?? null, parcel_note: o.parcel_note || '', recipient_phone: o.recipient_phone || '', status: 'requested',
@@ -256,6 +258,7 @@ export const demo = {
   },
   // driver side
   async myVehicles() { return myVehicles; },
+  async amCourier() { return true; },          // the demo user is on the Nekir delivery team, to show how it looks
   async addVehicle(v) {
     if (!v.plate || v.plate.length < 3) fail('plate number is too short');
     if (myVehicles.some(x => x.plate === v.plate)) fail('that plate is already registered');
@@ -278,7 +281,7 @@ export const demo = {
       trips.push({ id: id('tr'), sample: r, kind: r.kind, customer: r.who, driver: null, vehicle: null, vehicle_class: cls,
         pickup_lat: from.lat, pickup_lng: from.lng, pickup_label: r.from[2], dropoff_lat: to.lat, dropoff_lng: to.lng, dropoff_label: r.to[2],
         distance_km: km, fare: fareFor(cls, km), payment: r.payment, deal_id: null, parcel_note: r.note ?? '', recipient_phone: '0911000010',
-        status: 'requested', requested_at: new Date().toISOString(), simulated: false,
+        status: 'requested', requested_at: new Date().toISOString(), simulated: false, fleet: r.fleet ?? 'open',
         pin: r.kind === 'ride' ? String(1000 + Math.floor(Math.random() * 9000)) : null,
         code: r.kind === 'parcel' ? String(100000 + Math.floor(Math.random() * 900000)) : null });
     }
@@ -350,11 +353,11 @@ export const demo = {
     if (verification.status !== 'approved') fail('get verified by your parish before adding a place');
     if (!(o.lat >= -90 && o.lat <= 90 && o.lng >= -180 && o.lng <= 180)) fail('choose the location on the map');
     if (!o.name) fail('a name is required');
-    if (o.phone && !/^\+?[0-9 ]{7,16}$/.test(o.phone)) fail('phone must be digits');
+    if (!o.phone || !/^\+?[0-9 ]{7,16}$/.test(o.phone)) fail('a contact phone number is required');
     const tg = (o.telegram || '').replace(/^@/, '');
     if (tg && !/^[A-Za-z0-9_]{4,32}$/.test(tg)) fail('telegram username is not valid');
     const fields = { name: o.name, kind: o.kind || 'business', category: o.category, lat: o.lat, lng: o.lng, address: o.address || '',
-                     phone: o.phone || null, telegram: tg || null, about: o.about || '' };
+                     phone: o.phone.replace(/\s/g, ''), telegram: tg || null, about: o.about || '', delivers: !!o.delivers };
     const existing = o.page_id && places.find(p => p.id === o.page_id);
     if (existing) { if (existing.owner_id !== ME.id) fail('that place is not yours'); Object.assign(existing, fields); return existing.id; }
     const p = place(ME, fields); p.verified_level = verification.level; places.push(p); return p.id;
@@ -590,5 +593,9 @@ function dealView(d) {
            quantity: d.quantity, payment_mode: d.payment_mode, status: d.status, role,
            other: role === 'payer' ? d.provider : d.payer, code: role === 'payer' ? d.code : null,
            pickup: d.kind === 'goods' ? { am: 'የሰንበት ት/ቤት ቢሮ', en: 'Sunday school office' } : null,
-           created_at: d.created_at, reviewed: !!reviewsBy[d.id], dispute: d.dispute };
+           created_at: d.created_at, reviewed: !!reviewsBy[d.id], dispute: d.dispute,
+           nekir_delivery: places.some(pl => pl.owner_id === d.provider.id && pl.delivers) };
 }
+
+// books and e-learning (web/js/learn-demo.js)
+extendDemo(demo, { posts, deals, people, ME, post, fail, id });

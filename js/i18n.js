@@ -253,6 +253,20 @@ const S = {
   layerPlaces:  ['ቦታዎች', 'Places'],
   layerVehicles:['ተሽከርካሪዎች', 'Vehicles'],
   layerChurches:['አብያተ ክርስቲያናት', 'Churches'],
+  layerGov:     ['የመንግሥት ቢሮዎች', 'Government offices'],
+  gov_federal:  ['የፌዴራል መሥሪያ ቤት', 'Federal ministry / agency'],
+  gov_city:     ['የከተማ አስተዳደር ቢሮ', 'City bureau'],
+  gov_subcity:  ['ክፍለ ከተማ', 'Sub-city administration'],
+  gov_woreda:   ['ወረዳ', 'Woreda office'],
+  gov_court:    ['ፍርድ ቤት', 'Court'],
+  gov_police:   ['ፖሊስ', 'Police'],
+  gov_id_immigration: ['መታወቂያ እና ኢሚግሬሽን', 'ID and immigration'],
+  gov_revenue:  ['ገቢዎች', 'Revenue / tax'],
+  gov_public_service: ['የሕዝብ አገልግሎት', 'Public service (power, water, telecom)'],
+  gov_post_office: ['ፖስታ ቤት', 'Post office'],
+  gov_embassy:  ['ኤምባሲ', 'Embassy'],
+  gov_other_gov:['ሌላ የመንግሥት ቢሮ', 'Other government office'],
+  govNote:      ['መረጃው ከOpenStreetMap ነው — ከመሄድዎ በፊት በስልክ ያረጋግጡ።', 'From OpenStreetMap — call to check before you go.'],
   addPlace:     ['ቦታዬን ጨምር', 'Add my place'],
   editPlace:    ['ቦታዬን አስተካክል', 'Edit my place'],
   placeName:    ['የቦታው ስም', 'Name of the place'],
@@ -354,6 +368,26 @@ const S = {
   unitPrice:    ['የአንዱ ዋጋ', 'Unit price'],
   belowMin:     ['ከዝቅተኛው ትዕዛዝ በታች ነው', 'Below the minimum order'],
   tierN:        ['ደረጃ', 'Tier'],
+
+  // fields of work (worldwide taxonomy)
+  fieldOfWork:  ['የሥራ ዘርፍ', 'Field of work'],
+  fieldHint:    ['ሰዎች በዘርፉ ፈልገው እንዲያገኙዎት', 'so people searching that field find you'],
+  fieldSearch:  ['ሙያ ወይም አገልግሎት ይፈልጉ (ለምሳሌ፦ ሒሳብ፣ ኤሌክትሪክ)', 'Search a profession or service (e.g. accounting, electrical)'],
+  sector:       ['ዘርፍ', 'Sector'],
+  fieldCategory:['ምድብ', 'Category'],
+  fieldService: ['ሙያ / አገልግሎት', 'Profession / service'],
+  fieldChosen:  ['የተመረጠ', 'Chosen'],
+
+  // Nekir delivery team, places
+  nekirDelivery:     ['የነቅር ዴሊቨሪ', 'Nekir delivery'],
+  nekirDeliveryHint: ['በነቅር በተረጋገጡ የራሱ መልእክተኞች ብቻ ይደርሳል — ለውድ ወይም ለሚያሳስብ ዕቃ።', 'Delivered only by Nekir’s own vetted couriers — for valuable or sensitive items.'],
+  nekirDeliveryShop: ['ይህ ሱቅ ዴሊቨሪውን በነቅር ቡድን ያደርሳል።', 'This shop’s deliveries are made by the Nekir team.'],
+  nekirTeam:         ['የነቅር ቡድን', 'Nekir team'],
+  nekirTeamHint:     ['የነቅር ዴሊቨሪዎችን ማየት እና መውሰድ ይችላሉ።', 'You can see and take Nekir deliveries.'],
+  weDeliver:         ['ዴሊቨሪ እንሰጣለን', 'We offer delivery'],
+  weDeliverHint:     ['ዴሊቨሪው በነቅር ቡድን ይደረጋል፤ ደንበኞችዎ በካርታው ላይ "የነቅር ዴሊቨሪ" ያያሉ።', 'Deliveries are made by the Nekir team; customers see "Nekir delivery" on the map.'],
+  placeRequired:     ['* ቦታ በካርታው ላይ እና ስልክ ቁጥር ግዴታ ናቸው — ደንበኞች እንዲያገኙዎት።', '* A location on the map and a phone number are required, so customers can reach you.'],
+  phoneRequired:     ['የስልክ ቁጥር ያስገቡ', 'Enter a phone number'],
 };
 
 let lang = 'am';

@@ -1,0 +1,52 @@
+/* Accounts: sign in, sign up, profile header. Uses the tokens from nekir.css, so it follows
+   both themes (Brana day, Mahlet night). Fits 360 px without sideways scrolling. */
+
+.auth { min-width: 0; }
+.auth form, .auth .card { min-width: 0; }
+
+/* nekir.css styles text/number/tel inputs; email and password need the same look */
+input[type="email"], input[type="password"] {
+  width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 12px;
+  border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit;
+}
+input[type="email"]:focus, input[type="password"]:focus { border-color: var(--focus); outline: 0; }
+
+.auth-tabs { flex-wrap: wrap; overflow-x: visible; }
+
+/* "or" between Telegram and email */
+.auth-or { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .84rem; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+
+/* Telegram Login Widget: an iframe Telegram draws; give it room and centre it */
+.tg-widget { min-height: 48px; display: flex; justify-content: center; align-items: center; max-width: 100%; overflow: hidden; }
+.tg-widget iframe { max-width: 100%; }
+.btn.tg-btn { background: #2aabee; border-color: #2aabee; color: #fff; }
+:root[data-theme="mahlet"] .btn.tg-btn { background: #1f8fcb; border-color: #1f8fcb; color: #fff; }
+
+.auth-inline { gap: 8px; }
+.auth-inline input { flex: 1; min-width: 0; }
+.auth-inline .btn { flex: none; }
+
+/* profile header: avatar + name + @username + methods */
+.profile-head { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.profile-id { display: grid; gap: 4px; min-width: 0; }
+.profile-id h1 { overflow-wrap: anywhere; }
+.profile-id a { overflow-wrap: anywhere; }
+.auth-methods { gap: 6px; }
+
+.avatar {
+  --av: 56px;
+  flex: none; width: var(--av); height: var(--av); border-radius: 50%; overflow: hidden;
+  display: grid; place-items: center;
+  background: var(--surface-2); color: var(--rubric);
+  border: 2px solid color-mix(in srgb, var(--gold-bright) 70%, transparent);
+  font-family: "Noto Serif Ethiopic", Georgia, serif; font-weight: 700; font-size: calc(var(--av) * .42);
+}
+:root[data-theme="mahlet"] .avatar { color: var(--gold); background: var(--surface-2); }
+.avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+@media (max-width: 380px) {
+  .profile-head { gap: 10px; }
+  .avatar { --av: 48px; }
+  .auth .seg { grid-template-columns: 1fr; }
+}

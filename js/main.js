@@ -8,6 +8,12 @@ import { dayInfo, formatEth } from './calendar.js';
 import { searchPlaces, reverse, roadRoute } from './geo.js';
 import { setSaved, addRecent, loadPlaces } from './places-store.js';
 import { tierPrice } from './filters.js';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js';
+import { loadGov, govAsPlaces } from './gov.js';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js';
+import { catBySlug } from './categories.js';
+import { isWorkCat } from './views.js';
+import { authForms, authActions, mountAuth, authBoot } from './auth.js';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -120,6 +126,7 @@ async function route(soft = false) {
     if (!soft || (html !== lastHtml && !typing)) {
       unmountMaps(); unmountMaps = () => {};
       view.innerHTML = html; lastHtml = html;
+      mountAuth(view, authCtx);
       mountMaps(view, api).then(stop => { if (token === navToken) unmountMaps = stop; else stop(); });
       for (const a of document.querySelectorAll('.nav a')) {
         if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -156,10 +163,14 @@ const forms = {
     const tiers = [1, 2, 3].map(i => ({ from: num(f['tier_from_' + i].value), price: num(f['tier_price_' + i].value) })).filter(x => x.from && x.price != null);
     if (tiers.length) o.price_tiers = tiers.sort((a, b) => a.from - b.from);
     if (f.condition.value) o.attrs = { condition: f.condition.value };
+    const field = isWorkCat(catBySlug[o.category]) ? fieldAttrs(f) : null;
+    if (field) o.attrs = { ...(o.attrs ?? {}), ...field };
     if (f.slot_at.value && num(f.slot_capacity.value)) o.slots = [{ starts_at: iso(f.slot_at.value), capacity: num(f.slot_capacity.value), price: o.price_min }];
     if (o.sealed && !o.closes_at) throw new Error(t('closesAt'));
+    checkNewPost(f);
     const id = await api.createPost(o);
-    toast(api.isDemo ? t('done') : t('posted'));
+    const upWarn = await afterCreatePost(api, id, f);
+    if (upWarn) toast(upWarn, true); else toast(api.isDemo ? t('done') : t('posted'));
     go(`#/post/${id}`);
   },
 
@@ -203,7 +214,7 @@ const forms = {
     await api.savePlace({
       page_id: f.page_id.value || null, name: f.elements.name.value.trim(), kind: f.kind.value, category: f.category.value,
       lat: Number(f.lat.value), lng: Number(f.lng.value), address: f.address.value.trim(), phone: f.phone.value.trim(),
-      telegram: f.telegram.value.trim(), about: f.about.value.trim(), show_on_map: true });
+      telegram: f.telegram.value.trim(), about: f.about.value.trim(), show_on_map: true, delivers: f.delivers.checked });
     toast(t('saved')); go('#/map');
   },
 
@@ -214,7 +225,7 @@ const forms = {
       pickup_lat: Number(f.pickup_lat.value), pickup_lng: Number(f.pickup_lng.value), pickup_label: f.pickup_label.value.trim(),
       dropoff_lat: Number(f.dropoff_lat.value), dropoff_lng: Number(f.dropoff_lng.value), dropoff_label: f.dropoff_label.value.trim(),
       parcel_note: f.parcel_note?.value.trim() || null, recipient_phone: f.recipient_phone?.value.trim() || null,
-      route_km: num(f.route_km.value) });
+      route_km: num(f.route_km.value), fleet: f.fleet?.checked ? 'nekir' : null });
     addRecent({ lat: f.dropoff_lat.value, lng: f.dropoff_lng.value, label: f.dropoff_label.value.trim() });
     addRecent({ lat: f.pickup_lat.value, lng: f.pickup_lng.value, label: f.pickup_label.value.trim() });
     go(`#/trip/${id}`);
@@ -292,7 +303,8 @@ function placeInput(input) {
     const saved = loadPlaces();
     const extra = [saved.home && { ...saved.home, name: t('homePlace') + ' — ' + saved.home.label }, saved.work && { ...saved.work, name: t('workPlace') + ' — ' + saved.work.label }].filter(Boolean);
     const near = sharing.last ?? null;
-    const found = await searchPlaces(q, { lang: getLang(), near, extra });
+    const gov = govAsPlaces(await loadGov());
+    const found = await searchPlaces(q, { lang: getLang(), near, extra: [...extra, ...gov] });
     if (input.value.trim() !== q) return;                              // typed on meanwhile
     list.innerHTML = '';
     if (!found.length) { const li = document.createElement('li'); li.className = 'muted small'; li.textContent = t('noPlaces'); list.append(li); return; }
@@ -377,6 +389,12 @@ const actions = {
   signout: async () => { await api.signOut(); go('#/'); },
   retry: async () => route(),
 };
+bindLearn(forms, actions, { get api() { return api; }, toast, go, route });   // books and e-learning
+// accounts: Telegram profile, email sign-up / log-in, linking (auth.js)
+const authCtx = { get api() { return api; }, toast, go, route, t,
+  setLang: l => { store.set('nekir_lang', l); applyLang(l); } };
+for (const [k, fn] of Object.entries(authForms)) forms[k] = f => fn(f, authCtx);
+for (const [k, fn] of Object.entries(authActions)) actions[k] = (id, el) => fn(id, el, authCtx);
 
 async function guarded(el, fn) {
   if (el.dataset.busy) return;
@@ -413,6 +431,7 @@ async function start() {
 
   api = await createApi();
   if (api.isDemo) $('#demo-banner').classList.remove('hide');
+  if (!initData) { const next = await authBoot(api); if (next) first = next; }
   if (initData && api.signInTelegram) {
     try { await api.signInTelegram(initData); } catch (e) { console.error(e); toast(e.message, true); }
   }
@@ -432,7 +451,15 @@ async function start() {
     const fn = actions[b.dataset.action];
     if (fn) { e.preventDefault(); guarded(b, () => fn(b.dataset.id, b)); }
   });
-  document.addEventListener('change', e => { if (e.target.dataset?.go) go(e.target.dataset.go); });
+  document.addEventListener('change', e => {
+    if (e.target.dataset?.go) go(e.target.dataset.go);
+    // the field-of-work picker appears for work and service categories
+    if (e.target.name === 'category' && e.target.form?.dataset.form === 'post') {
+      const box = e.target.form.querySelector('[data-field-picker]');
+      if (box) { box.hidden = !isWorkCat(catBySlug[e.target.value]); wireFieldPicker(box); }
+    }
+  });
+  document.addEventListener('focusin', e => { const box = e.target.closest?.('[data-field-picker]'); if (box) wireFieldPicker(box); });
   document.addEventListener('nekir:route', e => quoteRoute(e.target, e.detail ?? {}));
   document.addEventListener('input', e => {
     if (e.target.matches?.('[data-place]')) placeInput(e.target);

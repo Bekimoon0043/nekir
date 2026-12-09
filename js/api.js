@@ -4,14 +4,18 @@
 import { demo } from './demo.js';
 import { CATEGORIES, catBySlug } from './categories.js';
 import { applyFilters } from './filters.js';
+import { extendApi } from './learn-api.js';
+import { extendDemo as extendAuthDemo } from './auth-demo.js';
+import { extendApi as extendAuthApi } from './auth-api.js';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
 
 export async function createApi() {
-  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return Object.assign(demo, { botUsername: cfg.botUsername ?? '' });
+  if (!cfg.supabaseUrl || !cfg.supabaseAnonKey) return Object.assign(extendAuthDemo(demo), { botUsername: cfg.botUsername ?? '' });
   const { createClient } = await import(SUPABASE_JS);
-  return supabaseApi(createClient(cfg.supabaseUrl, cfg.supabaseAnonKey));
+  const sb = createClient(cfg.supabaseUrl, cfg.supabaseAnonKey);
+  return supabaseApi(sb);
 }
 
 function supabaseApi(sb) {
@@ -44,18 +48,19 @@ function supabaseApi(sb) {
   async function shapeDeal(d, me) {
     const role = d.payer_id === me ? 'payer' : 'provider';
     const otherId = role === 'payer' ? d.provider_id : d.payer_id;
-    const [who, code, mine, dispute, node] = await Promise.all([
+    const [who, code, mine, dispute, node, shop] = await Promise.all([
       people([otherId]),
       role === 'payer' ? sb.from('handover_codes').select('code').eq('deal_id', d.id).maybeSingle().then(must) : null,
       sb.from('reviews').select('deal_id').eq('deal_id', d.id).eq('author_id', me).maybeSingle().then(must),
       sb.from('disputes').select('status, outcome, reason').eq('deal_id', d.id).maybeSingle().then(must),
       d.pickup_node_id ? sb.from('pickup_nodes').select('label_am, label_en').eq('id', d.pickup_node_id).maybeSingle().then(must) : null,
+      sb.from('posts').select('pages(delivers)').eq('id', d.post_id).maybeSingle().then(must),
     ]);
     return { id: d.id, title: d.terms?.title ?? '', post_id: d.post_id, kind: d.kind, amount: d.amount == null ? null : Number(d.amount),
       platform_fee: Number(d.platform_fee ?? 0), quantity: d.quantity, payment_mode: d.payment_mode, status: d.status, role,
       other: who[otherId] ?? unknown(otherId), code: code?.code ?? null,
       pickup: node ? { am: node.label_am, en: node.label_en ?? node.label_am } : null,
-      created_at: d.created_at, reviewed: !!mine, dispute };
+      created_at: d.created_at, reviewed: !!mine, dispute, nekir_delivery: !!shop?.pages?.delivers };
   }
 
   async function exchange(body) {
@@ -68,7 +73,7 @@ function supabaseApi(sb) {
     return true;
   }
 
-  return {
+  return extendAuthApi(extendApi({
     isDemo: false,
     botUsername: cfg.botUsername ?? '',
     parishes,
@@ -103,6 +108,7 @@ function supabaseApi(sb) {
       if (f?.max != null) query = query.lte('price_min', f.max);
       if (f?.city) query = query.ilike('city', `%${f.city.replace(/[%_,()\\]/g, ' ').trim()}%`);
       if (f?.cond) query = query.eq('attrs->>condition', f.cond);
+      if (f?.sector) query = query.eq('attrs->>field_sector', f.sector);
       if (f?.sort === 'cheap' || f?.sort === 'dear') query = query.order('price_min', { ascending: f.sort === 'cheap', nullsFirst: false });
       const rows = must(await query.order('boosted_until', { ascending: false, nullsFirst: false }).order('created_at', { ascending: false }).limit(limit));
       const out = await shapePosts(rows, me);
@@ -298,6 +304,7 @@ function supabaseApi(sb) {
       return must(await sb.from('live_vehicles').select('*').eq('deal_id', dealId).maybeSingle());
     },
     savePlace: o => rpc('save_place', { p: o }),
+    amCourier: () => rpc('am_courier').catch(() => false),
     startSharing: ({ mode, deal, post }) => rpc('start_sharing', { p_mode: mode, p_post: post ?? null, p_deal: deal ?? null }),
     reportPosition: p => rpc('report_position', { p_lat: p.lat, p_lng: p.lng, p_heading: p.heading ?? null,
                                                   p_speed_kmh: p.speed_kmh ?? null, p_accuracy_m: p.accuracy_m ?? null }),
@@ -305,7 +312,7 @@ function supabaseApi(sb) {
 
     requestVerification: ({ parish, level, idType, idLast4 }) =>
       rpc('request_verification', { p_parish: parish, p_level: level, p_id_type: level === 'member' ? null : idType, p_id_last4: level === 'member' ? null : idLast4 }),
-  };
+  }, { sb, rpc, must, uid }), { sb, rpc, must, uid, exchange });
 }
 
 export { catBySlug };
