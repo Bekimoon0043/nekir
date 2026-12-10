@@ -3,7 +3,7 @@
 // Sources and the list of entries still to be checked: docs/saints-sources.md.
 // Entries with verify: true are where sources disagree or are thin. A priest must review all of
 // this before launch, and a native speaker the Amharic.
-import { dayInfo, formatEth } from './calendar.js?v=95343a2b64';
+import { dayInfo, formatEth } from './calendar.js?v=f549bbb948';
 
 const m = (am, en, about_am, about_en, verify) => (verify ? { am, en, about_am, about_en, verify: true } : { am, en, about_am, about_en });
 

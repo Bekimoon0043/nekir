@@ -2,7 +2,7 @@
 // The demo has one "seat" (the sample user u-me, whose posts and deals the other screens show).
 // Whoever signs in sits in that seat; the account record decides the name, methods and photo shown.
 // Signed in by default (as a Telegram user) so every other screen keeps working; log out to see sign-in.
-import { checkSignUp, checkEmail, checkPassword, checkName } from './auth.js?v=95343a2b64';
+import { checkSignUp, checkEmail, checkPassword, checkName } from './auth.js?v=f549bbb948';
 
 const fail = msg => { throw new Error(msg); };
 const initialAvatar = null;   // the demo shows initial-letter avatars (no network)

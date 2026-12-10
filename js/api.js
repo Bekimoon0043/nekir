@@ -1,12 +1,13 @@
 // Data layer. With no Supabase settings in config.js the app runs on sample data (demo.js);
 // otherwise it talks to Supabase. Both expose the same functions, so the screens do not care which.
 // NOTE: the Supabase half has been written against the schema but not yet run against a live project.
-import { demo } from './demo.js?v=95343a2b64';
-import { CATEGORIES, catBySlug } from './categories.js?v=95343a2b64';
-import { applyFilters } from './filters.js?v=95343a2b64';
-import { extendApi } from './learn-api.js?v=95343a2b64';
-import { extendDemo as extendAuthDemo } from './auth-demo.js?v=95343a2b64';
-import { extendApi as extendAuthApi } from './auth-api.js?v=95343a2b64';
+import { demo } from './demo.js?v=f549bbb948';
+import { CATEGORIES, catBySlug } from './categories.js?v=f549bbb948';
+import { applyFilters } from './filters.js?v=f549bbb948';
+import { extendApi } from './learn-api.js?v=f549bbb948';
+import { extendShopApi } from './shop-api.js?v=f549bbb948';
+import { extendDemo as extendAuthDemo } from './auth-demo.js?v=f549bbb948';
+import { extendApi as extendAuthApi } from './auth-api.js?v=f549bbb948';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
@@ -75,7 +76,7 @@ function supabaseApi(sb) {
     return true;
   }
 
-  return extendAuthApi(extendApi({
+  return extendShopApi(extendAuthApi(extendApi({
     isDemo: false,
     botUsername: cfg.botUsername ?? '',
     parishes,
@@ -330,7 +331,7 @@ function supabaseApi(sb) {
 
     requestVerification: ({ parish, level, idType, idLast4 }) =>
       rpc('request_verification', { p_parish: parish, p_level: level, p_id_type: level === 'member' ? null : idType, p_id_last4: level === 'member' ? null : idLast4 }),
-  }, { sb, rpc, must, uid }), { sb, rpc, must, uid, exchange });
+  }, { sb, rpc, must, uid }), { sb, rpc, must, uid, exchange }), { sb, rpc, uid });
 }
 
 export { catBySlug };

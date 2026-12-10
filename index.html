@@ -11,10 +11,11 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Serif+Ethiopic:wght@600;700&display=swap">
-  <link rel="stylesheet" href="css/nekir.css?v=95343a2b64">
-  <link rel="stylesheet" href="css/learn.css?v=95343a2b64">
-  <link rel="stylesheet" href="css/auth.css?v=95343a2b64">
-  <link rel="stylesheet" href="css/day.css?v=95343a2b64">
+  <link rel="stylesheet" href="css/nekir.css?v=f549bbb948">
+  <link rel="stylesheet" href="css/learn.css?v=f549bbb948">
+  <link rel="stylesheet" href="css/auth.css?v=f549bbb948">
+  <link rel="stylesheet" href="css/day.css?v=f549bbb948">
+  <link rel="stylesheet" href="css/shop.css?v=f549bbb948">
   <script>
     // pick the theme before first paint: saved choice, else the phone's light/dark setting
     try {
@@ -23,12 +24,13 @@
       document.documentElement.dataset.theme = s || (matchMedia('(prefers-color-scheme: dark)').matches ? 'mahlet' : 'brana');
     } catch (e) {}
   </script>
-  <script src="js/config.js?v=95343a2b64"></script>
+  <script src="js/config.js?v=f549bbb948"></script>
 </head>
 <body>
   <div class="app">
     <header class="top">
       <a class="brand" href="#/"><span data-mark></span>Nekir</a>
+      <a class="chip-btn" id="cart-btn" href="#/cart" aria-label="Cart" hidden><span data-icon="bag"></span><b></b></a>
       <a class="chip-btn" href="#/map" aria-label="Map"><span data-icon="map"></span></a>
       <button class="chip-btn" id="lang-btn" type="button" aria-label="Language">EN</button>
       <button class="chip-btn" id="theme-btn" type="button" aria-label="Day or night theme"></button>
@@ -55,6 +57,6 @@
   <div class="toast hide" id="toast" role="status"></div>
 
   <noscript><p style="padding:16px">Nekir needs JavaScript. You can also use the Telegram bot.</p></noscript>
-  <script type="module" src="js/main.js?v=95343a2b64"></script>
+  <script type="module" src="js/main.js?v=f549bbb948"></script>
 </body>
 </html>

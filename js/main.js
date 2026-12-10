@@ -1,22 +1,23 @@
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=95343a2b64';
-import { render } from './views.js?v=95343a2b64';
-import { t, setLang, getLang, birr } from './i18n.js?v=95343a2b64';
-import { mountMaps, setRoutePoint } from './map.js?v=95343a2b64';
-import { icon, MARK } from './icons.js?v=95343a2b64';
-import { dayInfo, formatEth } from './calendar.js?v=95343a2b64';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=95343a2b64';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=95343a2b64';
-import { tierPrice } from './filters.js?v=95343a2b64';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=95343a2b64';
-import { loadGov, govAsPlaces } from './gov.js?v=95343a2b64';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=95343a2b64';
-import { catBySlug } from './categories.js?v=95343a2b64';
-import { isWorkCat, postRules } from './views.js?v=95343a2b64';
-import { authForms, authActions, mountAuth, authBoot } from './auth.js?v=95343a2b64';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=95343a2b64';
-import { specAttrs } from './post-fields.js?v=95343a2b64';
-import { mountPdf } from './pdf-reader.js?v=95343a2b64';
+import { createApi } from './api.js?v=f549bbb948';
+import { render } from './views.js?v=f549bbb948';
+import { t, setLang, getLang, birr } from './i18n.js?v=f549bbb948';
+import { mountMaps, setRoutePoint } from './map.js?v=f549bbb948';
+import { icon, MARK } from './icons.js?v=f549bbb948';
+import { dayInfo, formatEth } from './calendar.js?v=f549bbb948';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=f549bbb948';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=f549bbb948';
+import { tierPrice } from './filters.js?v=f549bbb948';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=f549bbb948';
+import { loadGov, govAsPlaces } from './gov.js?v=f549bbb948';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=f549bbb948';
+import { catBySlug } from './categories.js?v=f549bbb948';
+import { isWorkCat, postRules } from './views.js?v=f549bbb948';
+import { authForms, authActions, mountAuth, authBoot } from './auth.js?v=f549bbb948';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=f549bbb948';
+import { specAttrs } from './post-fields.js?v=f549bbb948';
+import { mountPdf } from './pdf-reader.js?v=f549bbb948';
+import { bindShop, mountShop } from './shop.js?v=f549bbb948';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -134,6 +135,7 @@ async function route(soft = false) {
       document.title = h1 && document.body.dataset.route !== 'home' ? `${h1} · Nekir` : 'Nekir';
       mountAuth(view, authCtx);
       mountPdf(view);
+      mountShop(view);
       mountMaps(view, api).then(stop => { if (token === navToken) unmountMaps = stop; else stop(); });
       for (const a of document.querySelectorAll('.nav a')) {
         if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
@@ -439,6 +441,7 @@ const actions = {
 };
 bindLearn(forms, actions, { get api() { return api; }, toast, go, route });   // books and e-learning
 bindPhotos(forms, actions, { get api() { return api; }, toast, route });   // photos on posts
+bindShop(forms, actions, { get api() { return api; }, toast, go, route });   // shops, cart, orders, till
 // accounts: Telegram profile, email sign-up / log-in, linking (auth.js)
 const authCtx = { get api() { return api; }, toast, go, route, t,
   setLang: l => { store.set('nekir_lang', l); applyLang(l); } };
@@ -476,6 +479,7 @@ async function start() {
   if (startParam?.startsWith('p_')) first = `#/post/${startParam.slice(2)}`;
   if (startParam?.startsWith('d_')) first = `#/deal/${startParam.slice(2)}`;
   if (startParam?.startsWith('t_')) first = `#/trip/${startParam.slice(2)}`;
+  if (startParam?.startsWith('s_')) first = `#/shop/${startParam.slice(2)}`;
   if (startParam?.startsWith('r_')) { try { sessionStorage.setItem('nekir_ref', startParam.slice(2)); } catch { /* ignore */ } }
 
   api = await createApi();
@@ -536,5 +540,16 @@ async function start() {
     store.set('nekir_lang', next); applyLang(next); route();
   });
   route();
+  keepForOffline();
+}
+// The service worker lets the app (above all the shop till) open without internet. It is an extra: if it fails, nothing else does.
+async function keepForOffline() {
+  if (!('serviceWorker' in navigator)) return;
+  try {
+    await navigator.serviceWorker.register('sw.js');
+    const sw = (await navigator.serviceWorker.ready).active;
+    const send = () => sw?.postMessage({ keep: [location.origin + location.pathname, ...performance.getEntriesByType('resource').map(r => r.name)].filter(u => u.startsWith(location.origin) || u.startsWith('https://cdn.jsdelivr.net/npm/')) });
+    setTimeout(send, 2500);
+  } catch (e) { console.warn('offline copy not available', e); }
 }
 start();

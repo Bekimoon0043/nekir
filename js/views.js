@@ -1,17 +1,19 @@
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=95343a2b64';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=95343a2b64';
-import { dayInfo, nextFeast } from './calendar.js?v=95343a2b64';
-import { icon, MARK } from './icons.js?v=95343a2b64';
-import { loadPlaces } from './places-store.js?v=95343a2b64';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=95343a2b64';
-import { SECTORS } from './taxonomy-sectors.js?v=95343a2b64';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=95343a2b64';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=95343a2b64';
-import { dayBanner, dayScreen } from './day.js?v=95343a2b64';
-import { coverImg, gallery, photoField } from './photos.js?v=95343a2b64';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=95343a2b64';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=f549bbb948';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=f549bbb948';
+import { dayInfo, nextFeast } from './calendar.js?v=f549bbb948';
+import { icon, MARK } from './icons.js?v=f549bbb948';
+import { loadPlaces } from './places-store.js?v=f549bbb948';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=f549bbb948';
+import { SECTORS } from './taxonomy-sectors.js?v=f549bbb948';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=f549bbb948';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=f549bbb948';
+import { dayBanner, dayScreen } from './day.js?v=f549bbb948';
+import { coverImg, gallery, photoField } from './photos.js?v=f549bbb948';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=f549bbb948';
+import { W as shopT } from './shop-text.js?v=f549bbb948';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=f549bbb948';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -91,6 +93,7 @@ export async function home(api, now = new Date()) {
         <span class="small muted" style="display:block">${esc(pick(day.fast))}</span></span><span aria-hidden="true">→</span></a>` : ''}
     <div class="doors">${DOORS.map((d, i) =>
       `<a class="door" href="#/door/${d.id}"><span class="num" aria-hidden="true">${GEEZ[i]}</span><b>${esc(pick(d))}</b><span>${esc(getLang() === 'en' ? d.hint_en : d.hint_am)}</span></a>`).join('')}</div>
+    ${await shopStrip(api)}
     <section class="stack home-prices">
       <div class="section-head"><h2 class="rubric">${esc(t('priceBoard'))}</h2><a href="#/prices">${esc(t('seeAll'))} →</a></div>
       <div class="card flat banded">${priceTable(prices.slice(0, 4), true)}</div>
@@ -155,6 +158,7 @@ export async function door(api, doorId, q) {
       <a class="tab" aria-current="${!cat}" href="${link({ cat: '' })}">${esc(t('all'))}</a>
       ${cats.map(c => `<a class="tab" aria-current="${cat === c.slug}" href="${link({ cat: c.slug })}">${esc(pick(c))}</a>`).join('')}
     </div>
+    ${doorId === 'market' && !cat && !dir && !hasFilters(f) ? await productStrip(api) : ''}
     ${filterBar(f, link({}, false), doorId === 'work')}
     ${postList(posts, empty(t('nothing'), `<p style="margin-top:14px"><a class="btn primary inline" href="#/new?dir=request${cat ? '&cat=' + cat : ''}">${esc(t('iNeed'))}</a></p>`))}
   </div>`;
@@ -164,12 +168,14 @@ export async function search(api, q) {
   const term = (q.q ?? '').trim().slice(0, 80);
   const f = readFilters(q);
   const posts = term ? await api.listPosts({ q: term, filters: hasFilters(f) ? f : null }) : [];
+  const inShops = term ? await productStrip(api, term) : '';
   return `<div class="stack">
     ${backLink()}
     <form class="search" data-form="search" role="search">
       <input name="q" type="text" value="${esc(term)}" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('search'))}" autocomplete="off">
       <button class="btn primary inline" type="submit">${esc(t('search'))}</button>
     </form>
+    ${inShops}
     ${term ? filterBar(f, `#/search?q=${encodeURIComponent(term)}`) : ''}
     ${postList(posts, term
       // an empty search becomes a request with one tap
@@ -471,7 +477,7 @@ export async function deals(api) {
   if (!(await api.me())) return signIn(api);
   const [list, trips] = await Promise.all([api.listDeals(), api.listTrips()]);
   const tripsHtml = trips.length ? `<section class="stack"><h2 class="rubric">${esc(t('myTrips'))}</h2>${trips.map(tripCard).join('')}</section>` : '';
-  return `<div class="stack-lg">${tripsHtml}<div class="stack"><h1>${esc(t('deals'))}</h1>${list.length ? list.map(d => `
+  return `<div class="stack-lg">${await ordersSection(api)}${tripsHtml}<div class="stack"><h1>${esc(t('deals'))}</h1>${list.length ? list.map(d => `
     <a class="card post" href="#/deal/${esc(d.id)}">
       <div class="row between"><span class="title grow">${esc(d.title)}</span>${d.amount != null ? `<span class="price">${esc(birr(d.amount))}</span>` : ''}</div>
       <div class="meta">${statusBadge(d.status)}<span>${esc(t(d.role === 'payer' ? 'youPay' : 'youReceive'))}</span><span>· ${esc(d.other.name)}</span><span>· ${esc(when(d.created_at))}</span></div>
@@ -584,7 +590,9 @@ export async function me(api) {
       ${m.level ? `<p class="small muted">${esc(t('verifiedBy'))} ${esc(pick(m.parish))}</p>`
         : `<p class="muted">${esc(m.pendingVerification ? t('pending') : t('notVerified'))}</p>
            ${m.pendingVerification ? '' : `<a class="btn primary" href="#/verify">${esc(t('getVerified'))}</a>`}`}
-      <div class="row wrap"><a class="btn inline" href="#/page/${esc(m.id)}">${esc(t('myPage'))}</a>
+      <div class="row wrap"><a class="btn inline" href="#/myshop">${icon('shop')} ${esc(shopT('myShop'))}</a>
+        <a class="btn inline" href="#/orders">${icon('bag')} ${esc(shopT('myOrders'))}</a>
+        <a class="btn inline" href="#/page/${esc(m.id)}">${esc(t('myPage'))}</a>
         <a class="btn inline" href="#/drive">${icon('steer')} ${esc(t('driverMode'))}</a>
         <a class="btn inline" href="#/saved">${icon('heart')} ${esc(t('savedItems'))}</a>
         <a class="btn inline" href="#/account">${esc(authT('account'))}</a>
@@ -996,6 +1004,8 @@ export const notFound = () => `<div class="stack">${backLink()}${empty(t('notFou
 // ---------- router ----------
 export async function render(path, q, api) {
   const [, name = '', arg = ''] = path.split('/');
+  const inShop = await shopRoute(name, arg, q, api);
+  if (inShop) return inShop.html.includes('<!--signin-->') ? { ...inShop, html: inShop.html.replace('<!--signin-->', await signIn(api)) } : inShop;
   switch (name) {
     case '':        return { html: await home(api), tab: 'home' };
     case 'door':    return { html: await door(api, arg, q), tab: 'home' };
