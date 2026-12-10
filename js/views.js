@@ -1,20 +1,20 @@
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=d631b333cb';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=d631b333cb';
-import { dayInfo, nextFeast } from './calendar.js?v=d631b333cb';
-import { art, artName, DOOR_ART, emptyArt, paint, scene, VEHICLE_ART } from './art.js?v=d631b333cb';
-import { icon, MARK } from './icons.js?v=d631b333cb';
-import { loadPlaces } from './places-store.js?v=d631b333cb';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=d631b333cb';
-import { SECTORS } from './taxonomy-sectors.js?v=d631b333cb';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=d631b333cb';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=d631b333cb';
-import { dayBanner, dayScreen } from './day.js?v=d631b333cb';
-import { coverImg, gallery, photoField } from './photos.js?v=d631b333cb';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=d631b333cb';
-import { W as shopT } from './shop-text.js?v=d631b333cb';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=d631b333cb';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=25b9bb410e';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=25b9bb410e';
+import { dayInfo, nextFeast } from './calendar.js?v=25b9bb410e';
+import { art, artName, DOOR_ART, emptyArt, paint, scene, VEHICLE_ART } from './art.js?v=25b9bb410e';
+import { icon, MARK } from './icons.js?v=25b9bb410e';
+import { loadPlaces } from './places-store.js?v=25b9bb410e';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=25b9bb410e';
+import { SECTORS } from './taxonomy-sectors.js?v=25b9bb410e';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=25b9bb410e';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=25b9bb410e';
+import { dayBanner, dayScreen } from './day.js?v=25b9bb410e';
+import { coverImg, gallery, photoField } from './photos.js?v=25b9bb410e';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=25b9bb410e';
+import { W as shopT } from './shop-text.js?v=25b9bb410e';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=25b9bb410e';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 

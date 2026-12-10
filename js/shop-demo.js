@@ -1,7 +1,7 @@
 // Demo version of the shop functions. Same rules as supabase/migrations/0014_shops.sql, in simplified form.
 // Unlike the rest of the demo it is kept in this browser (localStorage), so a shop someone sets up while
 // trying the app is still there after a reload. Nothing leaves the phone.
-import { handleOk, phoneKey, orderTotals, tillTotals, pointsFor, promoProblem, codeKey, nextSteps, canCancel, expectedCash, uuid, r2 } from './shop-core.js?v=d631b333cb';
+import { handleOk, phoneKey, orderTotals, tillTotals, pointsFor, promoProblem, codeKey, nextSteps, canCancel, expectedCash, uuid, r2 } from './shop-core.js?v=25b9bb410e';
 
 const KEY = 'nekir_demo_shops_v1';
 const ago = h => new Date(Date.now() - h * 3600e3).toISOString();

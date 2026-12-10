@@ -2,12 +2,12 @@
 //   - the shop's products are kept on the phone after the first load;
 //   - every sale first goes into a queue on the phone, then to the server;
 //   - each sale carries its own id, so sending it twice records it once.
-import { esc, birr } from './i18n.js?v=d631b333cb';
-import { icon } from './icons.js?v=d631b333cb';
-import { art, artName, paint } from './art.js?v=d631b333cb';
-import { W, sayError } from './shop-text.js?v=d631b333cb';
-import { receipt } from './receipt.js?v=d631b333cb';
-import { tillTotals, pointsFor, phoneKey, uuid, isOut, r2, PAY } from './shop-core.js?v=d631b333cb';
+import { esc, birr } from './i18n.js?v=25b9bb410e';
+import { icon } from './icons.js?v=25b9bb410e';
+import { art, artName, paint as colour } from './art.js?v=25b9bb410e';
+import { W, sayError } from './shop-text.js?v=25b9bb410e';
+import { receipt } from './receipt.js?v=25b9bb410e';
+import { tillTotals, pointsFor, phoneKey, uuid, isOut, r2, PAY } from './shop-core.js?v=25b9bb410e';
 
 const CACHE = 'nekir_till_cache', QUEUE = 'nekir_till_queue';
 const mem = {};
@@ -66,7 +66,7 @@ export function tillBody() {
 export const notes = total => [...new Set([total, ...[50, 100, 200, 500, 1000].map(n => Math.ceil(total / n) * n)])].filter(n => n >= total && n > 0).sort((a, b) => a - b).slice(0, 4);
 const keys = () => {
   const k = T.q.trim().toLowerCase(), list = D.products.filter(p => !p.archived && (!k || p.name.toLowerCase().includes(k) || p.sku?.toLowerCase().startsWith(k))).slice(0, 60);
-  return list.map(p => `<button class="tkey ${isOut(p) ? 'low' : ''}" type="button" data-action="till-add" data-paint="${paint(p.name)}" data-id="${esc(p.id)}">${art(artName({ title: p.name, category: p.category ?? '' }))}<b>${esc(p.name)}</b><span>${esc(birr(p.price))}</span>${p.stock != null ? `<small>${p.stock}</small>` : ''}</button>`).join('') || `<p class="muted small">${esc(W('noProducts'))}</p>`;
+  return list.map(p => `<button class="tkey ${isOut(p) ? 'low' : ''}" type="button" data-action="till-add" data-paint="${colour(p.name)}" data-id="${esc(p.id)}">${art(artName({ title: p.name, category: p.category ?? '' }))}<b>${esc(p.name)}</b><span>${esc(birr(p.price))}</span>${p.stock != null ? `<small>${p.stock}</small>` : ''}</button>`).join('') || `<p class="muted small">${esc(W('noProducts'))}</p>`;
 };
 const status = () => {
   const mine = queue().filter(s => s.shop_id === D.shop.id), bad = mine.filter(s => s.err), wait = mine.length - bad.length;

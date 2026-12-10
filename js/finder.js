@@ -1,9 +1,9 @@
 // The search panel: opens from the home page, the header, "/" or Ctrl+K. It is never blank: before typing it shows
 // recent searches and popular sections; while typing it shows matching posts and shop products straight away.
-import { esc, birr, getLang, pick, t } from './i18n.js?v=d631b333cb';
-import { icon } from './icons.js?v=d631b333cb';
-import { art, artName, emptyArt } from './art.js?v=d631b333cb';
-import { catBySlug, CATEGORIES } from './categories.js?v=d631b333cb';
+import { esc, birr, getLang, pick, t } from './i18n.js?v=25b9bb410e';
+import { icon } from './icons.js?v=25b9bb410e';
+import { art, artName, emptyArt } from './art.js?v=25b9bb410e';
+import { catBySlug, CATEGORIES } from './categories.js?v=25b9bb410e';
 
 const S = {
   cats: ['ክፍሎች', 'Sections'], recent: ['የቅርብ ፍለጋዎች', 'Recent searches'], popular: ['ታዋቂ ክፍሎች', 'Popular'], posts: ['ልጥፎች', 'Posts'], goods: ['ከሱቆች', 'From the shops'],
