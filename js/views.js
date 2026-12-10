@@ -1,21 +1,21 @@
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=8e891c8456';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=8e891c8456';
-import { dayInfo, nextFeast } from './calendar.js?v=8e891c8456';
-import { DOOR_PHOTO, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=8e891c8456';
-import { icon, MARK } from './icons.js?v=8e891c8456';
-import { loadPlaces } from './places-store.js?v=8e891c8456';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=8e891c8456';
-import { SECTORS } from './taxonomy-sectors.js?v=8e891c8456';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=8e891c8456';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=8e891c8456';
-import { dayBanner, dayScreen } from './day.js?v=8e891c8456';
-import { coverImg, gallery, photoField } from './photos.js?v=8e891c8456';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=8e891c8456';
-import { W as shopT } from './shop-text.js?v=8e891c8456';
-import { reportBox, reasonText } from './report.js?v=8e891c8456';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=8e891c8456';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=7c2fe26703';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=7c2fe26703';
+import { dayInfo, nextFeast } from './calendar.js?v=7c2fe26703';
+import { DOOR_PHOTO, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=7c2fe26703';
+import { icon, MARK } from './icons.js?v=7c2fe26703';
+import { loadPlaces } from './places-store.js?v=7c2fe26703';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=7c2fe26703';
+import { SECTORS } from './taxonomy-sectors.js?v=7c2fe26703';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=7c2fe26703';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=7c2fe26703';
+import { dayBanner, dayScreen } from './day.js?v=7c2fe26703';
+import { coverImg, gallery, photoField } from './photos.js?v=7c2fe26703';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=7c2fe26703';
+import { W as shopT } from './shop-text.js?v=7c2fe26703';
+import { reportBox, reasonText } from './report.js?v=7c2fe26703';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=7c2fe26703';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -23,7 +23,7 @@ const verifiedBadge = a => a?.level
   ? `<span class="badge verified" title="${esc(t('verifiedBy'))} ${esc(pick(a.parish))}">✓ ${esc(t('level_' + a.level))}</span>` : '';
 // job posts speak the language of hiring, not of buying and selling
 const dirLabel = p => (catBySlug[p.category]?.pack === 'tender' ? t('tenderTag') : catBySlug[p.category]?.pack === 'jobs' ? t(p.direction === 'request' ? 'jobHiring' : 'jobSeeking') : t(p.direction));
-const dirBadge = p => `<span class="badge ${catBySlug[p.category]?.pack === 'tender' ? 'request' : p.direction}">${esc(dirLabel(p))}</span>`;
+const dirBadge = p => `<span class="badge ${catBySlug[p.category]?.pack === 'tender' ? 'request' : p.direction}${p.direction === 'offer' && dirLabel(p) !== t('offer') ? ' says' : ''}">${esc(dirLabel(p))}</span>`;
 const stars = n => (n ? `<span class="stars" aria-label="${esc(n)} / 5">★</span> ${esc(Number(n).toFixed(1))}` : '');
 const perOf = p => (PAY_PERIODS.includes(p.attrs?.pay_period) ? t('per_' + p.attrs.pay_period) : p.unit);
 const priceOf = p => (p.price_min != null ? `<span class="price">${esc(birr(p.price_min))}${perOf(p) ? ' / ' + esc(perOf(p)) : ''}</span>` : '');
@@ -67,7 +67,7 @@ export function postCard(p) {
   </a>`;
 }
 
-// grid: things you choose by eye (goods, houses, places); rows: things you choose by reading (jobs, services)
+// On a phone every list is a photo grid. On a desktop: grid for things you choose by eye (goods, houses, places), rows for things you choose by reading (jobs, services).
 const postList = (posts, emptyHtml, grid = false) => (posts.length ? `<div class="stack post-list ${grid ? 'grid' : ''}">${posts.map(postCard).join('')}</div>` : emptyHtml);
 
 // ---------- home ----------
@@ -1059,9 +1059,9 @@ export async function render(path, q, api) {
     case 'verify':  return { html: await verify(api), tab: 'me' };
     case 'admin': {                                         // for anyone else there is no such page
       const m = await api.me();
-      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=8e891c8456')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
+      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=7c2fe26703')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
     }
-    case 'credits': return { html: (await import('./credits.js?v=8e891c8456')).creditsScreen(), tab: 'home' };
+    case 'credits': return { html: (await import('./credits.js?v=7c2fe26703')).creditsScreen(), tab: 'home' };
     case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };
   }
