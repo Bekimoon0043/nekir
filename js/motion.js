@@ -1,4 +1,4 @@
-// Movement that needs a little script: page changes, arriving on scroll, flying to the cart, the sky.
+// Movement that needs a little script: page changes, arriving on scroll, flying to the cart, the theme.
 // Everything here is an extra. If a browser lacks a feature, or the person asked for less motion, the page
 // simply changes without it. Styles and timings are in css/motion.css.
 const doc = globalThis.document;
@@ -49,13 +49,10 @@ export function changeSky(btn, apply) {
 }
 
 // ---------- after a page is in place ----------
-const ARRIVE = '.home > :not(.hero):not(.quick) > .section-head, .door, .listing, .pcard, .front, .menu a, .stat, .home-today > *';
-let watcher = null, sceneWatch = null, barWatch = null;
+const ARRIVE = '.door, .grid .listing, .pcard, .front, .open-in, .home-today > *';
+let watcher = null, barWatch = null;
 export function settle(view, { first = false, back = false } = {}) {
-  watcher?.disconnect(); sceneWatch?.disconnect(); barWatch?.disconnect();
-  moveDot();
-  const scene = view.querySelector('.scene');
-  if (scene && globalThis.IntersectionObserver) { sceneWatch = new IntersectionObserver(es => scene.classList.toggle('still', !es.at(-1).isIntersecting)); sceneWatch.observe(scene); }
+  watcher?.disconnect(); barWatch?.disconnect();
   // the price bar steps aside while the offer form itself is on screen
   const bar = view.querySelector('[data-act-bar]'), form = view.querySelector('form[data-form="respond"]');
   if (bar && form && globalThis.IntersectionObserver) { barWatch = new IntersectionObserver(es => bar.classList.toggle('away', es.at(-1).isIntersecting), { rootMargin: '0px 0px -120px' }); barWatch.observe(form); }
@@ -84,49 +81,19 @@ function countUp(el) {
   };
   requestAnimationFrame(run);
 }
-export function moveDot() {
-  const box = doc.querySelector('.nav-in'), on = box?.querySelector('[aria-current="page"]:not([data-tab="new"])');
-  if (!box) return;
-  box.style.setProperty('--no', on ? 1 : 0);
-  if (on) { box.style.setProperty('--nx', `${on.offsetLeft}px`); box.style.setProperty('--nw', `${on.offsetWidth}px`); }
-}
-
 // ---------- small moments ----------
 export function flyToCart(btn) {
   const from = btn.closest('.pcard, .item-page')?.querySelector('.ptile'), cart = doc.querySelector('#cart-btn');
   if (calm() || !from || !cart || cart.hidden) return;
-  const a = from.getBoundingClientRect(), b = cart.getBoundingClientRect(), size = Math.min(a.width, 150), ghost = (from.querySelector('.art') ?? from).cloneNode(true);
+  const a = from.getBoundingClientRect(), b = cart.getBoundingClientRect(), size = Math.min(a.width, 150), ghost = from.cloneNode(true);
   ghost.removeAttribute('style'); ghost.setAttribute('class', `${ghost.getAttribute('class')} fly`); Object.assign(ghost.style, { width: `${size}px`, height: `${size}px` }); doc.body.append(ghost);
   const x0 = a.left + (a.width - size) / 2, y0 = a.top + (a.height - size) / 2, x1 = b.left + b.width / 2 - size / 2, y1 = b.top + b.height / 2 - size / 2, up = Math.max(Math.min(y0, y1) - 40, 12 - size * .19);
-  ghost.animate([{ transform: `translate(${x0}px, ${y0}px) scale(1)`, easing: 'cubic-bezier(.3, 0, .6, 1)' }, { transform: `translate(${(x0 + x1) / 2}px, ${up}px) scale(.62) rotate(-12deg)`, offset: .5, easing: 'cubic-bezier(.4, 0, .8, 1)' }, { transform: `translate(${x1}px, ${y1}px) scale(.1) rotate(10deg)`, opacity: .6 }], { duration: 680 })
+  ghost.animate([{ transform: `translate(${x0}px, ${y0}px) scale(1)`, easing: 'cubic-bezier(.3, 0, .6, 1)' }, { transform: `translate(${(x0 + x1) / 2}px, ${up}px) scale(.6)`, offset: .5, easing: 'cubic-bezier(.4, 0, .8, 1)' }, { transform: `translate(${x1}px, ${y1}px) scale(.1)`, opacity: .6 }], { duration: 680 })
     .finished.catch(() => {}).finally(() => { ghost.remove(); cart.classList.remove('bump'); void cart.offsetWidth; cart.classList.add('bump'); });
 }
-// an order sent, a post published: a handful of woven diamonds thrown in the air
-export function celebrate() {
-  if (calm()) return;
-  const colors = ['#b3311f', '#c8962e', '#3a7a55', '#2f4a8a', '#ebbd55'], x = innerWidth / 2, y = innerHeight * .7;
-  for (let i = 0; i < 34; i++) {
-    const bit = doc.createElement('i'), a = -Math.PI / 2 + (Math.random() - .5) * 2, d = 160 + Math.random() * Math.min(420, innerHeight * .5), dx = Math.cos(a) * d, dy = Math.sin(a) * d, turnBy = Math.random() * 720 - 360;
-    bit.className = 'bit'; bit.style.background = colors[i % 5]; doc.body.append(bit);
-    bit.animate([{ transform: `translate(${x}px, ${y}px) rotate(45deg) scale(.3)`, easing: 'cubic-bezier(.1, .7, .3, 1)' }, { transform: `translate(${x + dx}px, ${y + dy}px) rotate(${45 + turnBy}deg) scale(1)`, offset: .45, easing: 'cubic-bezier(.5, 0, .9, .6)' }, { transform: `translate(${x + dx * 1.25}px, ${y + dy + 420}px) rotate(${45 + turnBy * 2}deg) scale(.7)`, opacity: 0 }], { duration: 1300 + Math.random() * 600 })
-      .finished.catch(() => {}).finally(() => bit.remove());
-  }
-}
-
 export function startMotion() {
   let queued = false;
   const onScroll = () => { leavingY = scrollY; if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; doc.body.toggleAttribute('data-scrolled', scrollY > 24); }); };
   addEventListener('scroll', onScroll, { passive: true });
-  addEventListener('resize', moveDot);
-  doc.fonts?.ready?.then(moveDot);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  doc.addEventListener('visibilitychange', () => doc.querySelector('.scene')?.classList.toggle('still', doc.hidden));
-  // with a mouse, the hills shift a little against each other
-  if (!calm() && globalThis.matchMedia?.('(hover: hover)').matches) {
-    doc.addEventListener('pointermove', e => {
-      const hero = e.target.closest?.('.hero'); if (!hero) return;
-      const k = e.clientX / innerWidth - .5;
-      for (const l of $$('.layer[data-depth]', hero)) l.style.transform = `translateX(${(-k * l.dataset.depth).toFixed(1)}px)`;
-    }, { passive: true });
-  }
 }

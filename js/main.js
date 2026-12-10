@@ -1,26 +1,25 @@
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=25b9bb410e';
-import { render } from './views.js?v=25b9bb410e';
-import { t, setLang, getLang, birr } from './i18n.js?v=25b9bb410e';
-import { mountMaps, setRoutePoint } from './map.js?v=25b9bb410e';
-import { icon, MARK } from './icons.js?v=25b9bb410e';
-import { dayInfo, formatEth } from './calendar.js?v=25b9bb410e';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=25b9bb410e';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=25b9bb410e';
-import { tierPrice } from './filters.js?v=25b9bb410e';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=25b9bb410e';
-import { loadGov, govAsPlaces } from './gov.js?v=25b9bb410e';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=25b9bb410e';
-import { catBySlug } from './categories.js?v=25b9bb410e';
-import { isWorkCat, postRules } from './views.js?v=25b9bb410e';
-import { authForms, authActions, mountAuth, authBoot } from './auth.js?v=25b9bb410e';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=25b9bb410e';
-import { specAttrs } from './post-fields.js?v=25b9bb410e';
-import { mountPdf } from './pdf-reader.js?v=25b9bb410e';
-import { bindShop, mountShop } from './shop.js?v=25b9bb410e';
-import { mountArt } from './art.js?v=25b9bb410e';
-import { openFinder } from './finder.js?v=25b9bb410e';
-import { turn, settle, step, changeSky, startMotion, flyToCart, celebrate } from './motion.js?v=25b9bb410e';
+import { createApi } from './api.js?v=dc72977ad1';
+import { render } from './views.js?v=dc72977ad1';
+import { t, setLang, getLang, birr } from './i18n.js?v=dc72977ad1';
+import { mountMaps, setRoutePoint } from './map.js?v=dc72977ad1';
+import { icon, MARK } from './icons.js?v=dc72977ad1';
+import { dayInfo, formatEth } from './calendar.js?v=dc72977ad1';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=dc72977ad1';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=dc72977ad1';
+import { tierPrice } from './filters.js?v=dc72977ad1';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=dc72977ad1';
+import { loadGov, govAsPlaces } from './gov.js?v=dc72977ad1';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=dc72977ad1';
+import { catBySlug } from './categories.js?v=dc72977ad1';
+import { isWorkCat, postRules } from './views.js?v=dc72977ad1';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=dc72977ad1';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=dc72977ad1';
+import { specAttrs } from './post-fields.js?v=dc72977ad1';
+import { mountPdf } from './pdf-reader.js?v=dc72977ad1';
+import { bindShop, mountShop } from './shop.js?v=dc72977ad1';
+import { openFinder } from './finder.js?v=dc72977ad1';
+import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=dc72977ad1';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -88,11 +87,26 @@ function showSharingBar() {
   bar.querySelector('button').textContent = t(sharing.driving ? 'goOffline' : 'shareStop');
 }
 
+// ---------- who is signed in: the header offers "create account" or the person's own things ----------
+async function showUser() {
+  const me = await api.me().catch(() => null);
+  document.body.dataset.user = me ? 'in' : 'out';
+  $('#me-btn').innerHTML = me ? avatar(me, 40) : '';
+  $('#me-btn').setAttribute('aria-label', me ? `${t('me')}: ${me.name}` : t('me'));
+}
+// the page that asked for an account; auth.js returns there after signing in
+let lastPlace = null;
+function keepNext(raw, html) {
+  const asks = html.includes('data-auth-page'), own = /^\/(signin|welcome)/.test(raw);
+  if (asks) { try { if (!own) sessionStorage.setItem('nekir_next', '#' + raw); else if (lastPlace) sessionStorage.setItem('nekir_next', '#' + lastPlace); } catch { /* private mode */ } }
+  if (!own) lastPlace = raw;
+}
+
 // ---------- theme, language, date ----------
 function applyTheme(theme) {
   const th = theme === 'mahlet' ? 'mahlet' : 'brana';
   document.documentElement.dataset.theme = th;
-  $('meta[name="theme-color"]')?.setAttribute('content', th === 'mahlet' ? '#0f111a' : '#f6eeda');
+  $('meta[name="theme-color"]')?.setAttribute('content', th === 'mahlet' ? '#0f0e0c' : '#ffffff');
   $('#theme-btn').innerHTML = icon(th === 'mahlet' ? 'sun' : 'moon');
 }
 function applyLang(l) {
@@ -100,6 +114,7 @@ function applyLang(l) {
   document.documentElement.lang = getLang();
   $('#lang-btn').textContent = getLang() === 'en' ? 'አማ' : 'EN';
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  for (const el of document.querySelectorAll('[data-label]')) { el.setAttribute('aria-label', t(el.dataset.label)); el.title = t(el.dataset.label); }
   $('#find-btn').setAttribute('aria-label', t('search'));
   renderDaybar();
 }
@@ -130,6 +145,7 @@ async function route(soft = false) {
   try {
     const { html, tab } = await render(path, q, api);
     if (token !== navToken) return;                      // a newer navigation won
+    if (!soft) keepNext(raw, html);
     const typing = view.contains(document.activeElement) && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
     // a soft refresh only touches the page if something changed, and never while someone is typing
     if (!soft || (html !== lastHtml && !typing)) {
@@ -147,8 +163,8 @@ async function route(soft = false) {
       mountPdf(view);
       mountShop(view);
       mountMaps(view, api).then(stop => { if (token === navToken) unmountMaps = stop; else stop(); });
-      for (const a of document.querySelectorAll('.nav a')) {
-        if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      for (const a of document.querySelectorAll('.nav a, .links a')) {
+        if (a.dataset.tab ? a.dataset.tab === tab : raw.startsWith(a.getAttribute('href').slice(1))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       }
       if (!soft) settle(view, { first, back: place.back });
     }
@@ -209,7 +225,6 @@ const forms = {
     const photos = checkPhotos(f.photos?.files);
     const id = await api.createPost(o);
     const upWarn = (await afterCreatePost(api, id, f)) ?? (await uploadPhotos(api, id, photos));
-    celebrate();
     if (upWarn) toast(upWarn, true); else toast(api.isDemo ? t('done') : t('posted'));
     go(`#/post/${id}`);
   },
@@ -449,17 +464,17 @@ const actions = {
   'trip-arrived': async id => { await api.tripArrived(id); route(); },
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
-  signout: async () => { await api.signOut(); go('#/'); },
+  signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
   retry: async () => route(),
 };
 bindLearn(forms, actions, { get api() { return api; }, toast, go, route });   // books and e-learning
 bindPhotos(forms, actions, { get api() { return api; }, toast, route });   // photos on posts
-bindShop(forms, actions, { get api() { return api; }, toast, go, route, celebrate, flyToCart });   // shops, cart, orders, till
+bindShop(forms, actions, { get api() { return api; }, toast, go, route, flyToCart });   // shops, cart, orders, till
 // accounts: Telegram profile, email sign-up / log-in, linking (auth.js)
 const authCtx = { get api() { return api; }, toast, go, route, t,
   setLang: l => { store.set('nekir_lang', l); applyLang(l); } };
-for (const [k, fn] of Object.entries(authForms)) forms[k] = f => fn(f, authCtx);
-for (const [k, fn] of Object.entries(authActions)) actions[k] = (id, el) => fn(id, el, authCtx);
+for (const [k, fn] of Object.entries(authForms)) forms[k] = async f => { await fn(f, authCtx); await showUser(); };
+for (const [k, fn] of Object.entries(authActions)) actions[k] = async (id, el) => { await fn(id, el, authCtx); if (k === 'auth-logout') lastPlace = null; if (k !== 'auth-eye') await showUser(); };
 
 async function guarded(el, fn) {
   if (el.dataset.busy) return;
@@ -467,7 +482,10 @@ async function guarded(el, fn) {
   const btn = el.matches('form') ? el.querySelector('[type="submit"]') : el;
   if (btn) btn.disabled = true;
   try { await fn(); }
-  catch (e) { console.error(e); toast(e?.message || t('errGeneric'), true); }
+  catch (e) {
+    if (/^(sign in first|not signed in)$/.test(e?.message)) { go('#/signin?tab=login'); return; }      // done without an account: ask for one, then come back
+    console.error(e); toast(e?.message || t('errGeneric'), true);
+  }
   finally { delete el.dataset.busy; if (btn) btn.disabled = false; }
 }
 
@@ -475,7 +493,7 @@ async function guarded(el, fn) {
 async function start() {
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
   for (const el of document.querySelectorAll('[data-mark]')) el.innerHTML = MARK;
-  mountArt(); startMotion();
+  startMotion();
   applyTheme(document.documentElement.dataset.theme);
   applyLang(store.get('nekir_lang') ?? 'am');
 
@@ -501,7 +519,10 @@ async function start() {
   if (!initData) { const next = await authBoot(api); if (next) first = next; }
   if (initData && api.signInTelegram) {
     try { await api.signInTelegram(initData); } catch (e) { console.error(e); toast(e.message, true); }
+  } else if (initData && api.isDemo && !(await api.me())) {      // the demo has no server to check the signature; the name only labels sample data on this phone
+    try { const u = JSON.parse(new URLSearchParams(initData).get('user')); await api.signInWidget({ ...u, hash: 'demo' }); } catch (e) { console.warn(e); }
   }
+  await showUser();
   if (initData || first) history.replaceState(null, '', location.pathname + (first ?? '#/'));
 
   addEventListener('hashchange', () => route());

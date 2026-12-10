@@ -12,7 +12,7 @@
 //     fail,    // fail(message) throws an Error
 //     id,      // id(prefix) -> a new unique id
 //   }
-import { learnKind, checkFile } from './learn.js?v=25b9bb410e';
+import { learnKind, checkFile } from './learn.js?v=dc72977ad1';
 
 const PAID = ['paid', 'delivered', 'settled'];
 
@@ -66,20 +66,24 @@ const b64 = bytes => (typeof Buffer !== 'undefined' ? Buffer.from(bytes).toStrin
   : btoa(Array.from(bytes, c => String.fromCharCode(c)).join('')));
 
 export function extendDemo(demo, helpers) {
-  const { posts, deals, people = {}, ME, post, fail = m => { throw new Error(m); } } = helpers;
+  const { posts, deals, people = {}, post, fail = m => { throw new Error(m); } } = helpers;
+  const me = () => helpers.ME.id;                                  // changes when someone else logs in
   let seq = 0;
   const id = helpers.id ?? (p => `${p}-l${++seq}`);
   const files = new Map();          // id -> { id, post_id, owner_id, role, name, mime, size, bytes|blob, rights_confirmed(_at), blocked, url }
   const lessons = [];               // { id, post_id, position, title, kind, body, video_url, file_id, minutes, free_preview }
-  const enrolments = new Map();     // postId -> { source, completed_at } (the demo user only)
-  const done = new Set();           // lesson ids the demo user finished
+  const seats = {};                 // what each person has enrolled in and finished
+  const seat = () => (seats[me()] ??= { enrolments: new Map(), done: new Set() });
+  // postId -> { source, completed_at }, and finished lesson ids, for whoever is signed in
+  const enrolments = { get: k => seat().enrolments.get(k), has: k => seat().enrolments.has(k), set: (k, v) => seat().enrolments.set(k, v) };
+  const done = { has: k => seat().done.has(k), add: k => seat().done.add(k), delete: k => seat().done.delete(k) };
   const reports = [];               // { id, file_id, reason, created_at }
 
   const raw = pid => posts.find(p => p.id === pid) ?? null;
-  const mine = p => p.author?.id === ME.id;
+  const mine = p => p.author?.id === me();
   const visible = p => !!p && (mine(p) || p.status === 'live' || p.status === 'closed');
   const free = p => !(Number(p.price_min) > 0);
-  const paid = p => deals.some(d => (d.post === p || d.post?.id === p.id) && d.payer?.id === ME.id
+  const paid = p => deals.some(d => (d.post === p || d.post?.id === p.id) && d.payer?.id === me()
                                    && d.payment_mode === 'protected' && PAID.includes(d.status));
   const enrolled = p => enrolments.has(p.id) || (paid(p) && (enrolments.set(p.id, { source: 'deal', completed_at: null }), true));
   const canRead = p => mine(p) || free(p) || enrolled(p);
@@ -120,7 +124,7 @@ export function extendDemo(demo, helpers) {
     video_url: l.video_url ?? null, file_id: l.file_id ?? null, file_name: files.get(l.file_id)?.name ?? null,
     minutes: l.minutes ?? 0, free_preview: !!l.free_preview, done: done.has(l.id) });
 
-  function store(pid, role, { name, mime, bytes, blob, size }, rights, owner = ME.id) {
+  function store(pid, role, { name, mime, bytes, blob, size }, rights, owner = me()) {
     if (role === 'book' || role === 'cover') for (const [k, f] of files) if (f.post_id === pid && f.role === role) files.delete(k);
     const f = { id: id('f'), post_id: pid, owner_id: owner, role, name: String(name || role).slice(0, 200), mime, size: size ?? bytes?.length ?? blob?.size ?? 0,
                 bytes, blob, rights_confirmed: !!rights, rights_confirmed_at: rights ? new Date().toISOString() : null, blocked: false, url: null };
@@ -148,7 +152,7 @@ export function extendDemo(demo, helpers) {
       const book = [...files.values()].find(f => f.post_id === pid && f.role === 'book');
       const cover = [...files.values()].find(f => f.post_id === pid && f.role === 'cover');
       return {
-        kind, free: free(p), signed_in: true, can_edit: edit, can_read: read, enrolled: isEnrolled,
+        kind, free: free(p), signed_in: me() !== 'u-guest', can_edit: edit, can_read: read, enrolled: isEnrolled,
         completed_at: enrolments.get(pid)?.completed_at ?? null,
         reported: !!book && reports.some(r => r.file_id === book.id),
         book: book ? { id: book.id, name: book.name, size: book.size, mime: book.mime, blocked: book.blocked } : null,
@@ -275,16 +279,16 @@ export function extendDemo(demo, helpers) {
   });
 
   // ---------- sample content (original, clearly marked as a sample) ----------
-  const others = Object.values(people).filter(x => x && x.id !== ME.id);
-  const bookAuthor = people.yonas ?? others[0] ?? ME;
-  const courseAuthor = people.kidus ?? others[1] ?? others[0] ?? ME;
+  const others = Object.values(people).filter(x => x && x.id !== me());
+  const bookAuthor = people.yonas ?? others[0] ?? helpers.ME;
+  const courseAuthor = people.kidus ?? others[1] ?? others[0] ?? helpers.ME;
   if (typeof post === 'function' && Array.isArray(posts)) {
-    const book = post(bookAuthor, { category: 'books', title: 'ናሙና PDF፦ የሱቅ ሂሳብ መዝገብ — አጭር መመሪያ', h: 16, negotiable: false,
+    const book = post(bookAuthor, { pics: ['book'], category: 'books', title: 'ናሙና PDF፦ የሱቅ ሂሳብ መዝገብ — አጭር መመሪያ', h: 16, negotiable: false,
       body: 'ለማሳያ የተዘጋጀ ነጻ ናሙና መጽሐፍ ነው (እውነተኛ መጽሐፍ አይደለም)። PDF በNekir ውስጥ እንዴት እንደሚነበብ ያሳያል።\nSample book written for the Nekir demo.' });
     posts.push(book);
     store(book.id, 'book', { name: 'sample-shop-ledger.pdf', mime: 'application/pdf', bytes: makePdf(SAMPLE_BOOK) }, true, bookAuthor.id);
 
-    const course = post(courseAuthor, { category: 'elearning', title: 'ናሙና ኮርስ፦ ለትንሽ ሱቅ መሠረታዊ ሂሳብ (3 ክፍሎች)', h: 22, negotiable: false,
+    const course = post(courseAuthor, { pics: ['notebook'], category: 'elearning', title: 'ናሙና ኮርስ፦ ለትንሽ ሱቅ መሠረታዊ ሂሳብ (3 ክፍሎች)', h: 22, negotiable: false,
       body: 'ለማሳያ የተዘጋጀ ነጻ ናሙና ኮርስ ነው። የጽሑፍ እና የPDF ክፍሎች አሉት።\nSample course written for the Nekir demo.' });
     posts.push(course);
     const sheet = store(course.id, 'lesson', { name: 'sample-ledger-page.pdf', mime: 'application/pdf', bytes: makePdf(SAMPLE_SHEET) }, true, courseAuthor.id);

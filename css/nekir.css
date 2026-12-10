@@ -1,59 +1,8 @@
-/* Nekir design system — "Brana and Mahlet".
-   Brana (ብራና, parchment) is the day theme: the page of an Ethiopian manuscript — parchment,
-   soot-black ink, cinnabar-red rubrics, with indigo, malachite green and ochre gold as the four
-   pigments of Ethiopian illumination.
-   Mahlet (ማኅሌት, the night vigil of chant) is the night theme: deep indigo night, candle gold,
-   text the colour of parchment by candlelight.
-   Rationale and rules: docs/design-system.md */
+/* Nekir: the working parts of every page (buttons, cards, forms, lists, map, rides). Colours, type and layout are
+   tokens in look.css, which loads after this file. Themes: "brana" is the light one, "mahlet" the dark one.
+   Rules and reasons: docs/design-system.md */
 
-:root, :root[data-theme="brana"] {
-  --bg: #f1e6cc;          /* parchment */
-  --surface: #faf3e1;     /* fresh leaf */
-  --surface-2: #e9dbb9;   /* worn leaf */
-  --line: #d2bd93;
-  --text: #1f1a14;        /* soot ink */
-  --muted: #6a5a43;
-  --rubric: #9b2418;      /* cinnabar — titles, the one primary action */
-  --primary: #9b2418;
-  --primary-ink: #fbf3e2;
-  --gold: #7a560f;        /* ochre, darkened for text contrast */
-  --gold-bright: #c8962e;
-  --indigo: #24386b;
-  --green: #2e6a4b;       /* malachite */
-  --warn: #7a4f08;
-  --danger: #8f1d14;
-  --focus: #24386b;
-  --shadow: 0 1px 0 rgba(255, 250, 235, .7), 0 6px 18px rgba(70, 45, 10, .12);
-  --map-filter: sepia(.32) saturate(.85) contrast(.98);
-  color-scheme: light;
-}
-:root[data-theme="mahlet"] {
-  --bg: #0f111a;          /* night */
-  --surface: #171a26;
-  --surface-2: #222638;
-  --line: #333852;
-  --text: #efe4c8;        /* parchment by candlelight */
-  --muted: #a69d86;
-  --rubric: #ec7a62;
-  --primary: #e2b04a;     /* candle gold */
-  --primary-ink: #1a1408;
-  --gold: #e2b04a;
-  --gold-bright: #e2b04a;
-  --indigo: #a5b6ec;
-  --green: #86c6a0;
-  --warn: #e6ad55;
-  --danger: #f08a72;
-  --focus: #e2b04a;
-  --shadow: 0 1px 0 rgba(255, 240, 210, .03), 0 10px 28px rgba(0, 0, 0, .45);
-  --map-filter: invert(.93) hue-rotate(195deg) saturate(.55) brightness(.92) sepia(.12);
-  color-scheme: dark;
-}
-
-/* the woven band (tibeb): a row of diamonds in the four pigments between two ink lines */
-:root {
-  --radius: 14px;
-  --tibeb: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Crect width='48' height='1.2' fill='%23c8962e'/%3E%3Crect y='10.8' width='48' height='1.2' fill='%23c8962e'/%3E%3Cpath d='M6 2.5 9.5 6 6 9.5 2.5 6Z' fill='%23b3311f'/%3E%3Cpath d='M18 2.5 21.5 6 18 9.5 14.5 6Z' fill='%23c8962e'/%3E%3Cpath d='M30 2.5 33.5 6 30 9.5 26.5 6Z' fill='%233a7a55'/%3E%3Cpath d='M42 2.5 45.5 6 42 9.5 38.5 6Z' fill='%232f4a8a'/%3E%3Cpath d='M12 4.5 13.5 6 12 7.5 10.5 6ZM24 4.5 25.5 6 24 7.5 22.5 6ZM36 4.5 37.5 6 36 7.5 34.5 6ZM0 4.5 1.5 6 0 7.5ZM48 4.5 46.5 6 48 7.5Z' fill='%23c8962e'/%3E%3C/svg%3E");
-}
+:root { --radius: 14px; }
 
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -69,9 +18,6 @@ h1, h2, .serif { font-family: "Noto Serif Ethiopic", "Abyssinica SIL", "Noto San
 h1 { font-size: 1.5rem; line-height: 1.3; font-weight: 700; }
 h2 { font-size: 1.12rem; line-height: 1.35; font-weight: 700; }
 h3 { font-size: .98rem; }
-/* rubrication: section titles are "written in red", introduced by the Ethiopic section mark ፨ */
-h2.rubric { color: var(--rubric); }
-h2.rubric::before { content: "፨ "; color: var(--gold-bright); font-weight: 400; }
 button, input, select, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 svg.i { width: 22px; height: 22px; flex: none; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -84,7 +30,6 @@ main { flex: 1; padding: 16px 16px 104px; }
   position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 6px; padding: 10px 16px 12px;
   background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px);
 }
-.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; background: var(--tibeb) repeat-x center / 32px 8px; opacity: .9; }
 .brand { font-weight: 700; font-size: 1.25rem; margin-right: auto; display: flex; align-items: center; gap: 9px; font-family: "Noto Serif Ethiopic", Georgia, serif; letter-spacing: .02em; }
 .brand .mark { width: 32px; height: 32px; color: var(--rubric); }
 .chip-btn {
@@ -124,8 +69,6 @@ main { flex: 1; padding: 16px 16px 104px; }
 
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: var(--shadow); }
 .card.flat { box-shadow: none; }
-.card.banded { position: relative; padding-top: 20px; overflow: hidden; }
-.card.banded::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 8px; background: var(--tibeb) repeat-x center / 36px 9px; }
 a.card { display: block; }
 a.card.row { display: flex; }
 a.card:hover { border-color: var(--muted); }
@@ -152,28 +95,11 @@ a.card:hover { border-color: var(--muted); }
 .price { color: var(--text); font-weight: 750; font-variant-numeric: tabular-nums; }
 
 /* ---------- home ---------- */
-.hero { display: grid; gap: 4px; }
-.hero .greet { font-size: .95rem; color: var(--muted); }
 .feast-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 12px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--line); font-size: .82rem; }
 .feast-chip.fast { color: var(--rubric); border-color: color-mix(in srgb, var(--rubric) 40%, var(--line)); }
 .search { display: flex; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 6px 6px 6px 14px; align-items: center; }
 .search input, .search input[type="text"] { flex: 1; min-width: 0; background: none; border: 0; outline: 0; min-height: 42px; padding: 0 4px; }
 .search input::placeholder { color: var(--muted); }
-.quick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.quick a { display: grid; justify-items: center; gap: 6px; padding: 12px 4px 10px; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line); font-size: .8rem; font-weight: 650; text-align: center; line-height: 1.25; }
-.quick a .ic { width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--rubric); }
-.quick a.main .ic { background: var(--primary); color: var(--primary-ink); }
-.quick a:hover { border-color: var(--rubric); }
-.doors { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-@media (min-width: 560px) { .doors { grid-template-columns: repeat(3, 1fr); } }
-.door { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px 14px; min-height: 104px; display: grid; align-content: space-between; gap: 6px; }
-.door:hover { border-color: var(--rubric); }
-.door .num { font-family: "Noto Serif Ethiopic", serif; color: var(--gold); font-size: .9rem; }   /* Ge'ez numerals ፩ ፪ ፫ */
-.door b { font-size: 1.08rem; font-family: "Noto Serif Ethiopic", "Noto Sans Ethiopic", serif; }
-.door span { font-size: .8rem; color: var(--muted); }
-.need-cta { display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--primary); color: var(--primary-ink); border-radius: var(--radius); padding: 14px 16px; font-weight: 700; }
-.need-cta small { display: block; font-weight: 500; opacity: .85; }
-.fast-card { border-color: color-mix(in srgb, var(--rubric) 35%, var(--line)); }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
 .section-head a { font-size: .86rem; color: var(--muted); }
 
@@ -410,35 +336,14 @@ img.thumb.photo { width: 76px; height: 76px; object-fit: cover; border-radius: 1
 .how-price summary { font-weight: 500; }
 .how-price p { margin-top: 6px; }
 
-/* ---------- desktop: a side rail, wider pages, lists in columns ---------- */
+/* ---------- desktop: wider pages, lists in columns ---------- */
 @media (min-width: 960px) {
-  body { padding-left: 88px; }
-  .app { max-width: 1120px; }
-  main { padding: 20px 24px 48px; }
-  .top { padding-inline: 24px; }
-  .daybar, .banner { margin-inline: 24px; padding-inline: 0; }
-  .banner { padding-inline: 12px 6px; }
-  /* the bottom bar becomes a rail on the left */
-  .nav { top: 0; bottom: 0; right: auto; width: 88px; border-top: 0; border-right: 1px solid var(--line); padding: 84px 0 0; }
-  .nav-in { grid-template-columns: 1fr; gap: 6px; align-content: start; }
-  .nav a { min-height: 62px; font-size: .74rem; }
-  .nav .plus { margin: 0 auto; width: 48px; height: 48px; border-width: 0; }
-  .toast { left: calc(50% + 44px); }
   /* reading pages and forms stay a comfortable width; browsing pages use the room */
   #view > * { max-width: 720px; margin-inline: auto; }
   body[data-route="home"] #view > *, body[data-route="door"] #view > *, body[data-route="search"] #view > *,
   body[data-route="saved"] #view > *, body[data-route="page"] #view > *, body[data-route="prices"] #view > *,
   body[data-route="map"] #view > *, body[data-route="me"] #view > * { max-width: none; }
   .post-list { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .doors { grid-template-columns: repeat(6, 1fr); }
-  .quick { grid-template-columns: repeat(4, minmax(0, 180px)); }
-  .hero h1 { font-size: 1.9rem; }
-  /* home: the day card beside the greeting; prices beside the newest listings */
-  body[data-route="home"] #view > .stack-lg { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); column-gap: 28px; align-items: start; }
-  body[data-route="home"] #view > .stack-lg > * { grid-column: 1 / -1; }
-  body[data-route="home"] #view > .stack-lg > .home-latest { grid-column: 1; }
-  body[data-route="home"] #view > .stack-lg > .home-prices { grid-column: 2; grid-row: span 1; order: 2; }
-  body[data-route="home"] .home-latest .post-list { grid-template-columns: 1fr; }
   body[data-route="prices"] #view > .stack-lg { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
   body[data-route="prices"] #view > .stack-lg > :not(section) { grid-column: 1 / -1; }
   /* a post: photos and facts on the left, seller and the offer form on the right */
@@ -469,4 +374,4 @@ img.thumb.photo { width: 76px; height: 76px; object-fit: cover; border-radius: 1
 /* ---------- door 7: bids and tenders ---------- */
 .thumb.d-tender { color: var(--warn); background: color-mix(in srgb, var(--gold-bright) 16%, var(--surface)); border-color: color-mix(in srgb, var(--gold-bright) 40%, var(--line)); }
 .tender-box { border-color: color-mix(in srgb, var(--gold-bright) 45%, var(--line)); }
-@media (min-width: 960px) { .doors { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); } }
+

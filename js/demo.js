@@ -1,20 +1,21 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=25b9bb410e';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=25b9bb410e';
-import { applyFilters } from './filters.js?v=25b9bb410e';
-import { extendDemo } from './learn-demo.js?v=25b9bb410e';
-import { extendShopDemo } from './shop-demo.js?v=25b9bb410e';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=dc72977ad1';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=dc72977ad1';
+import { applyFilters } from './filters.js?v=dc72977ad1';
+import { extendDemo } from './learn-demo.js?v=dc72977ad1';
+import { extendShopDemo } from './shop-demo.js?v=dc72977ad1';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
 const ahead = d => new Date(now + d * 86400e3).toISOString();
-let seq = 100;
-const id = p => `${p}-${++seq}`;
+let seq = 100, seeded = false;
+// sample things are numbered; things people add get an id that can never meet a sample's after a reload
+const id = p => (seeded ? `${p}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}` : `${p}-${++seq}`);
 
 const P1 = PARISHES[0], P2 = PARISHES[1];
 const people = {
-  me:     { id: 'u-me',     name: 'እርስዎ (ማሳያ)',     level: 'seller',       parish: P1, rating: 4.8, reviews: 6,  deals: 9 },
+  me:     { id: 'u-me',     name: 'ማርታ አበበ',        level: 'seller',       parish: P1, rating: 4.8, reviews: 6,  deals: 9 },
   almaz:  { id: 'u-almaz',  name: 'አልማዝ ተስፋዬ',      level: 'seller',       parish: P1, rating: 4.9, reviews: 31, deals: 44 },
   dawit:  { id: 'u-dawit',  name: 'ዳዊት ኃይሌ',        level: 'seller',       parish: P2, rating: 4.6, reviews: 12, deals: 17 },
   selam:  { id: 'u-selam',  name: 'ሰላም ገብሬ',        level: 'member',       parish: P1, rating: 5.0, reviews: 3,  deals: 4 },
@@ -23,78 +24,82 @@ const people = {
   yonas:  { id: 'u-yonas',  name: 'ዮናስ በቀለ',        level: 'seller',       parish: P1, rating: 4.5, reviews: 9,  deals: 14 },
   mfi:    { id: 'u-mfi',    name: 'ናሙና ማይክሮፋይናንስ',  level: 'organisation', parish: P2, rating: null, reviews: 0, deals: 0 },
 };
-const ME = people.me;
+const GUEST = { id: 'u-guest', name: '', level: null, parish: null, rating: null, reviews: 0, deals: 0 };
+// who is using the demo now. auth-demo.js changes it when someone logs in or out; the rest of this file only reads it.
+let ME = people.me;
+const pic = name => ({ url: `img/${name}.webp`, path: `img/${name}.webp` });       // real photos, free licences: web/js/credits.js
 
-const post = (author, o) => ({
+const post = (author, { pics = [], ...o }) => ({
   id: id('p'), author, direction: 'offer', kind: catBySlug[o.category].kind, body: '', negotiable: true,
   mode: 'sell', sealed: false, status: 'live', city: 'Addis Ababa', boosted: false, created_at: ago(o.h ?? 5),
-  slots: [], photos: [], quantity: null, unit: null, min_order: null, price_tiers: null, price_min: null, closes_at: null, attrs: {}, ...o,
+  slots: [], photos: pics.map(pic), quantity: null, unit: null, min_order: null, price_tiers: null, price_min: null, closes_at: null, attrs: {}, ...o,
 });
 
 const posts = [
-  post(people.almaz, { category: 'goods-electronics', title: 'ሳምሰንግ A14 — ንጹህ፣ ከነካርቶኑ', price_min: 14500, quantity: 2, boosted: true, h: 2, attrs: { condition: 'used' },
+  post(people.almaz, { category: 'goods-electronics', pics: ['samsung-a14'], title: 'ሳምሰንግ A14 — ንጹህ፣ ከነካርቶኑ', price_min: 14500, quantity: 2, boosted: true, h: 2, attrs: { condition: 'used' },
     body: '128GB፣ 6 ወር ያገለገለ። በቅድስት ሥላሴ ቤተ ክርስቲያን መረከብ ይቻላል።' }),
-  post(people.dawit, { category: 'goods-construction', title: 'ሲሚንቶ ዳንጎቴ 42.5', price_min: 1650, unit: 'ኩንታል', quantity: 400, min_order: 10, h: 6,
+  post(people.dawit, { category: 'goods-construction', pics: ['cement'], title: 'ሲሚንቶ ዳንጎቴ 42.5', price_min: 1650, unit: 'ኩንታል', quantity: 400, min_order: 10, h: 6,
     price_tiers: [{ from: 10, price: 1620 }, { from: 100, price: 1580 }], body: 'ለጅምላ ገዢዎች ቅናሽ አለ። ማድረስ ይቻላል።' }),
-  post(people.almaz, { category: 'goods-clothing', title: 'የሐበሻ ቀሚስ — የእጅ ጥልፍ', price_min: 6800, quantity: 5, h: 20, attrs: { condition: 'new' } }),
-  post(people.yonas, { category: 'goods-church', title: 'ጧፍ — የንብ ሰም፣ 100 ፍሬ', price_min: 1800, unit: 'እሽግ', quantity: 60, min_order: 5, h: 9,
+  post(people.almaz, { category: 'goods-clothing', pics: ['kemis-detail', 'kemis'], title: 'የሐበሻ ቀሚስ — የእጅ ጥልፍ', price_min: 6800, quantity: 5, h: 20, attrs: { condition: 'new' } }),
+  post(people.yonas, { category: 'goods-church', pics: ['candles'], title: 'ጧፍ — የንብ ሰም፣ 100 ፍሬ', price_min: 1800, unit: 'እሽግ', quantity: 60, min_order: 5, h: 9,
     price_tiers: [{ from: 5, price: 1700 }, { from: 20, price: 1600 }] }),
-  post(people.kidus, { category: 'goods-cosmetics', title: 'ሻምፖ እና ኮንዲሽነር — የተለያዩ ዓይነቶች', price_min: 450, quantity: 200, h: 30, attrs: { condition: 'new' } }),
-  post(people.dawit, { category: 'vehicles', title: 'Toyota Vitz 2008 — አውቶማቲክ', price_min: 1450000, h: 40,
+  post(people.kidus, { category: 'goods-cosmetics', pics: ['shampoo-shelf'], title: 'ሻምፖ እና ኮንዲሽነር — የተለያዩ ዓይነቶች', price_min: 450, quantity: 200, h: 30, attrs: { condition: 'new' } }),
+  post(people.dawit, { category: 'vehicles', pics: ['vitz'], title: 'Toyota Vitz 2008 — አውቶማቲክ', price_min: 1450000, h: 40,
     attrs: { condition: 'used', spec_group: 'vehicle', spec: { make: 'Toyota Vitz', year: 2008, mileage: 142000, transmission: 'automatic', fuel: 'petrol', color: 'ነጭ', plate: 'ኮድ 2' } },
     body: 'ሊብሬ በአረጋጋጭ ታይቷል። ለማየት ቀጠሮ ይያዙ።', attest: 'vehicle_book_sighted' }),
-  post(people.kidus, { category: 'property', title: 'ባለ 2 መኝታ ኮንዶሚኒየም — ኪራይ፣ ሰሚት', price_min: 28000, mode: 'rent', h: 50,
+  post(people.kidus, { category: 'property', pics: ['apartment', 'room'], title: 'ባለ 2 መኝታ ኮንዶሚኒየም — ኪራይ፣ ሰሚት', price_min: 28000, mode: 'rent', h: 50,
     attrs: { pay_period: 'month', spec_group: 'property', spec: { ptype: 'apartment', beds: 2, baths: 1, area: 75, floor: '3', furnished: 'no', area_name: 'ሰሚት' } } }),
 
-  post(people.kidus, { category: 'jobs', direction: 'request', title: 'የሱቅ ሻጭ — ፒያሳ', price_min: 9000, h: 3, attrs: { job_type: 'full_time', workplace: 'onsite', experience: 'entry', pay_period: 'month' },
+  post(people.kidus, { category: 'jobs', direction: 'request', pics: ['shiro-meda'], title: 'የሱቅ ሻጭ — ፒያሳ', price_min: 9000, h: 3, attrs: { job_type: 'full_time', workplace: 'onsite', experience: 'entry', pay_period: 'month' },
     body: 'ሙሉ ቀን። ቢያንስ 1 ዓመት ልምድ። ማንኛውም አመልካች ማመልከት ይችላል።' }),
-  post(people.parish, { category: 'jobs', direction: 'request', title: 'የሰንበት ት/ቤት ጽሕፈት ቤት ረዳት', price_min: 7000, h: 26, attrs: { job_type: 'part_time', workplace: 'hybrid', pay_period: 'month' } }),
-  post(people.selam, { category: 'job-freelance', title: 'ግራፊክ ዲዛይነር — ሎጎ እና ማስታወቂያ', price_min: 2500, h: 5, attrs: { job_type: 'freelance', workplace: 'remote', experience: 'mid', pay_period: 'project' } }),
-  post(people.yonas, { category: 'trade-electrician', title: 'ኤሌክትሪሽያን — የቤት እና የሕንጻ ሥራ', price_min: 1200, unit: 'ቀን', h: 12,
+  post(people.parish, { category: 'jobs', direction: 'request', pics: ['office'], title: 'የሰንበት ት/ቤት ጽሕፈት ቤት ረዳት', price_min: 7000, h: 26, attrs: { job_type: 'part_time', workplace: 'hybrid', pay_period: 'month' } }),
+  post(people.selam, { category: 'job-freelance', pics: ['design'], title: 'ግራፊክ ዲዛይነር — ሎጎ እና ማስታወቂያ', price_min: 2500, h: 5, attrs: { job_type: 'freelance', workplace: 'remote', experience: 'mid', pay_period: 'project' } }),
+  post(people.yonas, { category: 'trade-electrician', pics: ['electric'], title: 'ኤሌክትሪሽያን — የቤት እና የሕንጻ ሥራ', price_min: 1200, unit: 'ቀን', h: 12,
     body: 'የ8 ዓመት ልምድ። የሙያ ማረጋገጫ በአረጋጋጭ ታይቷል።', attest: 'trade_certificate_sighted' }),
-  post(people.selam, { category: 'trade-mason', direction: 'request', title: 'ግንበኛ እፈልጋለሁ — ባለ 1 ፎቅ አጥር', price_min: 45000, h: 8,
+  post(people.selam, { category: 'trade-mason', direction: 'request', pics: ['masonry'], title: 'ግንበኛ እፈልጋለሁ — ባለ 1 ፎቅ አጥር', price_min: 45000, h: 8,
     body: '30 ሜትር አጥር። ቁሳቁስ ተዘጋጅቷል።' }),
 
-  post(people.parish, { category: 'wholesale-church', direction: 'request', title: 'ለጥምቀት 500 ጧፍ እና 20 ኪሎ እጣን', sealed: true, closes_at: ahead(6), h: 4,
+  post(people.parish, { category: 'wholesale-church', direction: 'request', pics: ['candle-light'], title: 'ለጥምቀት 500 ጧፍ እና 20 ኪሎ እጣን', sealed: true, closes_at: ahead(6), h: 4,
     body: 'አቅራቢዎች ዋጋ ያቅርቡ። ጨረታው እስኪዘጋ ዋጋዎች አይታዩም።' }),
-  post(people.kidus, { category: 'wholesale-food', title: 'ጤፍ ነጭ — ማኛ', price_min: 16500, unit: 'ኩንታል', quantity: 80, min_order: 2, h: 15,
+  post(people.kidus, { category: 'wholesale-food', pics: ['grain'], title: 'ጤፍ ነጭ — ማኛ', price_min: 16500, unit: 'ኩንታል', quantity: 80, min_order: 2, h: 15,
     price_tiers: [{ from: 5, price: 16200 }, { from: 20, price: 15800 }] }),
 
-  post(people.almaz, { category: 'trips', title: 'ላሊበላ — የገና ጉዞ (3 ቀን)', price_min: 6500, h: 10,
+  post(people.almaz, { category: 'trips', pics: ['lalibela'], title: 'ላሊበላ — የገና ጉዞ (3 ቀን)', price_min: 6500, h: 10,
     body: 'መጓጓዣ፣ ማደሪያ እና ምግብ ተካቷል።', slots: [{ id: 's-1', starts_at: ahead(28), capacity: 45, booked: 31, price: 6500 }] }),
-  post(people.dawit, { category: 'lodging', title: 'አልጋ ቤት — ከቤተ ጊዮርጊስ 5 ደቂቃ', price_min: 900, unit: 'ሌሊት', city: 'Lalibela', h: 33,
+  post(people.dawit, { category: 'lodging', pics: ['room'], title: 'አልጋ ቤት — ከቤተ ጊዮርጊስ 5 ደቂቃ', price_min: 900, unit: 'ሌሊት', city: 'Lalibela', h: 33,
     slots: [{ id: 's-2', starts_at: ahead(28), capacity: 8, booked: 5, price: 900 }, { id: 's-3', starts_at: ahead(29), capacity: 8, booked: 2, price: 900 }] }),
-  post(people.yonas, { category: 'restaurants', title: 'የጾም ምግብ ቤት — በየዓይነቱ', price_min: 180, h: 60 }),
-  post(people.selam, { category: 'salons', title: 'የሴቶች ፀጉር ቤት — ሹሩባ', price_min: 350, h: 44,
+  post(people.yonas, { category: 'restaurants', pics: ['beyaynetu'], title: 'የጾም ምግብ ቤት — በየዓይነቱ', price_min: 180, h: 60 }),
+  post(people.selam, { category: 'salons', pics: ['salon'], title: 'የሴቶች ፀጉር ቤት — ሹሩባ', price_min: 350, h: 44,
     slots: [{ id: 's-4', starts_at: ahead(1), capacity: 4, booked: 1, price: 350 }] }),
 
-  post(people.kidus, { category: 'course-vocational', title: 'የልስን ሥራ ሥልጠና — 4 ሳምንት', price_min: 3500, h: 70,
+  post(people.kidus, { category: 'course-vocational', pics: ['plaster'], title: 'የልስን ሥራ ሥልጠና — 4 ሳምንት', price_min: 3500, h: 70,
     slots: [{ id: 's-6', starts_at: ahead(14), capacity: 20, booked: 7, price: 3500 }] }),
 
-  post(people.dawit, { category: 'delivery', title: 'ሞተር ዴሊቨሪ — አዲስ አበባ ውስጥ', price_min: 150, h: 7 }),
-  post(people.kidus, { category: 'freight', title: 'አይሱዙ — ባሕር ዳር → አዲስ አበባ (ባዶ ተመላሽ)', price_min: 18000, h: 11, body: 'ሐሙስ ይነሳል። እስከ 5 ቶን።' }),
-  post(people.selam, { category: 'advertising', title: 'በ40ሺ አባላት የቴሌግራም ቻናል ላይ ማስታወቂያ', price_min: 500, h: 28 }),
-  post(people.mfi, { category: 'microfinance', title: 'ለነጋዴዎች የሥራ ማስኬጃ ብድር', h: 90,
+  post(people.dawit, { pics: ['scooter'], category: 'delivery', title: 'ሞተር ዴሊቨሪ — አዲስ አበባ ውስጥ', price_min: 150, h: 7 }),
+  post(people.kidus, { category: 'freight', pics: ['isuzu'], title: 'አይሱዙ — ባሕር ዳር → አዲስ አበባ (ባዶ ተመላሽ)', price_min: 18000, h: 11, body: 'ሐሙስ ይነሳል። እስከ 5 ቶን።' }),
+  post(people.selam, { category: 'advertising', pics: ['phone'], title: 'በ40ሺ አባላት የቴሌግራም ቻናል ላይ ማስታወቂያ', price_min: 500, h: 28 }),
+  post(people.mfi, { category: 'microfinance', pics: ['accounts'], title: 'ለነጋዴዎች የሥራ ማስኬጃ ብድር', h: 90,
     body: 'ማመልከቻዎን ከNekir የንግድ ታሪክዎ ጋር (በፈቃድዎ) መላክ ይችላሉ። ብድር የሚሰጠው ተቋሙ ነው፤ Nekir አይደለም።' }),
 ];
 
 // one of the demo user's own posts, with responses waiting
 posts.push(
-  post(people.kidus, { category: 'tender-vehicles', title: 'የያገለገሉ 3 ተሽከርካሪዎች ጨረታ — Toyota Hilux እና Corolla', sealed: true, closes_at: ahead(9), h: 7,
+  post(people.kidus, { category: 'tender-vehicles', pics: ['hilux'], title: 'የያገለገሉ 3 ተሽከርካሪዎች ጨረታ — Toyota Hilux እና Corolla', sealed: true, closes_at: ahead(9), h: 7,
     body: 'ተሽከርካሪዎቹን በሥራ ሰዓት በግቢያችን መመልከት ይቻላል። አሸናፊው በ5 ቀን ውስጥ ክፍያ ይፈጽማል።',
     attrs: { spec_group: 'tender_car', spec: { ref: 'KT/VEH/02/2019', org: 'ቅዱስ ትሬዲንግ', make: 'Toyota Hilux / Corolla', year: 2012, lots: 3, floor_price: 950000, cpo: 50000, transmission: 'manual', fuel: 'diesel', viewing: 'ቃሊቲ መጋዘን፣ ከ2:30–11:00', submit_at: 'ዋና ቢሮ፣ 2ኛ ፎቅ' } } }),
-  post(people.parish, { category: 'tender-projects', direction: 'request', title: 'የሰንበት ት/ቤት አዳራሽ እድሳት ሥራ ጨረታ', sealed: true, closes_at: ahead(14), h: 20,
+  post(people.parish, { category: 'tender-projects', direction: 'request', pics: ['renovation'], title: 'የሰንበት ት/ቤት አዳራሽ እድሳት ሥራ ጨረታ', sealed: true, closes_at: ahead(14), h: 20,
     body: 'የጣሪያ፣ የቀለም እና የኤሌክትሪክ ሥራ። የጨረታ ሰነዱን ከዚህ ማንበብ ይችላሉ።',
     attrs: { spec_group: 'tender_project', spec: { ref: 'HTC/PRJ/01/2019', org: 'ቅድስት ሥላሴ ካቴድራል', ttype: 'construction', doc_price: 300, cpo: 20000, license: 'GC/BC ደረጃ 7 እና በላይ', opening: 'በመዝጊያው ቀን 8:00፣ በሰበካ ጉባኤ ጽ/ቤት', submit_at: 'የሰበካ ጉባኤ ጽ/ቤት' } } }),
 );
-const mine = post(ME, { category: 'goods-electronics', title: 'Lenovo ላፕቶፕ i5 — 8GB', price_min: 32000, quantity: 1, h: 14, attrs: { condition: 'used' } });
+const mine = post(ME, { category: 'goods-electronics', pics: ['laptop'], title: 'Lenovo ላፕቶፕ i5 — 8GB', price_min: 32000, quantity: 1, h: 14, attrs: { condition: 'used' } });
 posts.unshift(mine);
 
 const threads = [];
 const responses = [];
 const deals = [];
-const favorites = new Set();
-const reviewsBy = {};      // dealId -> true once the demo user has reviewed
+const saved = {};          // personId -> Set of saved post ids
+const favorites = () => (saved[ME.id] ??= new Set());
+const reviewsBy = {};      // 'personId dealId' -> true once that person has reviewed
 
 function addThread(p, responder) {
   let th = threads.find(x => x.post.id === p.id && x.responder.id === responder.id);
@@ -113,6 +118,14 @@ function addResponse(th, sender, o) {
   addResponse(t1, people.selam, { type: 'price_offer', amount: 29500, quantity: 1, note: 'በ29,500 ይሆናል?', created_at: ago(4) });
   const t2 = addThread(mine, people.dawit);
   addResponse(t2, people.dawit, { type: 'price_offer', amount: 30500, quantity: 1, created_at: ago(2) });
+  // and something waiting for each sample account
+  const of = text => posts.find(p => p.title.includes(text));
+  addResponse(addThread(of('A14'), people.selam), people.selam, { type: 'price_offer', amount: 13800, quantity: 1, note: 'በ13,800 ይሆናል? ዛሬ መውሰድ እችላለሁ።', created_at: ago(1) });
+  addResponse(addThread(of('የእጅ ጥልፍ'), people.yonas), people.yonas, { note: 'ሰላም፣ መጠን M አለ?', created_at: ago(3) });
+  addResponse(addThread(of('ሲሚንቶ'), people.kidus), people.kidus, { type: 'price_offer', amount: 1580, quantity: 120, note: 'ለ120 ኩንታል፣ ማድረስን ጨምሮ።', created_at: ago(2) });
+  addResponse(addThread(of('ግራፊክ'), people.almaz), people.almaz, { note: 'ለሱቄ ሎጎ እፈልጋለሁ። ስንት ቀን ይወስዳል?', created_at: ago(2) });
+  addResponse(addThread(of('ጤፍ ነጭ'), people.dawit), people.dawit, { type: 'price_offer', amount: 16000, quantity: 5, created_at: ago(6) });
+  addResponse(addThread(of('ጧፍ — የንብ'), people.parish), people.parish, { note: 'ለበዓሉ 20 እሽግ ይኖርዎታል?', created_at: ago(4) });
 }
 
 const priceRows = [
@@ -132,7 +145,15 @@ const view = p => ({ ...p, mine: p.author.id === ME.id });
 const other = th => (th.author.id === ME.id ? th.responder : th.author);
 const rank = { member: 1, seller: 2, organisation: 3 };
 
-let verification = { status: 'approved', level: 'seller', parish: P1 };
+// each person's parish verification. The sample people are verified; a new account starts without, asks on #/verify,
+// and in the app (not in the tests) the sample parish says yes after a few seconds so the rest can be tried.
+const vers = Object.fromEntries(Object.values(people).map(p => [p.id, { status: 'approved', level: p.level, parish: p.parish }]));
+const APPROVE_MS = 6000;
+function ver() {
+  const v = vers[ME.id] ??= { status: 'none', level: null, parish: null };
+  if (v.status === 'pending' && demo.autoApprove && Date.now() - v.at > APPROVE_MS) { v.status = 'approved'; ME.level = v.level; ME.parish = v.parish; demo.changed?.(); }
+  return v;
+}
 
 // ---------- map sample data (invented) ----------
 const place = (owner, o) => ({ id: id('pl'), owner_id: owner.id, kind: 'business', verified_level: owner.level, avg_rating: owner.rating,
@@ -174,7 +195,8 @@ const fareFor = (_c, km) => fareKm(km);
 const tripKm = (a, b, routeKm) => { const crow = distKm(a, b); return routeKm != null && routeKm >= crow && routeKm <= Math.max(crow * 2.5, crow + 1) ? Math.round(routeKm * 100) / 100 : Math.round(crow * ROAD_FACTOR * 100) / 100; };
 const DEMO_DRIVER = { person: people.dawit, vehicle: { id: 'v-demo', class: 'car', plate: 'AA-2-A12345', make_model: 'Toyota Vitz', color: 'ነጭ' } };
 const trips = [];
-const myVehicles = [{ id: 'v-me', owner_id: ME.id, class: 'bajaj', plate: 'AA-3-B45678', make_model: 'TVS King', color: 'ሰማያዊ' }];
+const vehicles = [{ id: 'v-demo', owner_id: 'u-dawit', class: 'car', plate: 'AA-2-A12345', make_model: 'Toyota Vitz', color: 'ነጭ' }, { id: 'v-me', owner_id: 'u-me', class: 'bajaj', plate: 'AA-3-B45678', make_model: 'TVS King', color: 'ሰማያዊ' }];
+const myVehicles = () => vehicles.filter(v => v.owner_id === ME.id);
 let driver = { mode: null, vehicle_id: null, trip_id: null, pos: null };
 const mix = (a, b, k) => ({ lat: a.lat + (b.lat - a.lat) * k, lng: a.lng + (b.lng - a.lng) * k });
 // phases of a simulated trip, in seconds since it was requested
@@ -183,7 +205,7 @@ function advance(tr) {
   if (!tr.simulated || !['requested', 'accepted', 'arrived', 'in_progress'].includes(tr.status)) return tr;
   const s = (Date.now() - tr.t0) / 1000, ride = Math.max(20, Math.min(60, tr.distance_km * 6));
   const st = s < PH.accept ? 'requested' : s < PH.arrive ? 'accepted' : s < PH.start ? 'arrived' : s < PH.start + ride ? 'in_progress' : 'completed';
-  if (st !== 'requested' && !tr.driver) { tr.driver = DEMO_DRIVER.person; tr.vehicle = { ...DEMO_DRIVER.vehicle, class: tr.vehicle_class }; }
+  if (st !== 'requested' && !tr.driver) { tr.driver = tr.customer.id === DEMO_DRIVER.person.id ? people.yonas : DEMO_DRIVER.person; tr.vehicle = { ...DEMO_DRIVER.vehicle, class: tr.vehicle_class }; }
   tr.status = st;
   if (st === 'completed' && tr.deal_id) { const d = deals.find(x => x.id === tr.deal_id); if (d && d.status === 'paid') d.status = 'settled'; }
   tr.ride = ride;
@@ -222,7 +244,7 @@ export const demo = {
     return { distance_km: km, options: classes.map(c => ({ class: c, fare: fareFor(c, km) })) };
   },
   async requestTrip(o) {
-    if (verification.status !== 'approved') fail('get verified by your parish before requesting a trip');
+    if (ver().status !== 'approved') fail('get verified by your parish before requesting a trip');
     if (trips.some(x => x.customer.id === ME.id && ['requested', 'accepted', 'arrived', 'in_progress'].includes(advance(x).status))) fail('you already have an active trip');
     if (!(o.pickup_lat && o.dropoff_lat)) fail('choose the pickup and the destination');
     const km = tripKm({ lat: o.pickup_lat, lng: o.pickup_lng }, { lat: o.dropoff_lat, lng: o.dropoff_lng }, o.route_km ?? null);
@@ -269,24 +291,24 @@ export const demo = {
     return true;
   },
   // driver side
-  async myVehicles() { return myVehicles; },
-  async amCourier() { return true; },          // the demo user is on the Nekir delivery team, to show how it looks
+  async myVehicles() { return myVehicles(); },
+  async amCourier() { return ['u-me', 'u-dawit'].includes(ME.id); },          // on the Nekir delivery team, to show how it looks
   async addVehicle(v) {
     if (!v.plate || v.plate.length < 3) fail('plate number is too short');
-    if (myVehicles.some(x => x.plate === v.plate)) fail('that plate is already registered');
-    myVehicles.push({ id: id('v'), owner_id: ME.id, ...v }); return true;
+    if (myVehicles().some(x => x.plate === v.plate)) fail('that plate is already registered');
+    vehicles.push({ id: id('v'), owner_id: ME.id, ...v }); return true;
   },
   async driverState() { return driver.mode ? { mode: driver.mode, vehicle_id: driver.vehicle_id, trip_id: driver.trip_id } : null; },
   async goOnline(vid) {
-    if (!['seller', 'organisation'].includes(verification.status === 'approved' ? verification.level : '')) fail('drivers need seller-level verification from their parish');
-    if (!myVehicles.some(v => v.id === vid)) fail('that vehicle is not yours');
+    if (!['seller', 'organisation'].includes(ver().status === 'approved' ? ver().level : '')) fail('drivers need seller-level verification from their parish');
+    if (!myVehicles().some(v => v.id === vid)) fail('that vehicle is not yours');
     driver = { mode: 'online', vehicle_id: vid, trip_id: null, pos: driver.pos ?? { lat: 9.0350, lng: 38.7550 } };
     return true;
   },
   async goOffline() { driver = { mode: null, vehicle_id: null, trip_id: null, pos: null }; return true; },
   async openTrips() {
     if (driver.mode !== 'online') return [];
-    const cls = myVehicles.find(v => v.id === driver.vehicle_id)?.class;
+    const cls = myVehicles().find(v => v.id === driver.vehicle_id)?.class;
     for (const r of SAMPLE_REQUESTS) {               // keep a few sample requests waiting
       if (trips.some(x => x.sample === r && x.status === 'requested')) continue;
       const from = { lat: r.from[0], lng: r.from[1] }, to = { lat: r.to[0], lng: r.to[1] }, km = roadKm(from, to);
@@ -305,7 +327,7 @@ export const demo = {
     if (driver.mode !== 'online') fail('go online first');
     const tr = trips.find(x => x.id === tid);
     if (!tr || tr.status !== 'requested') fail('someone else took this trip, or it expired');
-    const v = myVehicles.find(x => x.id === driver.vehicle_id);
+    const v = myVehicles().find(x => x.id === driver.vehicle_id);
     Object.assign(tr, { status: 'accepted', driver: ME, vehicle: v, vehicle_class: v.class, fare: fareFor(v.class, tr.distance_km) });
     driver.mode = 'trip'; driver.trip_id = tid; return true;
   },
@@ -343,7 +365,7 @@ export const demo = {
       title: r.title, category: r.category, display_name: r.who.name, speed_kmh: 22 + i * 7, updated_at: new Date().toISOString(),
       ...along(r.pts, 240 + i * 60, i * 50) }));
     if (driver.pos && driver.mode) list.push({ profile_id: ME.id + '-drv', mode: 'online', title: ME.name, display_name: ME.name,
-      vehicle_class: myVehicles.find(v => v.id === driver.vehicle_id)?.class, ...driver.pos, updated_at: new Date().toISOString() });
+      vehicle_class: myVehicles().find(v => v.id === driver.vehicle_id)?.class, ...driver.pos, updated_at: new Date().toISOString() });
     if (myPosition && this.sharing?.postId) {
       const p = posts.find(x => x.id === this.sharing.postId);
       list.push({ profile_id: ME.id, mode: 'public', post_id: p?.id, title: p?.title, category: p?.category, display_name: ME.name, ...myPosition });
@@ -362,7 +384,7 @@ export const demo = {
              speed_kmh: 25, updated_at: new Date().toISOString() };
   },
   async savePlace(o) {
-    if (verification.status !== 'approved') fail('get verified by your parish before adding a place');
+    if (ver().status !== 'approved') fail('get verified by your parish before adding a place');
     if (!(o.lat >= -90 && o.lat <= 90 && o.lng >= -180 && o.lng <= 180)) fail('choose the location on the map');
     if (!o.name) fail('a name is required');
     if (!o.phone || !/^\+?[0-9 ]{7,16}$/.test(o.phone)) fail('a contact phone number is required');
@@ -372,7 +394,7 @@ export const demo = {
                      phone: o.phone.replace(/\s/g, ''), telegram: tg || null, about: o.about || '', delivers: !!o.delivers };
     const existing = o.page_id && places.find(p => p.id === o.page_id);
     if (existing) { if (existing.owner_id !== ME.id) fail('that place is not yours'); Object.assign(existing, fields); return existing.id; }
-    const p = place(ME, fields); p.verified_level = verification.level; places.push(p); return p.id;
+    const p = place(ME, fields); p.verified_level = ver().level; places.push(p); return p.id;
   },
   async startSharing({ mode, deal, post: pid }) {
     if (mode === 'deal') {
@@ -386,7 +408,7 @@ export const demo = {
   },
   async reportPosition(pos) { myPosition = { ...pos, updated_at: new Date().toISOString() }; if (driver.mode) driver.pos = { lat: pos.lat, lng: pos.lng }; return true; },
   async stopSharing() { myPosition = null; return true; },
-  async me() { return { id: ME.id, name: ME.name, level: verification.status === 'approved' ? verification.level : null, parish: ME.parish, pendingVerification: verification.status === 'pending' }; },
+  async me() { return { id: ME.id, name: ME.name, level: ver().status === 'approved' ? ver().level : null, parish: ME.parish, pendingVerification: ver().status === 'pending' }; },
   async signIn() { return true; },
   async signOut() { return true; },
   async parishes() { return PARISHES; },
@@ -407,7 +429,7 @@ export const demo = {
     const p = posts.find(x => x.id === pid);
     if (!p) return null;
     const v = view(p);
-    v.saved = favorites.has(p.id);
+    v.saved = favorites().has(p.id);
     v.typical = priceRows.find(r => r.category === p.category) ?? null;
     if (v.mine) {
       v.threads = threads.filter(th => th.post.id === pid).map(th => {
@@ -426,7 +448,7 @@ export const demo = {
     const p = posts.find(x => x.id === postId) ?? fail('not found');
     if (p.author.id !== ME.id) fail('not yours');
     if (p.photos.length >= 6) fail('a post can have at most 6 photos');
-    const url = typeof URL !== 'undefined' && URL.createObjectURL && typeof Blob !== 'undefined' && blob instanceof Blob ? URL.createObjectURL(blob) : `demo-photo-${id('f')}`;
+    const url = demo.keepPhotos ? await asDataUrl(blob) : typeof URL !== 'undefined' && URL.createObjectURL && typeof Blob !== 'undefined' && blob instanceof Blob ? URL.createObjectURL(blob) : `demo-photo-${id('f')}`;
     p.photos.push({ url, path: url });
     return p.photos.length;
   },
@@ -437,7 +459,7 @@ export const demo = {
   },
   async createPost(o) {
     const cat = catBySlug[o.category] ?? fail('unknown category');
-    const kind = cat.kind, lvl = rank[verification.status === 'approved' ? verification.level : ''] ?? 0;
+    const kind = cat.kind, lvl = rank[ver().status === 'approved' ? ver().level : ''] ?? 0;
     const need = (kind === 'finance' && o.direction === 'offer') ? 3 : (o.direction === 'offer' && kind !== 'work') ? 2 : 1;
     if (lvl < need) fail('verification level too low to post this');
     if (!o.title || o.title.trim().length < 3) fail('title is too short');
@@ -452,8 +474,8 @@ export const demo = {
   },
 
   // ---- favourites and closing (Jiji-style) ----
-  async favorites() { return this.listPosts({ ids: [...favorites] }); },
-  async toggleFavorite(pid) { if (favorites.has(pid)) { favorites.delete(pid); return false; } favorites.add(pid); return true; },
+  async favorites() { return this.listPosts({ ids: [...favorites()] }); },
+  async toggleFavorite(pid) { const f = favorites(); if (f.delete(pid)) return false; f.add(pid); return true; },
   async markClosed(pid, reason) {
     const p = posts.find(x => x.id === pid);
     if (!p || p.author.id !== ME.id) fail('post not found or not yours');
@@ -467,7 +489,7 @@ export const demo = {
     if (p.author.id === ME.id) {
       th = threads.find(x => x.id === tid) ?? fail('choose which conversation to reply in');
     } else {
-      if (verification.status !== 'approved') fail('get verified by your parish before responding');
+      if (ver().status !== 'approved') fail('get verified by your parish before responding');
       th = addThread(p, ME);
     }
     if (type !== 'message' && p.author.id !== ME.id && type !== cardFor(p)) fail('wrong kind of response for this post');
@@ -561,9 +583,9 @@ export const demo = {
   async review(did, rating) {
     const d = deals.find(x => x.id === did) ?? fail('deal not found');
     if (d.status !== 'settled') fail('you can review once the deal is complete');
-    if (reviewsBy[did]) fail('you have already reviewed this deal');
+    if (reviewsBy[`${ME.id} ${did}`]) fail('you have already reviewed this deal');
     if (!(rating >= 1 && rating <= 5)) fail('choose 1 to 5');
-    reviewsBy[did] = true; return true;
+    reviewsBy[`${ME.id} ${did}`] = true; return true;
   },
 
   async prices() { return priceRows; },
@@ -580,9 +602,50 @@ export const demo = {
 
   async requestVerification({ parish, level, idLast4 }) {
     if (level !== 'member' && !(idLast4 && idLast4.length >= 4)) fail('an ID type and its last 4 characters are required for this level');
-    verification = { status: 'pending', level, parish: PARISHES.find(p => p.id === parish) ?? P1 };
+    ver(); vers[ME.id] = { status: 'pending', level, parish: PARISHES.find(p => p.id === parish) ?? P1, at: Date.now() };
     return true;
   },
+};
+
+const asDataUrl = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(new Error('photo not read')); r.readAsDataURL(blob); });
+
+// ---------- whose turn it is, and what is kept between visits (used by auth-demo.js) ----------
+const person = pid => Object.values(people).find(x => x.id === pid);
+const samplePeople = new Set(Object.values(people).map(p => p.id));
+const sampleOf = {};                                     // a sample post as it was, to see what changed
+demo.takeSeat = p => {
+  if (p && !person(p.id)) people[p.id] = { ...GUEST, ...p };
+  ME = p ? person(p.id) : GUEST;
+  driver = { mode: null, vehicle_id: null, trip_id: null, pos: null }; myPosition = null; demo.sharing = null;
+  return ME;
+};
+demo.dump = () => ({
+  people: Object.values(people).filter(p => !samplePeople.has(p.id)),
+  vers: Object.fromEntries(Object.entries(vers).filter(([k, v]) => !samplePeople.has(k) && v.status !== 'none')),
+  posts: posts.filter(p => !sampleOf[p.id]).map(p => ({ ...p, author: p.author.id })),
+  touched: posts.filter(p => sampleOf[p.id] && sampleOf[p.id] !== [p.status, p.quantity].join()).map(p => ({ id: p.id, title: p.title, status: p.status, quantity: p.quantity })),
+  threads: threads.map(h => ({ id: h.id, post: h.post.id, title: h.post.title, responder: h.responder.id, last_at: h.last_at })),
+  responses: responses.map(r => ({ ...r, thread: r.thread.id, sender: r.sender.id })),
+  deals: deals.map(d => ({ ...d, response: d.response.id, post: d.post.id, payer: d.payer.id, provider: d.provider.id })),
+  saved: Object.fromEntries(Object.entries(saved).map(([k, v]) => [k, [...v]])), reviews: reviewsBy,
+  vehicles: vehicles.filter(v => !['v-me', 'v-demo'].includes(v.id)), places: places.filter(p => !/^pl-\d{1,3}$/.test(p.id)),
+});
+// anything that points at something no longer there (a changed sample) is left out rather than shown broken
+demo.restore = w => {
+  if (!w || !Array.isArray(w.threads)) return;
+  for (const p of w.people ?? []) if (!person(p.id)) people[p.id] = p;
+  Object.assign(vers, w.vers);
+  for (const p of [...(w.posts ?? [])].reverse()) if (person(p.author) && catBySlug[p.category] && !posts.some(x => x.id === p.id)) posts.unshift({ ...p, author: person(p.author) });
+  for (const c of w.touched ?? []) { const p = posts.find(x => x.id === c.id && x.title === c.title); if (p) { p.status = c.status; p.quantity = c.quantity; } }
+  const th = w.threads.map(h => { const p = posts.find(x => x.id === h.post && x.title === h.title), who = person(h.responder); return p && who && { id: h.id, post: p, author: p.author, responder: who, last_at: h.last_at }; }).filter(Boolean);
+  threads.push(...th.filter(h => !threads.some(x => x.id === h.id)));
+  for (const r of w.responses ?? []) {
+    const h = threads.find(x => x.id === r.thread), who = person(r.sender), had = responses.find(x => x.id === r.id);
+    if (had) had.status = r.status; else if (h && who) { responses.push({ ...r, thread: h, sender: who }); if (r.created_at > h.last_at) h.last_at = r.created_at; }
+  }
+  for (const d of w.deals ?? []) { const r = responses.find(x => x.id === d.response), p = posts.find(x => x.id === d.post); if (r && p && person(d.payer) && person(d.provider)) deals.push({ ...d, response: r, post: p, payer: person(d.payer), provider: person(d.provider) }); }
+  for (const [k, v] of Object.entries(w.saved ?? {})) saved[k] = new Set(v);
+  Object.assign(reviewsBy, w.reviews); vehicles.push(...(w.vehicles ?? [])); places.push(...(w.places ?? []));
 };
 
 function acceptInternal(r, actor) {
@@ -619,10 +682,12 @@ function dealView(d) {
            quantity: d.quantity, payment_mode: d.payment_mode, status: d.status, role,
            other: role === 'payer' ? d.provider : d.payer, code: role === 'payer' ? d.code : null,
            pickup: d.kind === 'goods' ? { am: 'የሰንበት ት/ቤት ቢሮ', en: 'Sunday school office' } : null,
-           created_at: d.created_at, reviewed: !!reviewsBy[d.id], dispute: d.dispute,
+           created_at: d.created_at, reviewed: !!reviewsBy[`${ME.id} ${d.id}`], dispute: d.dispute,
            nekir_delivery: places.some(pl => pl.owner_id === d.provider.id && pl.delivers) };
 }
 
 // books and e-learning (web/js/learn-demo.js)
-extendDemo(demo, { posts, deals, people, ME, post, fail, id });
+extendDemo(demo, { posts, deals, people, get ME() { return ME; }, post, fail, id });
 extendShopDemo(demo);
+for (const p of posts) sampleOf[p.id] = [p.status, p.quantity].join();
+seeded = true;

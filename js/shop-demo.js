@@ -1,7 +1,7 @@
 // Demo version of the shop functions. Same rules as supabase/migrations/0014_shops.sql, in simplified form.
 // Unlike the rest of the demo it is kept in this browser (localStorage), so a shop someone sets up while
 // trying the app is still there after a reload. Nothing leaves the phone.
-import { handleOk, phoneKey, orderTotals, tillTotals, pointsFor, promoProblem, codeKey, nextSteps, canCancel, expectedCash, uuid, r2 } from './shop-core.js?v=25b9bb410e';
+import { handleOk, phoneKey, orderTotals, tillTotals, pointsFor, promoProblem, codeKey, nextSteps, canCancel, expectedCash, uuid, r2 } from './shop-core.js?v=dc72977ad1';
 
 const KEY = 'nekir_demo_shops_v1';
 const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
@@ -12,48 +12,66 @@ const SHOP = { tagline: '', color: 'rubric', city: 'Addis Ababa', area: '', phon
   pay_note: '', points_per_100: 0, point_value: 1, level: 'seller', next_no: 1 };
 const PRODUCT = { description: '', category: null, was_price: null, cost: null, sku: '', stock: null, low_at: 3, photo: null, published: true, archived: false };
 
+const img = name => `img/${name}.webp`;                  // real photos, free licences: web/js/credits.js
+
 function seed() {
-  const s = { shops: [], products: [], orders: [], promos: [], customers: [], counts: [], staff: [], mine: null };
+  const s = { v: 2, shops: [], products: [], orders: [], promos: [], customers: [], counts: [], staff: [], mine: null };
   const shop = (handle, o, items) => {
     s.shops.push({ ...SHOP, id: 'sh-' + handle, handle, owner_id: 'u-' + handle, created_at: ago(900), ...o });
-    items.forEach(([name, price, category, more = {}], i) => s.products.push({ ...PRODUCT, id: `pr-${handle}-${i + 1}`, shop: handle, name, price, category, stock: 12, created_at: ago(100 + i), ...more }));
+    items.forEach(([name, price, category, more = {}], i) => s.products.push({ ...PRODUCT, id: `pr-${handle}-${i + 1}`, shop: handle, name, price, cost: Math.round(price * .65), category, stock: 12, created_at: ago(100 + i), ...more }));
   };
   shop('almaz-tibeb', { name: 'አልማዝ ጥበብ', tagline: 'የእጅ ጥልፍ የሐበሻ ልብስ', color: 'rubric', area: 'ሽሮ ሜዳ', owner_id: 'u-almaz', phone: '+251911000001', delivery_fee: 150, free_over: 5000, points_per_100: 1, pay_note: 'Telebirr 0911 000 001 (ማሳያ)' }, [
-    ['የሐበሻ ቀሚስ — ጥልፍ', 6800, 'goods-clothing', { stock: 5, was_price: 7500, description: 'በእጅ የተሸመነ፣ ባህላዊ ጥለት። መጠን፦ S–XL።' }],
-    ['ነጠላ — የበዓል', 1450, 'goods-clothing', { stock: 22 }],
-    ['ጋቢ — ባለ 4 ድርብ', 2900, 'goods-clothing', { stock: 9 }],
-    ['የሕፃናት ቀሚስ', 1800, 'goods-clothing', { stock: 0 }]]);
+    ['የሐበሻ ቀሚስ — ጥልፍ', 6800, 'goods-clothing', { photo: img('kemis'), stock: 5, was_price: 7500, description: 'በእጅ የተሸመነ፣ ባህላዊ ጥለት። መጠን፦ S–XL።' }],
+    ['ነጠላ — የበዓል', 1450, 'goods-clothing', { photo: img('netela'), stock: 22 }],
+    ['ጋቢ — ባለ 4 ድርብ', 2900, 'goods-clothing', { photo: img('gabi'), stock: 9 }],
+    ['የሕፃናት ቀሚስ', 1800, 'goods-clothing', { photo: img('kids-dress'), stock: 0 }]]);
   shop('yonas-newaye', { name: 'ዮናስ ንዋየ ቅድሳት', tagline: 'ጧፍ፣ እጣን፣ መስቀል', color: 'gold', area: 'ፒያሳ', owner_id: 'u-yonas', phone: '+251911000002', delivery_fee: 120 }, [
-    ['ጧፍ — የንብ ሰም፣ 10 ፍሬ', 220, 'goods-church', { stock: 140 }],
-    ['እጣን — ነጭ፣ 250 ግራም', 380, 'goods-church', { stock: 48 }],
-    ['የአንገት መስቀል — እንጨት', 250, 'goods-church', { stock: 35 }],
-    ['የእጅ መስቀል — ነሐስ', 1900, 'goods-church', { stock: 6 }]]);
+    ['ጧፍ — የንብ ሰም፣ 10 ፍሬ', 220, 'goods-church', { photo: img('candles'), stock: 140 }],
+    ['እጣን — ነጭ፣ 250 ግራም', 380, 'goods-church', { photo: img('incense'), stock: 48 }],
+    ['የአንገት መስቀል — ብር', 1250, 'goods-church', { photo: img('neck-cross'), stock: 35 }],
+    ['የእጅ መስቀል — ነሐስ', 1900, 'goods-church', { photo: img('hand-cross'), stock: 6 }]]);
   shop('kidus-trading', { name: 'ቅዱስ ትሬዲንግ', tagline: 'የቤት እና የውበት እቃዎች', color: 'indigo', area: 'መርካቶ', owner_id: 'u-kidus', level: 'organisation', phone: '+251911000003', delivers: true, delivery_fee: 100, free_over: 2000 }, [
-    ['ሻምፖ 400 ሚሊ', 450, 'goods-cosmetics', { stock: 80 }],
-    ['የፀጉር ቅባት', 320, 'goods-cosmetics', { stock: 64 }],
-    ['ጀበና — ጥቁር ሸክላ', 350, null, { stock: 18 }],
-    ['የቡና ስኒ — 6 ፍሬ', 540, null, { stock: 26, was_price: 620 }]]);
+    ['ሻምፖ 400 ሚሊ', 450, 'goods-cosmetics', { photo: img('shampoo'), stock: 80 }],
+    ['የፀጉር ቅባት', 320, 'goods-cosmetics', { photo: img('hair-oil'), stock: 64 }],
+    ['ጀበና — ጥቁር ሸክላ', 350, null, { photo: img('jebena'), stock: 18 }],
+    ['የቡና ስኒ — 6 ፍሬ', 540, null, { photo: img('cups'), stock: 26, was_price: 620 }]]);
   s.promos.push({ shop: 'almaz-tibeb', code: 'SELAM10', kind: 'percent', value: 10, min_total: 1000, ends_at: null, max_uses: null, uses: 3, active: true, created_at: ago(90) });
+  for (const x of s.shops) trade(s, x.handle, s.products.filter(p => p.shop === x.handle), x.delivery_fee, x.handle);
+  return s;
+}
+// what an older visit kept on this phone: give its sample goods their photos and its sample shops their orders
+export function refresh(s) {
+  if (s.v === 2) return s;
+  const f = seed();
+  for (const p of s.products ?? []) { const n = f.products.find(x => x.id === p.id) ; if (n && !p.photo) p.photo = n.photo; if (n && p.id === 'pr-yonas-newaye-3') { p.name = n.name; p.price = n.price; } }
+  for (const k of ['orders', 'customers', 'counts']) for (const x of f[k]) if (!(s[k] ??= []).some(y => y.shop === x.shop && !f[k].includes(y))) s[k].push(x);
+  s.v = 2;
   return s;
 }
 
 // A shop that has been trading for a month, so the reports have something to say.
 function sampleShop(s, me) {
-  const h = 'selam-crafts', t = Date.now();
+  const h = 'selam-crafts';
   s.shops = s.shops.filter(x => x.owner_id !== me.id && x.handle !== h);
   s.shops.unshift({ ...SHOP, id: 'sh-mine', handle: h, owner_id: me.id, name: 'ሰላም የእጅ ሥራ', tagline: 'ቆዳ፣ ሸክላ እና ሽመና — በእጅ የተሠራ', color: 'green', area: 'ቦሌ', phone: '+251911000009',
     delivery_fee: 120, free_over: 3000, points_per_100: 2, point_value: 1, pay_note: 'Telebirr 0911 000 009 (ማሳያ)', created_at: ago(24 * 40) });
   s.mine = h;
   const P = [['የቆዳ ቦርሳ', 1200, 700, 14, '600100'], ['የጥጥ ሻርፕ', 450, 240, 38, '600101'], ['ሙዳይ — የስንደዶ', 680, 350, 2, '600102'], ['ጀበና', 1250, 800, 21, '600103'],
     ['የቆዳ ቀበቶ', 550, 300, 3, '600104'], ['የሸክላ ድስት', 900, 520, 0, '600105']]
-    .map(([name, price, cost, stock, sku], i) => ({ ...PRODUCT, id: `pr-mine-${i + 1}`, shop: h, name, price, cost, stock, sku, created_at: ago(24 * 39 - i) }));
+    .map(([name, price, cost, stock, sku], i) => ({ ...PRODUCT, id: `pr-mine-${i + 1}`, photo: img(['leather-bag', 'scarf', 'basket', 'jebena-clay', 'belt', 'clay-pots'][i]), shop: h, name, price, cost, stock, sku, created_at: ago(24 * 39 - i) }));
   s.products = [...P, ...s.products.filter(p => p.shop !== h)];
+  trade(s, h, P, 120);
+  s.promos = [{ shop: h, code: 'GENNA15', kind: 'percent', value: 15, min_total: 1000, ends_at: new Date(Date.now() + 30 * 864e5).toISOString(), max_uses: 100, uses: 12, active: true, created_at: ago(60) }, ...s.promos.filter(c => c.shop !== h)];
+}
+// thirty days of sales, two orders waiting, customers and a discount code
+function trade(s, h, P, shipping, key = 'mine') {
+  const t = Date.now();
   let no = 1, rnd = 7; const r = n => { rnd = (rnd * 1103515245 + 12345) % 2147483648; return rnd % n; };
   const who = [['ሰላም ገብሬ', '+251911222333'], ['ዳዊት ኃይሌ', '+251911444555'], ['ሄለን አበበ', '+251922666777']];
   const line = (p, qty) => ({ product_id: p.id, name: p.name, price: p.price, cost: p.cost, qty });
   const order = (at, channel, items, o = {}) => {
-    const subtotal = r2(items.reduce((x, i) => x + i.price * i.qty, 0)), fee = o.fulfil === 'delivery' ? 120 : 0;
-    s.orders.unshift({ id: 'o-mine-' + no, shop: h, number: no++, channel, status: 'done', buyer_id: null, buyer_name: null, phone: null, address: null, note: null, fulfil: 'pickup', pay_method: 'cash', paid: true,
+    const subtotal = r2(items.reduce((x, i) => x + i.price * i.qty, 0)), fee = o.fulfil === 'delivery' ? shipping : 0;
+    s.orders.unshift({ id: `o-${key}-` + no, shop: h, number: no++, channel, status: 'done', buyer_id: null, buyer_name: null, phone: null, address: null, note: null, fulfil: 'pickup', pay_method: 'cash', paid: true,
       subtotal, discount: 0, promo_code: null, points_used: 0, points_earned: 0, delivery_fee: fee, total: subtotal + fee, cash_received: null, created_at: new Date(at).toISOString(), done_at: new Date(at).toISOString(), items, code: '4321', ...o });
   };
   for (let d = 29; d >= 0; d--) for (let k = 0, n = 1 + r(4); k < n; k++) {
@@ -64,7 +82,6 @@ function sampleShop(s, me) {
   order(t - 50 * 60e3, 'online', [line(P[0], 1), line(P[1], 2)], { status: 'new', paid: false, done_at: null, buyer_name: who[0][0], phone: who[0][1], fulfil: 'delivery', address: 'ቦሌ መድኃኔዓለም አጠገብ፣ ሕንጻ 4', note: 'ከ11 ሰዓት በኋላ' });
   order(t - 3 * 3600e3, 'online', [line(P[3], 1)], { status: 'ready', paid: false, done_at: null, buyer_name: who[1][0], phone: who[1][1], pay_method: 'telebirr' });
   s.customers = [...who.map(([name, phone], i) => ({ shop: h, phone, name, points: 140 - i * 45, spent: 9400 - i * 2600, visits: 8 - i * 2, last_at: ago(20 + i * 30) })), ...s.customers.filter(c => c.shop !== h)];
-  s.promos = [{ shop: h, code: 'GENNA15', kind: 'percent', value: 15, min_total: 1000, ends_at: new Date(t + 30 * 864e5).toISOString(), max_uses: 100, uses: 12, active: true, created_at: ago(60) }, ...s.promos.filter(c => c.shop !== h)];
   s.counts = [{ shop: h, expected: 4250, counted: 4250, note: null, created_at: ago(26) }, ...s.counts.filter(c => c.shop !== h)];
 }
 
@@ -74,7 +91,7 @@ export function extendShopDemo(demo, { storage = globalThis.localStorage } = {})
   const load = () => {
     if (S) return S;
     try { S = JSON.parse(storage?.getItem(KEY) ?? 'null'); } catch { S = null; }
-    return (S ??= seed());
+    return (S = S?.shops ? refresh(S) : seed());
   };
   // photos can fill the browser's small store; the demo then simply forgets on reload
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(S)); } catch { /* full or private mode */ } };

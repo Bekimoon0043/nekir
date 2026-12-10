@@ -4,8 +4,9 @@
 // Who sees what:
 //   * Inside the Telegram Mini App sign-in is automatic (main.js sends the signed initData to tg-auth),
 //     so these forms are never shown there — signInScreen shows a short "signing you in" note instead.
-//   * On the plain web: "Continue with Telegram" (Login Widget), email + password log in / sign up,
-//     forgot password, and the 6-digit /login code from the bot as a fallback.
+//   * On the plain web: log in or create an account with an email and password; "Continue with Telegram"
+//     (Login Widget) and the 6-digit /login code from the bot are the other ways in.
+//   * After signing in people return to the page that asked for it (main.js keeps it in nekir_next).
 //
 // The data layer adds (demo: auth-demo.js, Supabase: auth-api.js):
 //   signUp({name,email,password,locale,terms}) -> {confirm}   logIn(email, password)   logOut()
@@ -13,16 +14,30 @@
 //   completeProfile({name,city,locale})   updateProfile({display_name?,city?,locale?,use_telegram_name?})
 //   linkTelegram({code})   linkTelegramWidget(user)   addEmailLogin(email, password)   authReady()
 //   me() -> {..., account: {avatar, username, telegramLinked, methods[], email, pendingEmail, city, locale, nameSource, needsProfile}}
-import { esc, getLang } from './i18n.js?v=25b9bb410e';
+import { esc, getLang } from './i18n.js?v=dc72977ad1';
+import { icon } from './icons.js?v=dc72977ad1';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {
   signIn:        ['ግባ', 'Sign in'],
-  signInIntro:   ['በቴሌግራም፣ ወይም በኢሜይል እና የይለፍ ቃል ይግቡ።', 'Use Telegram, or an email and password.'],
-  tabTelegram:   ['ቴሌግራም', 'Telegram'],
+  loginTitle:    ['እንኳን ደህና መጡ', 'Welcome back'],
+  loginIntro:    ['ወደ መለያዎ ይግቡ።', 'Log in to your account.'],
+  signupTitle:   ['መለያ ይፍጠሩ', 'Create your account'],
+  signupIntro:   ['ነጻ ነው፤ አንድ ደቂቃ ይወስዳል።', 'It is free and takes a minute.'],
+  gate:          ['ይህን ገጽ ለመጠቀም መለያ ያስፈልጋል።', 'You need an account to use this page.'],
+  photoLine:     ['በደብርዎ የታወቁ ሰዎች ጋር ይገበያዩ።', 'Trade with people your parish knows.'],
+  noAccount:     ['መለያ የለዎትም?', 'New to Nekir?'],
+  haveAccount:   ['መለያ አለዎት?', 'Already have an account?'],
+  showPw:        ['የይለፍ ቃሉን አሳይ', 'Show password'],
+  withCode:      ['ከቦቱ በተላከ ኮድ ይግቡ', 'Use a code from the bot'],
+  samples:       ['በናሙና መለያ ይሞክሩ', 'Try a sample account'],
+  samplesHint:   ['ለመግባት አንዱን ይጫኑ። የሁሉም የይለፍ ቃል፦', 'Tap one to log in. Password for all of them:'],
+  demoNote:      ['ይህ ማሳያ ነው፦ መለያዎ በዚህ ስልክ ወይም ኮምፒውተር ላይ ብቻ ይቀመጣል። ሌላ ቦታ የሚጠቀሙበትን የይለፍ ቃል አያስገቡ።', 'This is a demo: your account is kept only in this browser. Do not use a password you use elsewhere.'],
+  noMail:        ['ማሳያው ኢሜይል አይልክም። አዲስ መለያ ይፍጠሩ ወይም በናሙና መለያ ይግቡ።', 'The demo cannot send email. Create a new account or use a sample one.'],
+  sampleFixed:   ['የናሙና መለያ መግቢያ አይቀየርም።', 'The login of a sample account cannot be changed.'],
+  err_taken:     ['በዚህ ኢሜይል መለያ አለ፤ ይግቡ።', 'An account with this email already exists. Log in instead.'],
   tabLogin:      ['ግባ', 'Log in'],
-  tabSignup:     ['ተመዝገብ', 'Sign up'],
-  tabCode:       ['በኮድ', 'Code'],
+  tabSignup:     ['መለያ ፍጠር', 'Create account'],
   withTelegram:  ['በቴሌግራም ይቀጥሉ', 'Continue with Telegram'],
   telegramHint:  ['ስምዎ፣ የቴሌግራም መለያዎ እና ፎቶዎ ከቴሌግራም ይወሰዳሉ። የይለፍ ቃል አያስፈልግም።', 'Your name, @username and photo come from Telegram. No password needed.'],
   noWidget:      ['የቴሌግራም መግቢያ አልተዋቀረም። ቦቱን ይክፈቱ እና /login ይላኩ።', 'Telegram sign-in is not set up. Open the bot and send /login.'],
@@ -143,13 +158,16 @@ export function profileHeader(me) {
   </div>`;
 }
 
-const tabs = (cur) => `<nav class="tabs auth-tabs" aria-label="${esc(A('signIn'))}">${[
-  ['telegram', 'tabTelegram'], ['login', 'tabLogin'], ['signup', 'tabSignup'], ['code', 'tabCode']]
-  .map(([k, s]) => `<a class="tab" href="#/signin?tab=${k}"${cur === k ? ' aria-current="true"' : ''}>${esc(A(s))}</a>`).join('')}</nav>`;
+const tabs = cur => `<nav class="auth-tabs" aria-label="${esc(A('signIn'))}">${[['login', 'tabLogin'], ['signup', 'tabSignup']]
+  .map(([k, label]) => `<a href="#/signin?tab=${k}"${cur === k ? ' aria-current="true"' : ''}>${esc(A(label))}</a>`).join('')}</nav>`;
+const emailField = () => `<label>${esc(A('email'))}<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>`;
+const passwordField = (label, fresh = false) => `<label>${label}<span class="pw"><input name="password" type="password" autocomplete="${fresh ? 'new' : 'current'}-password" required minlength="8" maxlength="128">
+  <button type="button" data-action="auth-eye" aria-label="${esc(A('showPw'))}" aria-pressed="false">${icon('eye')}</button></span></label>`;
+const newPasswordField = () => passwordField(`<span>${esc(A('password'))} <small>(${esc(A('pwHint'))})</small></span>`, true);
 
 function telegramBox(api, mode = 'login') {
   if (api.isDemo) {
-    return `<button class="btn tg-btn" type="button" data-action="${mode === 'link' ? 'auth-demo-link' : 'auth-demo-telegram'}">${esc(A('demoTelegram'))}</button>`;
+    return `<button class="btn tg-btn" type="button" data-action="${mode === 'link' ? 'auth-demo-link' : 'auth-demo-telegram'}">${icon('send')} ${esc(A('demoTelegram'))}</button>`;
   }
   if (!api.botUsername) return `<p class="small muted">${esc(A('noWidget'))}</p>`;
   // mountAuth() puts the Telegram widget script in here (scripts added via innerHTML do not run)
@@ -159,73 +177,76 @@ const botLink = api => (api.botUsername
   ? `<a class="btn ghost" href="https://t.me/${esc(encodeURIComponent(api.botUsername))}" rel="noopener">${esc(A('openBot'))}</a>` : '');
 
 // ---------- sign in / sign up ----------
+const sampleList = api => (api.isDemo && api.samples?.length ? `<section class="samples"><h2>${esc(A('samples'))}</h2>
+    <p class="small muted">${esc(A('samplesHint'))} <code>${esc(api.samplePassword)}</code></p>
+    <ul>${api.samples.map(x => `<li><button type="button" data-action="auth-sample" data-id="${esc(x.email)}">${avatar(x, 40)}<span class="grow"><b>${esc(x.name)}</b><small>${esc(getLang() === 'en' ? x.en : x.am)}</small><small class="mono">${esc(x.email)}</small></span>${icon('arrow')}</button></li>`).join('')}</ul></section>` : '');
+
+// q.gate: shown in place of a page that needs an account
 export async function signInScreen(api, q = {}) {
   if (inMiniApp()) {
-    return `<div class="stack-lg auth"><div class="card stack"><h1>${esc(A('miniTitle'))}</h1><p class="muted">${esc(A('miniHint'))}</p></div></div>`;
+    return `<div class="stack-lg auth" data-auth-page><div class="card stack"><h1>${esc(A('miniTitle'))}</h1><p class="muted">${esc(A('miniHint'))}</p>${api.isDemo ? telegramBox(api) : ''}</div></div>`;
   }
   const me = await api.me();
-  const tab = ['telegram', 'login', 'signup', 'code', 'forgot', 'newpass', 'check'].includes(q.tab) ? q.tab : 'telegram';
+  const tab = ['login', 'signup', 'code', 'forgot', 'newpass', 'check'].includes(q.tab) ? q.tab : 'login';
   if (me && tab !== 'newpass') {
     return `<div class="stack-lg auth"><div class="card stack">${profileHeader(me)}
       <p class="muted">${esc(A('signedInAs'))} ${esc(me.name)}</p>
       <a class="btn primary" href="#/me">${esc(A('toMe'))}</a></div></div>`;
   }
-  const head = `<div class="stack"><h1>${esc(A('signIn'))}</h1><p class="muted">${esc(A('signInIntro'))}</p></div>${tabs(tab)}`;
+  const back = `<a class="small muted auth-back" href="#/signin?tab=login">← ${esc(A('logIn'))}</a>`;
+  const head = (title, intro) => `<div class="auth-head"><h1>${esc(A(title))}</h1><p class="muted">${esc(A(intro))}</p></div>`;
+  const other = `<div class="auth-or"><span>${esc(A('or'))}</span></div>
+    <div class="stack auth-other">${telegramBox(api, 'login')}<a class="btn ghost" href="#/signin?tab=code">${esc(A('withCode'))}</a></div>`;
   let body;
   switch (tab) {
-    case 'login':
-      body = `<form class="card stack" data-form="auth-login" novalidate>
-        <label>${esc(A('email'))}<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>
-        <label>${esc(A('password'))}<input name="password" type="password" autocomplete="current-password" required minlength="8" maxlength="128"></label>
-        <button class="btn primary" type="submit">${esc(A('logIn'))}</button>
-        <a class="small muted" href="#/signin?tab=forgot">${esc(A('forgot'))}</a>
-      </form>`;
-      break;
     case 'signup':
-      body = `<form class="card stack" data-form="auth-signup" novalidate>
+      body = `${head('signupTitle', 'signupIntro')}${tabs(tab)}
+      <form class="stack" data-form="auth-signup" novalidate>
         <label>${esc(A('name'))}<input name="name" type="text" autocomplete="name" required minlength="2" maxlength="80"></label>
-        <label>${esc(A('email'))}<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>
-        <label>${esc(A('password'))} <span class="small">(${esc(A('pwHint'))})</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
-        <label>${esc(A('language'))}${langSelect()}</label>
-        <label class="check"><input type="checkbox" name="terms" required> <span>${esc(A('terms'))}</span></label>
+        ${emailField()}${newPasswordField()}
+        <input type="hidden" name="locale" value="${getLang() === 'en' ? 'en' : 'am'}">
+        <label class="check"><input type="checkbox" name="terms" required> <span class="small">${esc(A('terms'))}</span></label>
+        ${api.isDemo ? `<p class="small muted note">${esc(A('demoNote'))}</p>` : ''}
         <button class="btn primary" type="submit">${esc(A('signUp'))}</button>
-      </form>`;
+      </form>${other}
+      <p class="small muted center">${esc(A('haveAccount'))} <a class="link" href="#/signin?tab=login">${esc(A('logIn'))}</a></p>`;
       break;
     case 'forgot':
-      body = `<form class="card stack" data-form="auth-forgot" novalidate>
-        <h2>${esc(A('forgotTitle'))}</h2><p class="small muted">${esc(A('forgotHint'))}</p>
-        <label>${esc(A('email'))}<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>
+      body = `${back}<form class="stack" data-form="auth-forgot" novalidate>
+        ${head('forgotTitle', 'forgotHint')}${emailField()}
         <button class="btn primary" type="submit">${esc(A('sendLink'))}</button>
       </form>`;
       break;
     case 'newpass':
-      body = `<form class="card stack" data-form="auth-newpass" novalidate>
-        <h2>${esc(A('newPassTitle'))}</h2>
-        <label>${esc(A('newPassword'))}<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+      body = `<form class="stack" data-form="auth-newpass" novalidate>
+        <h1>${esc(A('newPassTitle'))}</h1>${passwordField(esc(A('newPassword')), true)}
         <button class="btn primary" type="submit">${esc(A('savePassword'))}</button>
       </form>`;
       break;
     case 'check':
-      body = `<div class="card stack"><p>${esc(A('checkEmail'))}</p><a class="btn" href="#/signin?tab=login">${esc(A('logIn'))}</a></div>`;
+      body = `<div class="stack"><p>${esc(A('checkEmail'))}</p><a class="btn" href="#/signin?tab=login">${esc(A('logIn'))}</a></div>`;
       break;
     case 'code':
-      body = `<form class="card stack" data-form="auth-code" novalidate>
-        <p class="small muted">${esc(A('codeHint'))}</p>
+      body = `${back}<form class="stack" data-form="auth-code" novalidate>
+        ${head('withCode', 'codeHint')}
         ${botLink(api)}
         <label>${esc(A('code'))}<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"></label>
         <button class="btn primary" type="submit">${esc(A('signIn'))}</button>
       </form>`;
       break;
     default:
-      body = `<div class="card stack">
-        <p class="small muted">${esc(A('telegramHint'))}</p>
-        ${telegramBox(api, 'login')}
-        <div class="auth-or"><span>${esc(A('or'))}</span></div>
-        <div class="seg"><a class="btn" href="#/signin?tab=login">${esc(A('tabLogin'))}</a><a class="btn" href="#/signin?tab=signup">${esc(A('tabSignup'))}</a></div>
-        <a class="small muted" href="#/signin?tab=code">${esc(A('codeHint'))}</a>
-      </div>`;
+      body = `${head('loginTitle', q.gate ? 'gate' : 'loginIntro')}${tabs(tab)}
+      <form class="stack" data-form="auth-login" novalidate>
+        ${emailField()}${passwordField(esc(A('password')))}
+        <a class="link small forgot" href="#/signin?tab=forgot">${esc(A('forgot'))}</a>
+        <button class="btn primary" type="submit">${esc(A('logIn'))}</button>
+      </form>
+      <p class="small muted center">${esc(A('noAccount'))} <a class="link" href="#/signin?tab=signup">${esc(A('signUp'))}</a></p>
+      ${sampleList(api)}${other}`;
   }
-  return `<div class="stack-lg auth">${head}${body}</div>`;
+  return `<div class="auth auth-page" data-auth-page>
+    <div class="auth-photo" aria-hidden="true"><img src="img/dress-shop.webp" alt=""><p>${esc(A('photoLine'))}</p></div>
+    <div class="auth-box">${body}</div></div>`;
 }
 export const signUpScreen = api => signInScreen(api, { tab: 'signup' });
 
@@ -277,15 +298,14 @@ export async function accountScreen(api) {
         </form>
         ${telegramBox(api, 'link')}`}
       ${hasEmail ? `<p>${esc(A('m_email'))}: ${esc(a.email ?? '')}</p>
-        <form class="stack" data-form="auth-newpass" novalidate>
-          <label>${esc(A('newPassword'))}<input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+        ${a.sample ? `<p class="small muted">${esc(A('sampleFixed'))}</p>` : ''}<form ${a.sample ? 'hidden' : ''} class="stack" data-form="auth-newpass" novalidate>
+          ${passwordField(esc(A('newPassword')), true)}
           <button class="btn" type="submit">${esc(A('changePw'))}</button>
         </form>` : `
         <h3>${esc(A('addEmail'))}</h3><p class="small muted">${esc(A('addEmailHint'))}</p>
         ${a.pendingEmail ? `<p class="small">${esc(A('pendingEmail'))} ${esc(a.pendingEmail)}</p>` : ''}
         <form class="stack" data-form="auth-add-email" novalidate>
-          <label>${esc(A('email'))}<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>
-          <label>${esc(A('password'))} <span class="small">(${esc(A('pwHint'))})</span><input name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128"></label>
+          ${emailField()}${newPasswordField()}
           <button class="btn" type="submit">${esc(A('addEmail'))}</button>
         </form>`}
     </section>
@@ -304,9 +324,14 @@ export const authRoutes = {
 // ---------- form handlers: (form, ctx) with ctx = { api, toast, go, route, t, setLang? } ----------
 const val = (f, n) => String(f.elements?.[n]?.value ?? f[n]?.value ?? '').trim();
 const checked = (f, n) => !!(f.elements?.[n]?.checked ?? f[n]?.checked);
+// the page that asked for an account, once
+export function takeNext() {
+  try { const n = sessionStorage.getItem('nekir_next'); sessionStorage.removeItem('nekir_next'); return /^#\/(?!signin|welcome)/.test(n ?? '') ? n : null; } catch { return null; }
+}
 async function afterSignIn(ctx) {
   const me = await ctx.api.me();
-  ctx.go(me?.account?.needsProfile ? '#/welcome' : '#/');
+  ctx.signedIn?.(me);
+  ctx.go(me?.account?.needsProfile ? '#/welcome' : takeNext() ?? '#/');
 }
 
 export const authForms = {
@@ -321,7 +346,6 @@ export const authForms = {
       locale: val(f, 'locale') === 'en' ? 'en' : 'am', terms: checked(f, 'terms') };
     must(checkSignUp(o));
     const out = await ctx.api.signUp(o);
-    ctx.setLang?.(o.locale);
     if (out?.confirm) ctx.go('#/signin?tab=check'); else ctx.go('#/welcome');
   },
   'auth-forgot': async (f, ctx) => {
@@ -347,7 +371,7 @@ export const authForms = {
     must(checkName(o.name));
     await ctx.api.completeProfile(o);
     ctx.setLang?.(o.locale);
-    ctx.toast(A('saved')); ctx.go('#/me');
+    ctx.toast(A('saved')); ctx.go(takeNext() ?? '#/me');
   },
   'auth-profile': async (f, ctx) => {
     const o = { display_name: val(f, 'name'), city: val(f, 'city'), locale: val(f, 'locale') === 'en' ? 'en' : 'am' };
@@ -374,7 +398,9 @@ export const authForms = {
 const DEMO_TG = { id: 5550001, first_name: 'Demo', last_name: 'Telegram', username: 'nekir_demo' };
 export const authActions = {
   'auth-logout': async (_id, _el, ctx) => { await ctx.api.logOut(); ctx.go('#/signin'); },
-  'auth-demo-telegram': async (_id, _el, ctx) => { await ctx.api.signInWidget({ ...DEMO_TG, auth_date: Math.floor(Date.now() / 1000), hash: 'demo' }); await afterSignIn(ctx); },
+  'auth-eye': async (_id, el) => { const i = el.parentElement.querySelector('input'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.setAttribute('aria-pressed', String(on)); i.focus(); },
+  'auth-sample': async (email, _el, ctx) => { await ctx.api.logIn(email, ctx.api.samplePassword); await afterSignIn(ctx); },
+  'auth-demo-telegram': async (_id, _el, ctx) => { await ctx.api.signInWidget({ ...(globalThis.Telegram?.WebApp?.initDataUnsafe?.user ?? DEMO_TG), auth_date: Math.floor(Date.now() / 1000), hash: 'demo' }); await afterSignIn(ctx); },
   'auth-demo-link': async (_id, _el, ctx) => { await ctx.api.linkTelegramWidget({ ...DEMO_TG, id: 5550002, auth_date: Math.floor(Date.now() / 1000), hash: 'demo' }); ctx.toast(A('linked')); ctx.route(); },
 };
 

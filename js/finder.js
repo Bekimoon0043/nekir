@@ -1,9 +1,9 @@
 // The search panel: opens from the home page, the header, "/" or Ctrl+K. It is never blank: before typing it shows
 // recent searches and popular sections; while typing it shows matching posts and shop products straight away.
-import { esc, birr, getLang, pick, t } from './i18n.js?v=25b9bb410e';
-import { icon } from './icons.js?v=25b9bb410e';
-import { art, artName, emptyArt } from './art.js?v=25b9bb410e';
-import { catBySlug, CATEGORIES } from './categories.js?v=25b9bb410e';
+import { esc, birr, getLang, pick, t } from './i18n.js?v=dc72977ad1';
+import { icon } from './icons.js?v=dc72977ad1';
+import { catPhoto, emptyIcon, noPhoto, photo, small } from './pics.js?v=dc72977ad1';
+import { catBySlug, CATEGORIES } from './categories.js?v=dc72977ad1';
 
 const S = {
   cats: ['ክፍሎች', 'Sections'], recent: ['የቅርብ ፍለጋዎች', 'Recent searches'], popular: ['ታዋቂ ክፍሎች', 'Popular'], posts: ['ልጥፎች', 'Posts'], goods: ['ከሱቆች', 'From the shops'],
@@ -16,8 +16,8 @@ export const recent = () => { try { const a = JSON.parse(localStorage.getItem(KE
 export function remember(q) { const s = q.trim().slice(0, 80); if (!s) return; try { localStorage.setItem(KEY, JSON.stringify([s, ...recent().filter(x => x !== s)].slice(0, 5))); } catch { /* private mode */ } }
 
 const mark = (text, q) => { const s = String(text ?? ''), i = s.toLowerCase().indexOf(q.toLowerCase()); return i < 0 || !q ? esc(s) : `${esc(s.slice(0, i))}<mark>${esc(s.slice(i, i + q.length))}</mark>${esc(s.slice(i + q.length))}`; };
-const picture = (photo, name, tone) => `<span class="pic" data-tone="${esc(tone)}">${photo ? `<img class="thumb photo" src="${esc(photo)}" alt="" loading="lazy">` : art(name)}</span>`;
-const catTiles = list => `<div class="finder-cats">${list.map(c => `<a href="#/door/${c.door}?cat=${c.slug}">${picture('', artName({ category: c.slug, door: c.door }), c.door)}${esc(pick(c))}</a>`).join('')}</div>`;
+const picture = (url, slug) => `<span class="pic">${url ? `<img class="thumb photo" src="${esc(small(url))}" alt="" loading="lazy">` : noPhoto(slug)}</span>`;
+const catTiles = list => `<div class="finder-cats">${list.map(c => `<a href="#/door/${c.door}?cat=${c.slug}"><span class="pic">${photo(catPhoto(c), { cls: 'thumb photo' })}</span>${esc(pick(c))}</a>`).join('')}</div>`;
 // sections whose name, in either language, holds the typed words
 export const catHits = q => { const s = q.trim().toLowerCase(); return s.length < 2 ? [] : CATEGORIES.filter(c => c.door && `${c.am} ${c.en}`.toLowerCase().includes(s)).slice(0, 4); };
 export function startHtml() {
@@ -27,10 +27,10 @@ export function startHtml() {
 }
 export function hitsHtml(q, posts, goods) {
   const cats = catHits(q), catsHtml = cats.length ? `<section><h3>${esc(F('cats'))}</h3>${catTiles(cats)}</section>` : '';
-  if (!posts.length && !goods.length) return `${catsHtml}<div class="empty">${cats.length ? '' : emptyArt('search')}<p>${esc(F('none'))}</p><a class="btn primary inline" href="#/new?dir=request&title=${encodeURIComponent(q)}">${esc(F('ask'))}</a></div>`;
+  if (!posts.length && !goods.length) return `${catsHtml}<div class="empty">${cats.length ? '' : emptyIcon('search')}<p>${esc(F('none'))}</p><a class="btn primary inline" href="#/new?dir=request&title=${encodeURIComponent(q)}">${esc(F('ask'))}</a></div>`;
   const hit = (href, pic, title, sub, price) => `<a class="finder-hit" href="${href}">${pic}<span class="grow"><b>${mark(title, q)}</b><small>${esc(sub)}</small></span>${price != null ? `<span class="price">${esc(birr(price))}</span>` : ''}</a>`;
-  return `${catsHtml}${posts.length ? `<section><h3>${esc(F('posts'))}</h3>${posts.map(p => { const c = catBySlug[p.category]; return hit(`#/post/${esc(p.id)}`, picture(p.photos?.[0]?.url ?? p.photos?.[0], artName({ title: p.title, category: p.category, door: c?.door }), c?.door ?? 'market'), p.title, [pick(c), p.city].filter(Boolean).join(' · '), p.price_min); }).join('')}</section>` : ''}
-    ${goods.length ? `<section><h3>${esc(F('goods'))}</h3>${goods.map(p => hit(`#/item/${esc(p.id)}`, picture(p.photo, artName({ title: p.name, category: p.category ?? '' }), 'market'), p.name, p.shop_name, p.price)).join('')}</section>` : ''}
+  return `${catsHtml}${posts.length ? `<section><h3>${esc(F('posts'))}</h3>${posts.map(p => { const c = catBySlug[p.category]; return hit(`#/post/${esc(p.id)}`, picture(p.photos?.[0]?.url ?? p.photos?.[0], p.category), p.title, [pick(c), p.city].filter(Boolean).join(' · '), p.price_min); }).join('')}</section>` : ''}
+    ${goods.length ? `<section><h3>${esc(F('goods'))}</h3>${goods.map(p => hit(`#/item/${esc(p.id)}`, picture(p.photo, p.category), p.name, p.shop_name, p.price)).join('')}</section>` : ''}
     <a class="btn" href="#/search?q=${encodeURIComponent(q)}">${esc(F('all'))} “${esc(q)}”</a>`;
 }
 

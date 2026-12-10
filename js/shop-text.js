@@ -1,5 +1,5 @@
 // Words for the shop screens: Amharic first, English second. Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=25b9bb410e';
+import { getLang } from './i18n.js?v=dc72977ad1';
 const S = {
   shops: ['ሱቆች', 'Shops'], shopsHint: ['በደብርዎ የታወቁ ሰዎች ሱቆች', 'Shops run by people your parish knows'], findShop: ['ሱቅ ወይም እቃ ፈልግ', 'Find a shop or a product'],
   noShops: ['ምንም ሱቅ አልተገኘም', 'No shop found'], seeAll: ['ሁሉንም', 'See all'], fromShops: ['ከሱቆች', 'From the shops'], products: ['እቃዎች', 'Products'],

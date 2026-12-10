@@ -1,8 +1,9 @@
 // Photos on posts: up to 6 per post, shrunk in the browser before upload so they are cheap to send
 // and quick to open on a slow connection. Screens are pure strings (escaped); the browser-only work
 // (shrinking, previews) happens in the handlers at the bottom.
-import { esc, getLang } from './i18n.js?v=25b9bb410e';
-import { icon } from './icons.js?v=25b9bb410e';
+import { esc, getLang } from './i18n.js?v=dc72977ad1';
+import { icon } from './icons.js?v=dc72977ad1';
+import { small } from './pics.js?v=dc72977ad1';
 
 export const MAX_PHOTOS = 6;
 const MAX_RAW = 20 * 1024 * 1024;          // a phone photo before shrinking
@@ -42,7 +43,7 @@ export function fitSize(w, h, max = 1280) {
 const url = ph => (typeof ph === 'string' ? ph : ph?.url);
 // the cover on a listing card, or '' when the post has no photo
 export const coverImg = p => (p?.photos?.length
-  ? `<img class="thumb photo" src="${esc(url(p.photos[0]))}" alt="" loading="lazy" decoding="async">` : '');
+  ? `<img class="thumb photo" src="${esc(small(url(p.photos[0])))}" alt="" loading="lazy" decoding="async">` : '');
 
 // the strip of photos on a post page; the owner can remove photos and add more
 export function gallery(p) {
