@@ -4,7 +4,7 @@
 //
 // Each account sits in its own person in demo.js (demo.takeSeat), so what one person posts, saves or sells is theirs.
 // Nobody is signed in on the first visit: browsing is open, and doing something needs an account.
-import { checkSignUp, checkEmail, checkPassword, checkName, A } from './auth.js?v=7c2fe26703';
+import { checkSignUp, checkEmail, checkPassword, checkName, A } from './auth.js?v=bd0c925d6e';
 
 const ACCOUNTS = 'nekir_demo_accounts_v1', WORLD = 'nekir_demo_world_v1';
 const fail = msg => { throw new Error(msg); };

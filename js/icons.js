@@ -29,6 +29,7 @@ const P = {
   share: '<circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/><path d="M8 11l8-4M8 13l8 4"/>',
   shield: '<path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6z"/><path d="M9 12l2 2 4-4"/>',
   filter: '<path d="M4 6h16M7 12h10M10 18h4"/>',
+  star: '<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"/>',
   arrow: '<path d="M5 12h14M13 6l6 6-6 6"/>',
   out: '<path d="M7 17 17 7M8 7h9v9"/>',
   check: '<path d="M5 12.5l4.5 4.5L19 7"/>',

@@ -49,7 +49,7 @@ export function changeSky(btn, apply) {
 }
 
 // ---------- after a page is in place ----------
-const ARRIVE = '.door, .grid .listing, .pcard, .front, .open-in, .home-today > *';
+const ARRIVE = '.door, .grid .listing, .pcard, .front, .open-in, .home-today > *, .trust-card, .home section > h2, .home .section-head, .quick a';
 let watcher = null, barWatch = null;
 export function settle(view, { first = false, back = false } = {}) {
   watcher?.disconnect(); barWatch?.disconnect();
@@ -57,6 +57,9 @@ export function settle(view, { first = false, back = false } = {}) {
   const bar = view.querySelector('[data-act-bar]'), form = view.querySelector('form[data-form="respond"]');
   if (bar && form && globalThis.IntersectionObserver) { barWatch = new IntersectionObserver(es => bar.classList.toggle('away', es.at(-1).isIntersecting), { rootMargin: '0px 0px -120px' }); barWatch.observe(form); }
   doc.body.classList.toggle('first', first);
+  // a photo that has not arrived yet waits unseen, then fades in
+  if (!calm()) $$('img', view).forEach(img => { if (img.complete) return; img.classList.add('wait'); const done = () => img.classList.remove('wait'); img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); });
+  if (!calm()) splitWords(view.querySelector('.hero h1'));
   if (calm() || !globalThis.IntersectionObserver) return;
   $$('.bars', view).forEach(b => { b.classList.add('grow'); $$('i', b).forEach((i, n) => i.style.setProperty('--n', n)); });
   $$('.stat b', view).forEach(countUp);
@@ -70,6 +73,18 @@ export function settle(view, { first = false, back = false } = {}) {
     });
   }, { rootMargin: '0px 0px -6% 0px' });
   below.forEach(el => { el.classList.add('rv'); watcher.observe(el); });
+}
+// the headline comes in a word at a time (the words stay whole, so Ethiopic is never broken apart)
+function splitWords(h) {
+  if (!h || h.querySelector('.w')) return;
+  let n = 0;
+  for (const c of [...h.childNodes]) {
+    if (c.nodeType === 3) {
+      const f = doc.createDocumentFragment();
+      for (const part of c.textContent.split(/(\s+)/)) { if (!part.trim()) { f.append(part); continue; } const w = doc.createElement('span'); w.className = 'w'; w.style.setProperty('--n', n++); w.textContent = part; f.append(w); }
+      c.replaceWith(f);
+    } else if (c.tagName === 'EM') { c.classList.add('w'); c.style.setProperty('--n', n++); }
+  }
 }
 function countUp(el) {
   const text = el.textContent, m = /\d[\d,]*/.exec(text), to = m && Number(m[0].replaceAll(',', ''));
@@ -92,8 +107,10 @@ export function flyToCart(btn) {
     .finished.catch(() => {}).finally(() => { ghost.remove(); cart.classList.remove('bump'); void cart.offsetWidth; cart.classList.add('bump'); });
 }
 export function startMotion() {
-  let queued = false;
-  const onScroll = () => { leavingY = scrollY; if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; doc.body.toggleAttribute('data-scrolled', scrollY > 24); }); };
+  let queued = false, lastY = 0;
+  const onScroll = () => { leavingY = scrollY; if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; doc.body.toggleAttribute('data-scrolled', scrollY > 24); if (Math.abs(scrollY - lastY) > 8) { doc.body.toggleAttribute('data-down', scrollY > lastY && scrollY > 160); lastY = scrollY; } }); };
   addEventListener('scroll', onScroll, { passive: true });
+  // the light on a section tile follows the pointer
+  doc.addEventListener('pointermove', e => { const d = e.pointerType === 'mouse' && e.target.closest?.('.door'); if (!d) return; const r = d.getBoundingClientRect(); d.style.setProperty('--mx', `${e.clientX - r.left}px`); d.style.setProperty('--my', `${e.clientY - r.top}px`); }, { passive: true });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 }

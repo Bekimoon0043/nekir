@@ -12,9 +12,32 @@
   }
 
   /* ---------- the first page ---------- */
-  .first .hero-in > *, .first .stage, .first .float { animation: rise .8s var(--ease) backwards; } .first .hero-in .lead { animation-delay: .08s; } .first .hero-in .cta-row { animation-delay: .16s; } .first .stage { animation-delay: .24s; } .first .float.f1 { animation-delay: .6s; } .first .float.f2 { animation-delay: .74s; }
-  .first .hero h1 em::after { animation: underline .7s .55s var(--ease) backwards; transform-origin: left; }
-  @keyframes rise { from { opacity: 0; transform: translateY(22px); } } @keyframes underline { from { transform: scaleX(0); } }
+  .first .hero-in > *, .first .stage, .first .float { animation: rise .8s var(--ease) backwards; } .first .hero-in .lead { animation-delay: .12s; } .first .hero-in .find-big { animation-delay: .2s; } .first .hero-in .cta-row { animation-delay: .28s; } .first .stage { animation-delay: .2s; } .first .float.f1 { animation-delay: .7s; } .first .float.f2 { animation-delay: .85s; }
+  .first .hero h1 { animation: none; } .hero h1 .w { animation: word .9s var(--ease) backwards; animation-delay: calc(var(--n) * 70ms); }
+  .first .hero h1 em::after { animation: underline .7s .75s var(--ease) backwards; transform-origin: left; }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } } @keyframes underline { from { transform: scaleX(0); } } @keyframes word { from { opacity: 0; transform: translateY(.5em) rotate(3deg); } }
+  /* the photo wall drifts, the middle column the other way; the ticker runs; both stop under the pointer */
+  .mosaic-col > div { animation: drift 46s linear infinite; } .mosaic-col:nth-child(2) > div { animation-direction: reverse; animation-duration: 58s; } .mosaic-col:nth-child(3) > div { animation-duration: 52s; }
+  @keyframes drift { to { transform: translateY(calc(-50% - 5px)); } }
+  .ticker > div { animation: tick 50s linear infinite; } @keyframes tick { to { transform: translateX(-50%); } }
+  .ticker:hover > div, .ticker:focus-within > div { animation-play-state: paused; }
+  .float { animation: bob 6s ease-in-out infinite alternate; } .float.f2 { animation-delay: -3s; } .first .float { animation: rise .8s var(--ease) backwards, bob 6s 1.6s ease-in-out infinite alternate; } @keyframes bob { to { translate: 0 -10px; } }
+  /* photographs fade in when they arrive; until then their place shimmers */
+  img.wait { opacity: 0; } img { transition: opacity .5s ease; }
+  :is(.pic, .ptile, .cover, .door, .mosaic-col, .door-head):has(img.wait) { background-image: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--surface) 70%, transparent) 50%, transparent 70%); background-size: 250% 100%; animation: shimmer 1.4s linear infinite; } @keyframes shimmer { from { background-position: 120% 0; } to { background-position: -130% 0; } }
+  /* section tiles: the photo comes closer and a light follows the pointer */
+  .door img { transition: transform .9s var(--ease), opacity .5s ease; } .door::after { content: ""; position: absolute; z-index: -1; inset: 0; background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(255, 236, 190, .22), transparent 60%); opacity: 0; transition: opacity .4s; }
+  .trust-card, .quick a, .fast-card { transition: transform .4s var(--ease), box-shadow .4s, border-color .2s; }
+  @media (hover: hover) { .door:hover img { transform: scale(1.06); } .door:hover::after { opacity: 1; } .door:hover .go { background: var(--disc); } .trust-card:hover, .quick a:hover { transform: translateY(-4px); box-shadow: var(--lift); }
+    .btn.primary { position: relative; overflow: hidden; } .btn.primary::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, .28) 50%, transparent 65%); transform: translateX(-120%); } .btn.primary:hover::after { transform: translateX(120%); transition: transform .8s var(--ease); } }
+  /* on a phone the header steps away while you read down, and returns when you scroll up */
+  @media (max-width: 959px) { .top { transition: transform .3s var(--ease), border-color .3s; } body[data-down] .top { transform: translateY(-110%); } }
+  /* how far down the page you are; the big word in the footer rises as you reach it */
+  @supports (animation-timeline: scroll()) {
+    body::before { content: ""; position: fixed; z-index: 20; inset: 0 0 auto; height: 3px; background: var(--gold-bright); transform-origin: left; animation: far linear both; animation-timeline: scroll(root); } @keyframes far { from { transform: scaleX(0); } }
+    .foot-word { animation: word-up linear both; animation-timeline: view(); animation-range: entry 0% entry 100%; } @keyframes word-up { from { transform: translateY(45%); opacity: 0; } }
+    .door-head img { animation: sink linear both; animation-timeline: scroll(root); animation-range: 0 500px; } @keyframes sink { to { transform: translateY(40px) scale(1.08); } }
+  }
 
   /* ---------- things arrive as you scroll to them (motion.js adds the classes) ---------- */
   .rv { opacity: 0; transform: translateY(20px); } .rv.in { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease); transition-delay: calc(var(--n, 0) * 50ms); }
@@ -22,7 +45,6 @@
   .split u { animation: fill .8s var(--ease) backwards; transform-origin: left; } @keyframes fill { from { transform: scaleX(0); } }
 
   /* ---------- header, bar, messages ---------- */
-  .top { transition: border-color .3s; }
   .top::after { content: ""; position: absolute; left: 0; bottom: -1px; width: 30%; height: 2px; background: var(--gold-bright); opacity: 0; } body[data-loading] .top::after { opacity: 1; animation: run 1s ease-in-out infinite; } @keyframes run { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
   #cart-btn.bump { animation: bump .4s var(--ease); } @keyframes bump { 35% { transform: scale(1.18); } }
   .toast:not(.hide) { animation: toast .35s var(--ease); } @keyframes toast { from { opacity: 0; transform: translate(-50%, 18px); } }

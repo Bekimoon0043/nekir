@@ -2,11 +2,11 @@
 // settle disputes, change the rules. Loaded only when an admin opens it. Hiding the page is not the protection:
 // every function it calls checks the admin right again (supabase/migrations/0015_admin.sql).
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=7c2fe26703';
-import { icon } from './icons.js?v=7c2fe26703';
-import { emptyIcon, noPhoto, small } from './pics.js?v=7c2fe26703';
-import { catBySlug } from './categories.js?v=7c2fe26703';
-import { reasonText, reasonOptions } from './report.js?v=7c2fe26703';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=bd0c925d6e';
+import { icon } from './icons.js?v=bd0c925d6e';
+import { emptyIcon, noPhoto, small } from './pics.js?v=bd0c925d6e';
+import { catBySlug } from './categories.js?v=bd0c925d6e';
+import { reasonText, reasonOptions } from './report.js?v=bd0c925d6e';
 
 const S = {
   admin: ['አስተዳዳሪ', 'Admin'], home: ['አጠቃላይ', 'Overview'], approve: ['ማጽደቅ', 'Approvals'], people: ['ሰዎች', 'People'], posts: ['ልጥፎች', 'Posts'], shops: ['ሱቆች', 'Shops'],

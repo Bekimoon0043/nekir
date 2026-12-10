@@ -1,26 +1,26 @@
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=7c2fe26703';
-import { render } from './views.js?v=7c2fe26703';
-import { t, setLang, getLang, birr } from './i18n.js?v=7c2fe26703';
-import { mountMaps, setRoutePoint } from './map.js?v=7c2fe26703';
-import { icon, MARK } from './icons.js?v=7c2fe26703';
-import { dayInfo, formatEth } from './calendar.js?v=7c2fe26703';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=7c2fe26703';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=7c2fe26703';
-import { tierPrice } from './filters.js?v=7c2fe26703';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=7c2fe26703';
-import { loadGov, govAsPlaces } from './gov.js?v=7c2fe26703';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=7c2fe26703';
-import { catBySlug } from './categories.js?v=7c2fe26703';
-import { isWorkCat, postRules } from './views.js?v=7c2fe26703';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=7c2fe26703';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=7c2fe26703';
-import { specAttrs } from './post-fields.js?v=7c2fe26703';
-import { mountPdf } from './pdf-reader.js?v=7c2fe26703';
-import { bindShop, mountShop } from './shop.js?v=7c2fe26703';
-import { openFinder } from './finder.js?v=7c2fe26703';
-import { sendReport, reasonText } from './report.js?v=7c2fe26703';
-import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=7c2fe26703';
+import { createApi } from './api.js?v=bd0c925d6e';
+import { render } from './views.js?v=bd0c925d6e';
+import { t, setLang, getLang, birr } from './i18n.js?v=bd0c925d6e';
+import { mountMaps, setRoutePoint } from './map.js?v=bd0c925d6e';
+import { icon, MARK } from './icons.js?v=bd0c925d6e';
+import { dayInfo, formatEth } from './calendar.js?v=bd0c925d6e';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=bd0c925d6e';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=bd0c925d6e';
+import { tierPrice } from './filters.js?v=bd0c925d6e';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=bd0c925d6e';
+import { loadGov, govAsPlaces } from './gov.js?v=bd0c925d6e';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=bd0c925d6e';
+import { catBySlug } from './categories.js?v=bd0c925d6e';
+import { isWorkCat, postRules } from './views.js?v=bd0c925d6e';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=bd0c925d6e';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=bd0c925d6e';
+import { specAttrs } from './post-fields.js?v=bd0c925d6e';
+import { mountPdf } from './pdf-reader.js?v=bd0c925d6e';
+import { bindShop, mountShop } from './shop.js?v=bd0c925d6e';
+import { openFinder } from './finder.js?v=bd0c925d6e';
+import { sendReport, reasonText } from './report.js?v=bd0c925d6e';
+import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=bd0c925d6e';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -110,7 +110,7 @@ function keepNext(raw, html) {
 function applyTheme(theme) {
   const th = theme === 'mahlet' ? 'mahlet' : 'brana';
   document.documentElement.dataset.theme = th;
-  $('meta[name="theme-color"]')?.setAttribute('content', th === 'mahlet' ? '#0f0e0c' : '#ffffff');
+  $('meta[name="theme-color"]')?.setAttribute('content', th === 'mahlet' ? '#0f0e0c' : '#f6eeda');
   $('#theme-btn').innerHTML = icon(th === 'mahlet' ? 'sun' : 'moon');
 }
 function applyLang(l) {
@@ -309,7 +309,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=7c2fe26703')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=bd0c925d6e')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -473,7 +473,7 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=7c2fe26703')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=bd0c925d6e')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };

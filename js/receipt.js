@@ -1,8 +1,8 @@
 // A plain receipt for a thermal printer or the screen, with the Ethiopian date. It is a shop's own slip,
 // not a fiscal receipt: those come only from registered machines, and the slip says so.
-import { esc, birr, getLang } from './i18n.js?v=7c2fe26703';
-import { toEthiopian, formatEth } from './calendar.js?v=7c2fe26703';
-import { W } from './shop-text.js?v=7c2fe26703';
+import { esc, birr, getLang } from './i18n.js?v=bd0c925d6e';
+import { toEthiopian, formatEth } from './calendar.js?v=bd0c925d6e';
+import { W } from './shop-text.js?v=bd0c925d6e';
 
 export function receipt(o, shop) {
   const at = new Date(o.done_at ?? o.created_at ?? Date.now()), row = (a, b, cls = '') => `<tr class="${cls}"><td>${esc(a)}</td><td>${esc(b)}</td></tr>`;

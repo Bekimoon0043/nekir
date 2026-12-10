@@ -1,10 +1,10 @@
 // Map widget. MapLibre GL (open source) + OpenFreeMap vector tiles (free, no API key).
 // The library is loaded only when a screen contains a map, so other screens stay light.
 // Map data © OpenStreetMap contributors — the attribution control must stay visible.
-import { placePopup, churchPopup, vehiclePopup, govPopup } from './views.js?v=7c2fe26703';
-import { loadGov } from './gov.js?v=7c2fe26703';
-import { t } from './i18n.js?v=7c2fe26703';
-import { roadRoute, etaMinutes } from './geo.js?v=7c2fe26703';
+import { placePopup, churchPopup, vehiclePopup, govPopup } from './views.js?v=bd0c925d6e';
+import { loadGov } from './gov.js?v=bd0c925d6e';
+import { t } from './i18n.js?v=bd0c925d6e';
+import { roadRoute, etaMinutes } from './geo.js?v=bd0c925d6e';
 
 const LIB = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.js';
 const CSS = 'https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.css';
