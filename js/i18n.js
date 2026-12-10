@@ -10,6 +10,7 @@ const S = {
   seeAll:       ['ሁሉንም', 'See all'],
   priceBoard:   ['የዛሬ ዋጋ', "Today's prices"],
   home:         ['መነሻ', 'Home'],
+  sections:     ['ክፍሎች', 'Sections'],
   inbox:        ['መልእክት', 'Inbox'],
   deals:        ['ስምምነት', 'Deals'],
   me:           ['እኔ', 'Me'],

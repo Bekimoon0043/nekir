@@ -3,19 +3,21 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#f1e6cc">
+  <meta name="theme-color" content="#f6eeda">
   <meta name="description" content="Nekir — buy, sell, ride, send and find work among people your parish knows.">
   <title>Nekir</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23f1e6cc'/%3E%3Cpath d='M13 6.5h6v6.5h6.5v6H19v6.5h-6V19H6.5v-6H13z' fill='none' stroke='%239b2418' stroke-width='2.2' stroke-linejoin='round'/%3E%3Cpath d='M16 11.6 20.4 16 16 20.4 11.6 16Z' fill='%23c8962e'/%3E%3C/svg%3E">
   <!-- Ethiopic fonts; the browser only downloads the character ranges a page actually uses -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Serif+Ethiopic:wght@600;700&display=swap">
-  <link rel="stylesheet" href="css/nekir.css?v=f549bbb948">
-  <link rel="stylesheet" href="css/learn.css?v=f549bbb948">
-  <link rel="stylesheet" href="css/auth.css?v=f549bbb948">
-  <link rel="stylesheet" href="css/day.css?v=f549bbb948">
-  <link rel="stylesheet" href="css/shop.css?v=f549bbb948">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Ethiopic:wght@400;600;700&family=Noto+Serif+Ethiopic:wght@600;700;800&display=swap">
+  <link rel="stylesheet" href="css/nekir.css?v=d631b333cb">
+  <link rel="stylesheet" href="css/learn.css?v=d631b333cb">
+  <link rel="stylesheet" href="css/auth.css?v=d631b333cb">
+  <link rel="stylesheet" href="css/day.css?v=d631b333cb">
+  <link rel="stylesheet" href="css/shop.css?v=d631b333cb">
+  <link rel="stylesheet" href="css/look.css?v=d631b333cb">
+  <link rel="stylesheet" href="css/motion.css?v=d631b333cb">
   <script>
     // pick the theme before first paint: saved choice, else the phone's light/dark setting
     try {
@@ -24,52 +26,65 @@
       document.documentElement.dataset.theme = s || (matchMedia('(prefers-color-scheme: dark)').matches ? 'mahlet' : 'brana');
     } catch (e) {}
   </script>
-  <script src="js/config.js?v=f549bbb948"></script>
-  <link rel="modulepreload" href="js/main.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/api.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/demo.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/categories.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/geo.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/filters.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/learn-demo.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/learn.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/pdf-reader.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/i18n.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/shop-demo.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/shop-core.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/learn-api.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/shop-api.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/auth-demo.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/auth.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/auth-api.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/views.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/calendar.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/icons.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/places-store.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/taxonomy-sectors.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/day.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/saints.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/photos.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/shop.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/shop-text.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/till.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/receipt.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/post-fields.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/map.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/gov.js?v=f549bbb948">
-  <link rel="modulepreload" href="js/field-picker.js?v=f549bbb948">
+  <script src="js/config.js?v=d631b333cb"></script>
+  <link rel="modulepreload" href="js/main.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/api.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/demo.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/categories.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/geo.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/filters.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/learn-demo.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/learn.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/pdf-reader.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/i18n.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/shop-demo.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/shop-core.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/learn-api.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/shop-api.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/auth-demo.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/auth.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/auth-api.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/views.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/calendar.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/art.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/icons.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/places-store.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/taxonomy-sectors.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/day.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/saints.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/photos.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/shop.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/shop-text.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/till.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/receipt.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/post-fields.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/map.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/gov.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/field-picker.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/finder.js?v=d631b333cb">
+  <link rel="modulepreload" href="js/motion.js?v=d631b333cb">
 </head>
 <body>
+  <div class="banner hide" id="demo-banner"><span data-t="demo"></span><button type="button" data-action="hide-demo" aria-label="Close">×</button></div>
+  <nav class="nav" aria-label="Main">
+    <div class="nav-in"><i class="nav-dot" aria-hidden="true"></i>
+      <a href="#/" data-tab="home"><span data-icon="home"></span><span data-t="home"></span></a>
+      <a href="#/inbox" data-tab="inbox"><span data-icon="chat"></span><span data-t="inbox"></span></a>
+      <a href="#/new" data-tab="new" aria-label="Post"><span class="plus"><span data-icon="plus"></span></span><span class="plus-t" data-t="post"></span></a>
+      <a href="#/deals" data-tab="deals"><span data-icon="deals"></span><span data-t="deals"></span></a>
+      <a href="#/me" data-tab="me"><span data-icon="user"></span><span data-t="me"></span></a>
+    </div>
+  </nav>
   <div class="app">
     <header class="top">
       <a class="brand" href="#/"><span data-mark></span>Nekir</a>
+      <button class="chip-btn find-btn" type="button" data-action="find" id="find-btn" aria-label="Search"><span data-icon="search"></span><span class="find-t" data-t="search"></span><kbd>/</kbd></button>
       <a class="chip-btn" id="cart-btn" href="#/cart" aria-label="Cart" hidden><span data-icon="bag"></span><b></b></a>
       <a class="chip-btn" href="#/map" aria-label="Map"><span data-icon="map"></span></a>
       <button class="chip-btn" id="lang-btn" type="button" aria-label="Language">EN</button>
       <button class="chip-btn" id="theme-btn" type="button" aria-label="Day or night theme"></button>
     </header>
     <a class="daybar" id="daybar" href="#/day"></a>
-    <div class="banner hide" id="demo-banner"><span data-t="demo"></span><button type="button" data-action="hide-demo" aria-label="Close">×</button></div>
     <main id="view" aria-live="polite">
       <div class="loading" role="status">
         <svg viewBox="0 0 32 32" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><path d="M13 6.5h6v6.5h6.5v6H19v6.5h-6V19H6.5v-6H13z"/><path d="M16 11.6 20.4 16 16 20.4 11.6 16Z"/></svg>
@@ -78,18 +93,9 @@
     </main>
   </div>
 
-  <nav class="nav" aria-label="Main">
-    <div class="nav-in">
-      <a href="#/" data-tab="home"><span data-icon="home"></span><span data-t="home"></span></a>
-      <a href="#/inbox" data-tab="inbox"><span data-icon="chat"></span><span data-t="inbox"></span></a>
-      <a href="#/new" data-tab="new" aria-label="Post"><span class="plus"><span data-icon="plus"></span></span></a>
-      <a href="#/deals" data-tab="deals"><span data-icon="deals"></span><span data-t="deals"></span></a>
-      <a href="#/me" data-tab="me"><span data-icon="user"></span><span data-t="me"></span></a>
-    </div>
-  </nav>
   <div class="toast hide" id="toast" role="status"></div>
 
   <noscript><p style="padding:16px">Nekir needs JavaScript. You can also use the Telegram bot.</p></noscript>
-  <script type="module" src="js/main.js?v=f549bbb948"></script>
+  <script type="module" src="js/main.js?v=d631b333cb"></script>
 </body>
 </html>

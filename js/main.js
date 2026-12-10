@@ -1,23 +1,26 @@
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=f549bbb948';
-import { render } from './views.js?v=f549bbb948';
-import { t, setLang, getLang, birr } from './i18n.js?v=f549bbb948';
-import { mountMaps, setRoutePoint } from './map.js?v=f549bbb948';
-import { icon, MARK } from './icons.js?v=f549bbb948';
-import { dayInfo, formatEth } from './calendar.js?v=f549bbb948';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=f549bbb948';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=f549bbb948';
-import { tierPrice } from './filters.js?v=f549bbb948';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=f549bbb948';
-import { loadGov, govAsPlaces } from './gov.js?v=f549bbb948';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=f549bbb948';
-import { catBySlug } from './categories.js?v=f549bbb948';
-import { isWorkCat, postRules } from './views.js?v=f549bbb948';
-import { authForms, authActions, mountAuth, authBoot } from './auth.js?v=f549bbb948';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=f549bbb948';
-import { specAttrs } from './post-fields.js?v=f549bbb948';
-import { mountPdf } from './pdf-reader.js?v=f549bbb948';
-import { bindShop, mountShop } from './shop.js?v=f549bbb948';
+import { createApi } from './api.js?v=d631b333cb';
+import { render } from './views.js?v=d631b333cb';
+import { t, setLang, getLang, birr } from './i18n.js?v=d631b333cb';
+import { mountMaps, setRoutePoint } from './map.js?v=d631b333cb';
+import { icon, MARK } from './icons.js?v=d631b333cb';
+import { dayInfo, formatEth } from './calendar.js?v=d631b333cb';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=d631b333cb';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=d631b333cb';
+import { tierPrice } from './filters.js?v=d631b333cb';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=d631b333cb';
+import { loadGov, govAsPlaces } from './gov.js?v=d631b333cb';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=d631b333cb';
+import { catBySlug } from './categories.js?v=d631b333cb';
+import { isWorkCat, postRules } from './views.js?v=d631b333cb';
+import { authForms, authActions, mountAuth, authBoot } from './auth.js?v=d631b333cb';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=d631b333cb';
+import { specAttrs } from './post-fields.js?v=d631b333cb';
+import { mountPdf } from './pdf-reader.js?v=d631b333cb';
+import { bindShop, mountShop } from './shop.js?v=d631b333cb';
+import { mountArt } from './art.js?v=d631b333cb';
+import { openFinder } from './finder.js?v=d631b333cb';
+import { turn, settle, step, changeSky, startMotion, flyToCart, celebrate } from './motion.js?v=d631b333cb';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -89,7 +92,7 @@ function showSharingBar() {
 function applyTheme(theme) {
   const th = theme === 'mahlet' ? 'mahlet' : 'brana';
   document.documentElement.dataset.theme = th;
-  $('meta[name="theme-color"]')?.setAttribute('content', th === 'mahlet' ? '#0f111a' : '#f1e6cc');
+  $('meta[name="theme-color"]')?.setAttribute('content', th === 'mahlet' ? '#0f111a' : '#f6eeda');
   $('#theme-btn').innerHTML = icon(th === 'mahlet' ? 'sun' : 'moon');
 }
 function applyLang(l) {
@@ -97,6 +100,7 @@ function applyLang(l) {
   document.documentElement.lang = getLang();
   $('#lang-btn').textContent = getLang() === 'en' ? 'አማ' : 'EN';
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
+  $('#find-btn').setAttribute('aria-label', t('search'));
   renderDaybar();
 }
 function renderDaybar() {
@@ -114,7 +118,7 @@ function toast(msg, isError = false) {
 const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
 
 // ---------- router ----------
-let navToken = 0;
+let navToken = 0, firstPage = true;
 async function route(soft = false) {
   const token = ++navToken;
   clearTimeout(refreshTimer);
@@ -122,6 +126,7 @@ async function route(soft = false) {
   const [path, qs = ''] = raw.split('?');
   const q = Object.fromEntries(new URLSearchParams(qs));
   const view = $('#view');
+  const waiting = soft ? 0 : setTimeout(() => { document.body.dataset.loading = ''; }, 120);      // the woven band runs if the page is slow to come
   try {
     const { html, tab } = await render(path, q, api);
     if (token !== navToken) return;                      // a newer navigation won
@@ -129,8 +134,13 @@ async function route(soft = false) {
     // a soft refresh only touches the page if something changed, and never while someone is typing
     if (!soft || (html !== lastHtml && !typing)) {
       unmountMaps(); unmountMaps = () => {};
-      view.innerHTML = html; lastHtml = html;
-      document.body.dataset.route = path.split('/')[1] || 'home';
+      const place = soft ? null : step(raw), first = firstPage; firstPage = false;
+      const put = () => {
+        view.innerHTML = html; lastHtml = html;
+        document.body.dataset.route = path.split('/')[1] || 'home';
+        if (place) window.scrollTo(0, place.y);
+      };
+      if (soft) put(); else { await turn(view, html, put, { ...place, first }); if (token !== navToken) return; }
       const h1 = view.querySelector('h1')?.textContent?.trim();
       document.title = h1 && document.body.dataset.route !== 'home' ? `${h1} · Nekir` : 'Nekir';
       mountAuth(view, authCtx);
@@ -140,7 +150,7 @@ async function route(soft = false) {
       for (const a of document.querySelectorAll('.nav a')) {
         if (a.dataset.tab === tab) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       }
-      if (!soft) window.scrollTo(0, 0);
+      if (!soft) settle(view, { first, back: place.back });
     }
     const every = Number(view.querySelector('[data-refresh]')?.dataset.refresh);
     if (every) refreshTimer = setTimeout(() => { if (!document.hidden) route(true); else refreshTimer = setTimeout(() => route(true), every); }, every);
@@ -149,7 +159,7 @@ async function route(soft = false) {
     if (soft) return;
     view.innerHTML = `<div class="empty"><p></p><p style="margin-top:12px"><button class="btn inline" data-action="retry">↻</button></p></div>`;
     view.querySelector('p').textContent = t('errGeneric');
-  }
+  } finally { clearTimeout(waiting); if (token === navToken) delete document.body.dataset.loading; }
 }
 
 // ---------- forms ----------
@@ -199,6 +209,7 @@ const forms = {
     const photos = checkPhotos(f.photos?.files);
     const id = await api.createPost(o);
     const upWarn = (await afterCreatePost(api, id, f)) ?? (await uploadPhotos(api, id, photos));
+    celebrate();
     if (upWarn) toast(upWarn, true); else toast(api.isDemo ? t('done') : t('posted'));
     go(`#/post/${id}`);
   },
@@ -402,6 +413,8 @@ function applyPostRules(f) {
   }
 }
 const actions = {
+  find: async () => openFinder(api),
+  'to-offer': async () => { const f = $('form[data-form="respond"]'); f?.scrollIntoView({ behavior: 'smooth', block: 'center' }); f?.querySelector('input, textarea')?.focus({ preventScroll: true }); },
   'hide-demo': async () => { $('#demo-banner').classList.add('hide'); try { sessionStorage.setItem('nekir_demo_hidden', '1'); } catch { /* ignore */ } },
   accept: async id => { const deal = await api.acceptResponse(id); toast(t('done')); go(`#/deal/${deal}`); },
   decline: async id => { await api.declineResponse(id); route(); },
@@ -441,7 +454,7 @@ const actions = {
 };
 bindLearn(forms, actions, { get api() { return api; }, toast, go, route });   // books and e-learning
 bindPhotos(forms, actions, { get api() { return api; }, toast, route });   // photos on posts
-bindShop(forms, actions, { get api() { return api; }, toast, go, route });   // shops, cart, orders, till
+bindShop(forms, actions, { get api() { return api; }, toast, go, route, celebrate, flyToCart });   // shops, cart, orders, till
 // accounts: Telegram profile, email sign-up / log-in, linking (auth.js)
 const authCtx = { get api() { return api; }, toast, go, route, t,
   setLang: l => { store.set('nekir_lang', l); applyLang(l); } };
@@ -462,6 +475,7 @@ async function guarded(el, fn) {
 async function start() {
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
   for (const el of document.querySelectorAll('[data-mark]')) el.innerHTML = MARK;
+  mountArt(); startMotion();
   applyTheme(document.documentElement.dataset.theme);
   applyLang(store.get('nekir_lang') ?? 'am');
 
@@ -527,13 +541,19 @@ async function start() {
       calc.querySelector('[data-calc-warn]').hidden = !(min && qty < min);
     }
   });
-  document.addEventListener('keydown', e => { if (e.target.matches?.('[data-place]')) placeKeys(e); });
+  document.addEventListener('keydown', e => {
+    if (e.target.matches?.('[data-place]')) placeKeys(e);
+    const typing = e.target.matches?.('input, textarea, select, [contenteditable]');
+    if ((e.key === '/' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) || (e.key.toLowerCase() === 'k' && (e.ctrlKey || e.metaKey))) { e.preventDefault(); openFinder(api); }
+  });
   document.addEventListener('focusout', e => {
     if (e.target.matches?.('[data-place]')) setTimeout(() => { const l = e.target.parentElement?.querySelector('.suggest'); if (l) l.hidden = true; e.target.setAttribute('aria-expanded', 'false'); }, 150);
   });
   $('#theme-btn').addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'mahlet' ? 'brana' : 'mahlet';
-    store.set('nekir_theme', next); applyTheme(next); route();   // maps re-read the colours
+    store.set('nekir_theme', next);
+    changeSky($('#theme-btn'), () => applyTheme(next));
+    if (document.querySelector('[data-map]')) route();   // maps re-read the colours
   });
   $('#lang-btn').addEventListener('click', () => {
     const next = getLang() === 'en' ? 'am' : 'en';

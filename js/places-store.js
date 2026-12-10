@@ -1,6 +1,6 @@
 // Home, Work and recent trip places, kept on this device only (a convenience, like a browser's history).
 // Works without storage (private windows, Node tests): it then lasts until the page is closed.
-import { distKm } from './geo.js?v=f549bbb948';
+import { distKm } from './geo.js?v=d631b333cb';
 
 const KEY = 'nekir_places';
 let mem = { home: null, work: null, recent: [] };

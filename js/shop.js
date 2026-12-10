@@ -1,15 +1,16 @@
 // Shops: storefronts, one cart for many shops, orders, and the owner's side (reports, products, codes,
 // customers, staff, cash). The counter till is in till.js; the rules are in shop-core.js.
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang } from './i18n.js?v=f549bbb948';
-import { icon } from './icons.js?v=f549bbb948';
-import { CATEGORIES, catBySlug } from './categories.js?v=f549bbb948';
-import { toEthiopian, formatEth } from './calendar.js?v=f549bbb948';
-import { shrink, checkPhotos } from './photos.js?v=f549bbb948';
-import { W, sayError } from './shop-text.js?v=f549bbb948';
-import { tillScreen, bindTill } from './till.js?v=f549bbb948';
-import { receipt } from './receipt.js?v=f549bbb948';
-import * as core from './shop-core.js?v=f549bbb948';
+import { esc, birr, when, pick, getLang } from './i18n.js?v=d631b333cb';
+import { icon } from './icons.js?v=d631b333cb';
+import { art, artName, emptyArt, paint } from './art.js?v=d631b333cb';
+import { CATEGORIES, catBySlug } from './categories.js?v=d631b333cb';
+import { toEthiopian, formatEth } from './calendar.js?v=d631b333cb';
+import { shrink, checkPhotos } from './photos.js?v=d631b333cb';
+import { W, sayError } from './shop-text.js?v=d631b333cb';
+import { tillScreen, bindTill } from './till.js?v=d631b333cb';
+import { receipt } from './receipt.js?v=d631b333cb';
+import * as core from './shop-core.js?v=d631b333cb';
 
 // ---------- the cart lives on the phone ----------
 const CART = 'nekir_cart';
@@ -33,9 +34,9 @@ export function showCartBadge() {
 
 // ---------- pieces ----------
 const back = (href, label = W('shops')) => `<a class="small muted" href="${href}">← ${esc(label)}</a>`;
-const empty = (msg, ic = 'bag', extra = '') => `<div class="empty"><span class="empty-ic">${icon(ic)}</span><p>${esc(msg)}</p>${extra}</div>`;
+const empty = (msg, ic = 'bag', extra = '') => `<div class="empty">${emptyArt(ic)}<p>${esc(msg)}</p>${extra}</div>`;
 const tile = (p, cls = '') => (p.photo ? `<img class="ptile ${cls}" src="${esc(p.photo)}" alt="" loading="lazy">`
-  : `<span class="ptile none ${cls}" aria-hidden="true">${esc([...String(p.name ?? '?').trim()][0] ?? '?')}</span>`);
+  : `<span class="ptile none ${cls}" data-paint="${paint(p.name)}" aria-hidden="true">${art(artName({ title: p.name, category: p.category ?? '' }))}</span>`);
 const tint = s => `data-tint="${core.COLORS.includes(s?.color) ? s.color : 'rubric'}"`;
 const badge = s => `<span class="badge ${s === 'done' ? 'ok' : s === 'cancelled' ? 'danger' : s === 'new' ? 'request' : 'warn'}">${esc(W('st_' + s))}</span>`;
 const price = p => `<span class="price">${esc(birr(p.price))}</span>${p.was_price > p.price ? ` <s class="small muted">${esc(birr(p.was_price))}</s>` : ''}`;
@@ -44,22 +45,23 @@ export const shopUrl = handle => `${globalThis.location?.origin ?? ''}${globalTh
 
 export function productCard(p, withShop = false) {
   const n = getCart().lines.find(l => l.id === p.id)?.qty ?? 0, sold = core.isOut(p);
-  return `<article class="pcard ${sold ? 'sold' : ''}"><a href="#/item/${esc(p.id)}">${tile(p)}<span class="pname">${esc(p.name)}</span></a>
+  return `<article class="pcard ${sold ? 'sold' : ''}" data-morph="${esc(p.id)}"><a href="#/item/${esc(p.id)}">${tile(p)}<span class="pname">${esc(p.name)}</span></a>
     ${withShop ? `<a class="small muted ellipsis" href="#/shop/${esc(p.shop)}">${esc(p.shop_name)}</a>` : ''}
     <div class="prow"><span>${price(p)}</span>${sold ? `<span class="small muted">${esc(W('out'))}</span>`
       : `<button class="padd" type="button" data-action="cart-add" data-id="${esc(p.id)}" aria-label="${esc(W('addToCart'))}: ${esc(p.name)}">${n ? `<b>${n}</b>` : '+'}</button>`}</div></article>`;
 }
-const shopCard = s => `<a class="card scard" ${tint(s)} href="#/shop/${esc(s.handle)}"><span class="sign" aria-hidden="true">${esc([...s.name][0])}</span>
+const onShelf = (s, ps) => ps.filter(p => p.shop === s.handle).slice(0, 3).map(p => tile(p, 'shelf-item')).join('') || art('stall');
+const shopCard = (s, ps = []) => `<a class="card scard front" ${tint(s)} href="#/shop/${esc(s.handle)}"><span class="awning" aria-hidden="true"></span><span class="shelf" aria-hidden="true">${onShelf(s, ps)}</span><span class="sign" aria-hidden="true">${esc([...s.name][0])}</span>
   <span class="grow"><b class="ellipsis">${esc(s.name)}</b><span class="small muted ellipsis">${esc(s.tagline || [s.area, s.city].filter(Boolean).join(' · '))}</span>
   <span class="small muted">${s.level ? `✓ ${esc(W('verified'))} · ` : ''}${s.count} ${esc(W('items'))}${s.area ? ' · ' + esc(s.area) : ''}</span></span></a>`;
 
 // on the home page and in the market door
 export async function shopStrip(api) {
   if (!api.shops) return '';
-  const list = await api.shops().catch(() => []);
+  const [list, ps] = await Promise.all([api.shops().catch(() => []), api.shopProducts({ limit: 24 }).catch(() => [])]);
   return `<section class="stack home-shops"><div class="section-head"><h2 class="rubric">${esc(W('shops'))}</h2><a href="#/shops">${esc(W('seeAll'))} →</a></div>
-    <div class="shop-strip">${list.slice(0, 6).map(shopCard).join('')}
-    <a class="card scard open-yours" href="#/myshop"><span class="sign" aria-hidden="true">+</span><span class="grow"><b>${esc(W('openYours'))}</b><span class="small muted">${esc(W('openYoursHint'))}</span></span></a></div></section>`;
+    <div class="shop-strip">${list.slice(0, 6).map(s => shopCard(s, ps)).join('')}
+    <a class="card scard front open-yours" href="#/myshop"><span class="awning" aria-hidden="true"></span><span class="shelf" aria-hidden="true">${art('stall')}</span><span class="sign" aria-hidden="true">+</span><span class="grow"><b>${esc(W('openYours'))}</b><span class="small muted">${esc(W('openYoursHint'))}</span></span></a></div></section>`;
 }
 export async function productStrip(api, q = '') {
   if (!api.shopProducts) return '';
@@ -74,7 +76,7 @@ async function shopsScreen(api, q) {
   const [list, ps] = await Promise.all([api.shops(term), api.shopProducts({ q: term, limit: 24 })]);
   return `<div class="stack-lg"><div class="stack"><h1>${esc(W('shops'))}</h1><p class="muted small">${esc(W('shopsHint'))}</p>
     <form class="search" data-form="shop-search" role="search"><input name="q" type="text" value="${esc(term)}" placeholder="${esc(W('findShop'))}" aria-label="${esc(W('findShop'))}" autocomplete="off"><button class="btn primary inline" type="submit">${esc(W('find'))}</button></form></div>
-    ${list.length ? `<div class="shop-grid">${list.map(shopCard).join('')}</div>` : ps.length ? '' : empty(W('noShops'))}
+    ${list.length ? `<div class="shop-grid">${list.map(s => shopCard(s, ps)).join('')}</div>` : ps.length ? '' : empty(W('noShops'))}
     ${ps.length ? `<section class="stack"><h2 class="rubric">${esc(W('products'))}</h2><div class="pgrid">${ps.map(p => productCard(p, true)).join('')}</div></section>` : ''}
     <a class="btn" href="#/myshop">${esc(W('openYours'))}</a></div>`;
 }
@@ -84,7 +86,7 @@ async function shopScreen(api, handle) {
   if (!s) return `<div class="stack">${back('#/shops')}${empty(W('shopClosed'))}</div>`;
   const ships = [s.delivers ? `${W('deliversFor')} ${s.delivery_fee > 0 ? birr(s.delivery_fee) : W('free')}${s.delivery_fee > 0 && s.free_over != null ? ` (${W('freeFrom')} ${birr(s.free_over)})` : ''}` : '', s.pickup ? W('pickupAt') : ''].filter(Boolean).join(' · ');
   return `<div class="stack-lg storefront" ${tint(s)}>${back('#/shops')}
-    <header class="shop-head"><span class="sign big" aria-hidden="true">${esc([...s.name][0])}</span><div class="grow"><h1>${esc(s.name)}</h1>${s.tagline ? `<p>${esc(s.tagline)}</p>` : ''}
+    <header class="shop-head"><span class="awning" aria-hidden="true"></span><span class="sign big" aria-hidden="true">${esc([...s.name][0])}</span><div class="grow"><h1>${esc(s.name)}</h1>${s.tagline ? `<p>${esc(s.tagline)}</p>` : ''}
       <p class="small">${[s.level ? '✓ ' + W('verified') : '', s.area, s.city].filter(Boolean).map(esc).join(' · ')}</p></div></header>
     ${s.open ? '' : `<p class="banner">${esc(W('onlyYou'))}</p>`}
     <div class="row wrap"><span class="small muted grow">${esc(ships)}</span>
@@ -99,7 +101,7 @@ async function itemScreen(api, id) {
   if (!p) return `<div class="stack">${back('#/shops')}${empty(W('noProducts'))}</div>`;
   const s = await api.shopView(p.shop), n = getCart().lines.find(l => l.id === p.id)?.qty ?? 0, more = (s?.products ?? []).filter(x => x.id !== p.id).slice(0, 6);
   return `<div class="stack-lg" ${tint(s)}>${back('#/shop/' + esc(p.shop), p.shop_name)}
-    <div class="item-page">${tile(p, 'large')}<div class="stack"><h1>${esc(p.name)}</h1><p class="big-price">${price(p)}</p>
+    <div class="item-page"><div class="item-pic" data-morph-hero="${esc(p.id)}">${tile(p, 'large')}</div><div class="stack"><h1>${esc(p.name)}</h1><p class="big-price">${price(p)}</p>
       ${core.isOut(p) ? `<p><span class="badge danger">${esc(W('out'))}</span></p>` : `${p.stock != null && p.stock <= 5 ? `<p class="small warn-text">${p.stock} ${esc(W('left'))}</p>` : ''}
         <button class="btn primary" type="button" data-action="cart-add" data-id="${esc(p.id)}">${icon('bag')} ${esc(W('addToCart'))}${n ? ` (${n})` : ''}</button>${n ? `<a class="btn" href="#/cart">${esc(W('cart'))} →</a>` : ''}`}
       ${p.description ? `<p style="white-space:pre-line">${esc(p.description)}</p>` : ''}<a class="card flat scard" href="#/shop/${esc(p.shop)}"><span class="sign" aria-hidden="true">${esc([...p.shop_name][0])}</span><span class="grow"><b>${esc(p.shop_name)}</b><span class="small muted">${esc([s?.area, s?.city].filter(Boolean).join(' · '))}</span></span></a></div></div>
@@ -157,14 +159,14 @@ export async function ordersSection(api) {
 async function ordersScreen(api) {
   if (!(await api.me())) return signInFirst;
   const list = await api.myOrders(), openO = list.filter(o => !['done', 'cancelled'].includes(o.status)), past = list.filter(o => ['done', 'cancelled'].includes(o.status));
-  return `<div class="stack-lg" ${openO.length ? 'data-refresh="12000"' : ''}><h1>${esc(W('myOrders'))}</h1>${list.length ? '' : empty(W('noOrders'), 'bag', `<a class="btn primary inline" href="#/shops">${esc(W('browseShops'))}</a>`)}
+  return `<div class="stack-lg" ${openO.length ? 'data-refresh="12000"' : ''}><h1>${esc(W('myOrders'))}</h1>${list.length ? '' : empty(W('noOrders'), 'box', `<a class="btn primary inline" href="#/shops">${esc(W('browseShops'))}</a>`)}
     ${openO.length ? `<div class="stack">${openO.map(o => orderCard(o, false)).join('')}</div>` : ''}${past.length ? `<section class="stack"><h2 class="rubric">${esc(W('closed'))}</h2>${past.map(o => orderCard(o, false)).join('')}</section>` : ''}</div>`;
 }
 
 async function orderScreen(api, id) {
   if (!(await api.me())) return signInFirst;
   const o = await api.shopOrder(id);
-  if (!o) return `<div class="stack">${back('#/orders', W('myOrders'))}${empty(W('noOrders'))}</div>`;
+  if (!o) return `<div class="stack">${back('#/orders', W('myOrders'))}${empty(W('noOrders'), 'box')}</div>`;
   const shopSide = o.role === 'shop', live = !['done', 'cancelled'].includes(o.status), steps = ['new', 'accepted', 'ready', ...(o.fulfil === 'delivery' ? ['out'] : []), 'done'], at = steps.indexOf(o.status);
   const next = shopSide ? core.nextSteps(o)[0] : null, boss = shopSide && o.staff_role !== 'cashier';
   return `<div class="stack-lg" ${live ? 'data-refresh="8000"' : ''}><div class="stack">${shopSide ? back('#/myshop/orders', W('orders')) : back('#/orders', W('myOrders'))}
@@ -336,7 +338,7 @@ export const shopForms = {
     if (p.problem) { delete c.promos[shop]; setCart(c); return toast(problemText(p.problem, p.min_total), true); }
     c.promos[shop] = { code: p.code, kind: p.kind, value: p.value, min_total: p.min_total, active: true }; setCart(c); route();
   },
-  checkout: async (f, { api, toast, go, route }) => {
+  checkout: async (f, { api, toast, go, route, celebrate }) => {
     const cart = getCart(), { groups } = await priceCart(api, cart), bad = []; let last = null, sent = 0;
     for (const g of groups) {
       const body = { shop: g.s.handle, items: g.lines.map(l => ({ id: l.id, qty: l.qty })), promo: g.promo && !g.tot.problem ? g.promo.code : null, fulfil: g.fulfil, pay_method: g.pay,
@@ -351,6 +353,7 @@ export const shopForms = {
       } catch (e) { bad.push(`${g.s.name}: ${sayError(e.message)}`); }
     }
     if (bad.length) { toast(`${W('someFailed')} ${bad.join('; ')}`, true); return route(); }
+    celebrate?.();
     toast(W('ordered')); go(sent === 1 ? `#/order/${last}` : '#/orders');
   },
   'order-done': async (f, { api, toast, route }) => {
@@ -383,11 +386,12 @@ export const shopForms = {
   'shop-helper': async (f, { api }) => { const d = await api.myShop(); f.closest('.helper').querySelector('[data-helper-answer]').innerHTML = helperAnswer(core.understand(val(f, 'text'), d.products), d); },
 };
 export const shopActions = {
-  'cart-add': async (id, el, { api, toast, route }) => {
+  'cart-add': async (id, el, { api, toast, route, flyToCart }) => {
     const [p] = await api.shopProducts({ ids: [id] });
     if (!p || core.isOut(p)) throw new Error(W('out'));
     const c = getCart(), had = core.cartCount(c.lines); c.lines = core.cartAdd(c.lines, p); setCart(c);
-    toast(core.cartCount(c.lines) > had ? W('added') : `${W('onlyLeft')} ${p.stock}`);
+    const more = core.cartCount(c.lines) > had; if (more) flyToCart?.(el);
+    toast(more ? W('added') : `${W('onlyLeft')} ${p.stock}`);
     const n = c.lines.find(l => l.id === id)?.qty; if (el.classList.contains('padd')) el.innerHTML = `<b>${n}</b>`; else route();
   },
   'cart-qty': async (id, el, { route }) => { const c = getCart(); c.lines = c.lines.map(l => (l.id === id ? { ...l, qty: l.qty + Number(el.dataset.d) } : l)).filter(l => l.qty > 0); setCart(c); route(true); },

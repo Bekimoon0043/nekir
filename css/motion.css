@@ -1,0 +1,63 @@
+/* Movement. Three rules: it explains something (where a thing came from, what just happened), it moves only
+   transform and opacity (cheap on a small phone), and all of it is off for people who ask for less motion. */
+
+@media (prefers-reduced-motion: no-preference) {
+  /* ---------- touch and hover ---------- */
+  .btn, .chip-btn, .tab, .padd, .quick a, .door, .menu a, .listing, .pcard, .front, .find-big, .stepper button, .nav a { transition: transform .28s var(--ease), box-shadow .28s var(--ease), background-color .2s, color .2s; }
+  :is(.btn, .chip-btn, .tab, .padd, .find-big, .menu a, .quick a, .stepper button):active { transform: scale(.95); transition-duration: .08s; }
+  .door:active, .listing:active, .front:active { transform: scale(.98); transition-duration: .08s; }
+  .art, .pic img, .ptile { transition: transform .5s var(--spring); }
+  @media (hover: hover) {
+    :is(.btn.primary, .find-big):hover { transform: translateY(-2px); }
+    .quick a:hover, .menu a:hover { transform: translateY(-4px); box-shadow: var(--lift); }
+    :is(.quick a, .menu a):hover .art { transform: rotate(-6deg) scale(1.1); }
+    .door:hover { transform: translateY(-5px); box-shadow: var(--lift); } .door:hover > .art { transform: translate(-8px, -8px) rotate(-5deg) scale(1.08); }
+    .door:hover .door-arts .art:nth-child(1) { transform: translateY(-14px) rotate(-7deg); } .door:hover .door-arts .art:nth-child(2) { transform: translateY(-8px) scale(1.04); } .door:hover .door-arts .art:nth-child(3) { transform: translateY(-16px) rotate(7deg); }
+    .listing:hover .pic > *, .pcard:hover .ptile > .art { transform: scale(1.09) rotate(-2deg); }
+    .front:hover { transform: translateY(-5px); box-shadow: var(--lift); } .front:hover .shelf > :nth-child(odd) { transform: translateY(-7px) rotate(-4deg); } .front:hover .shelf > :nth-child(2) { transform: translateY(-11px) rotate(3deg); } .front:hover .awning { animation: sway .8s var(--ease); }
+    .padd:hover { transform: scale(1.1) rotate(90deg); } .padd:has(b):hover { transform: scale(1.1); }
+  }
+  .awning { transform-origin: top; } @keyframes sway { 30% { transform: skewX(4deg) scaleY(1.1); } 65% { transform: skewX(-3deg) scaleY(.96); } }
+
+  /* ---------- the home scene ---------- */
+  .drive { animation: drive var(--t, 30s) linear infinite; } .drive.d1 { --t: 27s; animation-delay: -9s; } .drive.d2 { --t: 37s; animation-delay: -25s; } .drive.d3 { --t: 21s; animation-delay: -16s; }
+  @keyframes drive { from { transform: translateX(calc(-140 * var(--u))); } to { transform: translateX(calc(100vw + 20px)); } }
+  .cloud { animation: drift 60s ease-in-out infinite alternate; } .cloud.c2 { animation-duration: 44s; animation-direction: alternate-reverse; } @keyframes drift { to { transform: translateX(16vw); } }
+  .scene.still :is(.drive, .cloud) { animation-play-state: paused; }           /* scrolled away, or the tab is hidden */
+  .scene .layer { transition: transform .5s var(--ease); }
+  .first .hero h1 .w { display: inline-block; animation: rise .8s var(--ease) backwards; animation-delay: calc(80ms + var(--i) * 45ms); }
+  .first .hero :is(.greet, .find-big, .feast-chip) { animation: rise .7s var(--ease) backwards; } .first .hero .find-big { animation-delay: .42s; } .first .hero .feast-chip { animation-delay: .52s; }
+  .first .scene .layer { animation: land 1.1s var(--ease) backwards; } .first .scene .layer:nth-of-type(4) { animation-delay: .08s; } .first .scene .layer:nth-of-type(5) { animation-delay: .16s; }
+  .first .quick a { animation: rise .6s var(--ease) backwards; } .first .quick a:nth-child(2) { animation-delay: 60ms; } .first .quick a:nth-child(3) { animation-delay: 120ms; } .first .quick a:nth-child(4) { animation-delay: 180ms; }
+  @keyframes rise { from { opacity: 0; transform: translateY(26px); } } @keyframes land { from { transform: translateY(46px); } }
+
+  /* ---------- things arrive as you scroll to them (motion.js adds the classes) ---------- */
+  .rv { opacity: 0; transform: translateY(28px); } .rv.in { opacity: 1; transform: none; transition: opacity .5s ease, transform .7s var(--ease); transition-delay: calc(var(--n, 0) * 55ms); }
+  .bars.grow i { animation: grow .7s var(--ease) backwards; transform-origin: bottom; animation-delay: calc(var(--n, 0) * 24ms); } @keyframes grow { from { transform: scaleY(0); } }
+  .split u { animation: fill .8s var(--ease) backwards; transform-origin: left; } @keyframes fill { from { transform: scaleX(0); } }
+
+  /* ---------- header and bar ---------- */
+  .nav-dot { transition: transform .45s var(--spring), width .3s var(--ease), opacity .2s; } .nav a[aria-current="page"] svg.i { animation: hop .45s var(--spring); } @keyframes hop { 40% { transform: translateY(-5px) scale(1.12); } }
+  .top, .top::after { transition: background-color .3s, opacity .3s; }
+  body[data-loading] .top::after { opacity: 1 !important; animation: weave .7s linear infinite; } @keyframes weave { to { background-position-x: 32px; } }          /* the woven band runs while a page loads */
+  #cart-btn.bump { animation: bump .5s var(--spring); } @keyframes bump { 35% { transform: scale(1.28) rotate(-9deg); } }
+  .toast:not(.hide) { animation: toast .45s var(--spring); } @keyframes toast { from { opacity: 0; transform: translate(-50%, 28px) scale(.9); } }
+  .act-bar { transition: transform .35s var(--ease), opacity .25s, visibility .25s; } .act-bar.away { transform: translateY(24px); opacity: 0; visibility: hidden; }
+  .btn.on svg.i { animation: beat .5s var(--spring); } @keyframes beat { 40% { transform: scale(1.5); } }
+  .step.done::before { animation: fill .6s var(--ease) backwards; transform-origin: left; }
+  .finder[open] .finder-in { animation: sheet .38s var(--ease); } .finder[open]::backdrop { animation: fade .25s; } @keyframes sheet { from { opacity: 0; transform: translateY(40px) scale(.98); } } @keyframes fade { from { opacity: 0; } }
+  .loading path { stroke-dasharray: 90; animation: draw 1.8s var(--ease) infinite alternate; } .loading svg { animation: none; } @keyframes draw { from { stroke-dashoffset: 90; } }
+
+  /* ---------- from one page to the next ---------- */
+  ::view-transition-old(root) { animation: leave .16s ease both; } ::view-transition-new(root) { animation: arrive .34s var(--ease) both; }
+  @keyframes leave { to { opacity: 0; } } @keyframes arrive { from { opacity: 0; transform: translateY(14px); } }
+  html[data-go="back"]::view-transition-new(root) { animation-name: arrive-back; } @keyframes arrive-back { from { opacity: 0; transform: translateY(-10px); } }
+  ::view-transition-group(picture) { animation-duration: .42s; animation-timing-function: var(--ease); z-index: 5; } ::view-transition-old(picture), ::view-transition-new(picture) { width: 100%; height: 100%; object-fit: cover; border-radius: 24px; overflow: clip; }
+  .top { view-transition-name: top; } .nav { view-transition-name: nav; } ::view-transition-group(top), ::view-transition-group(nav) { z-index: 9; }
+  /* day and night: the new sky opens out from the button */
+  html[data-go="theme"]::view-transition-old(root) { animation: none; z-index: 0; } html[data-go="theme"]::view-transition-new(root) { z-index: 1; animation: sky .75s var(--ease) both; }
+  html[data-go="theme"] :is(.top, .nav) { view-transition-name: none; }
+  @keyframes sky { from { clip-path: circle(0 at var(--sx, 90%) var(--sy, 30px)); } to { clip-path: circle(150% at var(--sx, 90%) var(--sy, 30px)); } }
+}
+@media (prefers-reduced-motion: reduce) { .drive.d1 { translate: 18vw; } .drive.d2 { translate: 44vw; } .drive.d3 { translate: 70vw; } .act-bar.away { visibility: hidden; } ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; } }
+.fly { position: fixed; z-index: 50; pointer-events: none; left: 0; top: 0; } .bit { position: fixed; z-index: 60; pointer-events: none; width: 13px; height: 13px; left: 0; top: 0; }

@@ -2,7 +2,7 @@
 // Uses only the anon key and the person's own session; every rule is enforced again on the server
 // (Supabase Auth, migration 0011 functions, tg-auth).
 // NOTE: written against the schema and supabase-js v2, not yet run against a live project.
-import { checkSignUp, checkEmail, checkPassword, checkName } from './auth.js?v=f549bbb948';
+import { checkSignUp, checkEmail, checkPassword, checkName } from './auth.js?v=d631b333cb';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const site = () => location.origin + location.pathname;        // where email links come back to

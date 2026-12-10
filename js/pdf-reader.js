@@ -2,7 +2,7 @@
 // every phone, including Telegram on Android, which cannot show a PDF in a frame.
 // Pages are drawn only as they scroll into view, so a long book does not use the phone's memory.
 // If PDF.js cannot load (no connection to the CDN), it falls back to the browser's own viewer.
-import { esc, getLang } from './i18n.js?v=f549bbb948';
+import { esc, getLang } from './i18n.js?v=d631b333cb';
 
 // PDF.js 3.11.174 (Apache-2.0), kept with the app so it comes from the same site and stays cached
 const LIB = new URL('../vendor/pdfjs/pdf.min.js', import.meta.url).href;

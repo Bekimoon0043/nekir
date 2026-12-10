@@ -1,10 +1,10 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=f549bbb948';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=f549bbb948';
-import { applyFilters } from './filters.js?v=f549bbb948';
-import { extendDemo } from './learn-demo.js?v=f549bbb948';
-import { extendShopDemo } from './shop-demo.js?v=f549bbb948';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=d631b333cb';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=d631b333cb';
+import { applyFilters } from './filters.js?v=d631b333cb';
+import { extendDemo } from './learn-demo.js?v=d631b333cb';
+import { extendShopDemo } from './shop-demo.js?v=d631b333cb';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();

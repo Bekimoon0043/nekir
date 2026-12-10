@@ -1,10 +1,10 @@
 // Behaviour of the "field of work" picker in the new-post form (markup: views.js fieldPicker).
 // Search across all 1,365 services in both languages, or browse sector → category → service.
 // The taxonomy (67 KB) is imported only when the picker is first used.
-import { getLang } from './i18n.js?v=f549bbb948';
+import { getLang } from './i18n.js?v=d631b333cb';
 
 let data = null;
-const load = async () => (data ??= (await import('./taxonomy.js?v=f549bbb948')).TAXONOMY);
+const load = async () => (data ??= (await import('./taxonomy.js?v=d631b333cb')).TAXONOMY);
 const label = ([en, am]) => (getLang() === 'en' ? en : am);
 const norm = s => String(s ?? '').toLowerCase().replace(/[\s'’.\-_,/&()]/g, '');
 
