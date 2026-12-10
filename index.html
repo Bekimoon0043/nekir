@@ -11,13 +11,14 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Noto+Sans+Ethiopic:wght@400;500;600;700&family=Noto+Serif+Ethiopic:wght@500;600&display=swap">
-  <link rel="stylesheet" href="css/nekir.css?v=dc72977ad1">
-  <link rel="stylesheet" href="css/learn.css?v=dc72977ad1">
-  <link rel="stylesheet" href="css/auth.css?v=dc72977ad1">
-  <link rel="stylesheet" href="css/day.css?v=dc72977ad1">
-  <link rel="stylesheet" href="css/shop.css?v=dc72977ad1">
-  <link rel="stylesheet" href="css/look.css?v=dc72977ad1">
-  <link rel="stylesheet" href="css/motion.css?v=dc72977ad1">
+  <link rel="stylesheet" href="css/nekir.css?v=8e891c8456">
+  <link rel="stylesheet" href="css/learn.css?v=8e891c8456">
+  <link rel="stylesheet" href="css/auth.css?v=8e891c8456">
+  <link rel="stylesheet" href="css/day.css?v=8e891c8456">
+  <link rel="stylesheet" href="css/shop.css?v=8e891c8456">
+  <link rel="stylesheet" href="css/admin.css?v=8e891c8456">
+  <link rel="stylesheet" href="css/look.css?v=8e891c8456">
+  <link rel="stylesheet" href="css/motion.css?v=8e891c8456">
   <script>
     // pick the theme before first paint: saved choice, else the phone's light/dark setting
     try {
@@ -26,43 +27,46 @@
       document.documentElement.dataset.theme = s || (matchMedia('(prefers-color-scheme: dark)').matches ? 'mahlet' : 'brana');
     } catch (e) {}
   </script>
-  <script src="js/config.js?v=dc72977ad1"></script>
-  <link rel="modulepreload" href="js/main.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/api.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/demo.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/categories.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/geo.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/filters.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/learn-demo.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/learn.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/pdf-reader.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/i18n.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/shop-demo.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/shop-core.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/learn-api.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/shop-api.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/auth-demo.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/auth.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/icons.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/auth-api.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/views.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/calendar.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/pics.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/places-store.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/taxonomy-sectors.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/day.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/saints.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/photos.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/shop.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/shop-text.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/till.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/receipt.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/post-fields.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/map.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/gov.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/field-picker.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/finder.js?v=dc72977ad1">
-  <link rel="modulepreload" href="js/motion.js?v=dc72977ad1">
+  <script src="js/config.js?v=8e891c8456"></script>
+  <link rel="modulepreload" href="js/main.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/api.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/demo.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/categories.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/geo.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/filters.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/learn-demo.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/learn.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/pdf-reader.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/i18n.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/shop-demo.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/shop-core.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/admin-demo.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/learn-api.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/shop-api.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/admin-api.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/auth-demo.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/auth.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/icons.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/auth-api.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/views.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/calendar.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/pics.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/places-store.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/taxonomy-sectors.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/day.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/saints.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/photos.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/shop.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/shop-text.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/till.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/receipt.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/report.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/post-fields.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/map.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/gov.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/field-picker.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/finder.js?v=8e891c8456">
+  <link rel="modulepreload" href="js/motion.js?v=8e891c8456">
 </head>
 <body>
   <div class="banner hide" id="demo-banner"><span data-t="demo"></span><button type="button" data-action="hide-demo" aria-label="Close">×</button></div>
@@ -83,6 +87,7 @@
       <a class="chip-btn" id="cart-btn" href="#/cart" aria-label="Cart" hidden><span data-icon="bag"></span><b></b></a>
       <button class="chip-btn" id="lang-btn" type="button" aria-label="Language">EN</button>
       <button class="chip-btn" id="theme-btn" type="button" aria-label="Day or night theme"></button>
+      <a class="chip-btn when-admin" href="#/admin" data-label="admin"><span data-icon="shield"></span></a>
       <a class="chip-btn wide when-in" href="#/inbox" data-label="inbox"><span data-icon="chat"></span></a>
       <a class="chip-btn wide when-in" href="#/deals" data-label="deals"><span data-icon="deals"></span></a>
       <a class="when-in wide" id="me-btn" href="#/me"></a>
@@ -90,6 +95,7 @@
       <a class="btn ghost inline when-out sign-link" href="#/signin?tab=login" data-t="signIn"></a>
       <a class="btn primary inline when-out wide" href="#/signin?tab=signup" data-t="createAccount"></a>
     </header>
+    <p id="blocked-bar" role="status" hidden></p>
     <a class="daybar" id="daybar" href="#/day"></a>
     <main id="view" aria-live="polite">
       <div class="loading" role="status">
@@ -102,6 +108,6 @@
   <div class="toast hide" id="toast" role="status"></div>
 
   <noscript><p style="padding:16px">Nekir needs JavaScript. You can also use the Telegram bot.</p></noscript>
-  <script type="module" src="js/main.js?v=dc72977ad1"></script>
+  <script type="module" src="js/main.js?v=8e891c8456"></script>
 </body>
 </html>

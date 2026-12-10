@@ -1,25 +1,26 @@
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=dc72977ad1';
-import { render } from './views.js?v=dc72977ad1';
-import { t, setLang, getLang, birr } from './i18n.js?v=dc72977ad1';
-import { mountMaps, setRoutePoint } from './map.js?v=dc72977ad1';
-import { icon, MARK } from './icons.js?v=dc72977ad1';
-import { dayInfo, formatEth } from './calendar.js?v=dc72977ad1';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=dc72977ad1';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=dc72977ad1';
-import { tierPrice } from './filters.js?v=dc72977ad1';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=dc72977ad1';
-import { loadGov, govAsPlaces } from './gov.js?v=dc72977ad1';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=dc72977ad1';
-import { catBySlug } from './categories.js?v=dc72977ad1';
-import { isWorkCat, postRules } from './views.js?v=dc72977ad1';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=dc72977ad1';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=dc72977ad1';
-import { specAttrs } from './post-fields.js?v=dc72977ad1';
-import { mountPdf } from './pdf-reader.js?v=dc72977ad1';
-import { bindShop, mountShop } from './shop.js?v=dc72977ad1';
-import { openFinder } from './finder.js?v=dc72977ad1';
-import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=dc72977ad1';
+import { createApi } from './api.js?v=8e891c8456';
+import { render } from './views.js?v=8e891c8456';
+import { t, setLang, getLang, birr } from './i18n.js?v=8e891c8456';
+import { mountMaps, setRoutePoint } from './map.js?v=8e891c8456';
+import { icon, MARK } from './icons.js?v=8e891c8456';
+import { dayInfo, formatEth } from './calendar.js?v=8e891c8456';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=8e891c8456';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=8e891c8456';
+import { tierPrice } from './filters.js?v=8e891c8456';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=8e891c8456';
+import { loadGov, govAsPlaces } from './gov.js?v=8e891c8456';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=8e891c8456';
+import { catBySlug } from './categories.js?v=8e891c8456';
+import { isWorkCat, postRules } from './views.js?v=8e891c8456';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=8e891c8456';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=8e891c8456';
+import { specAttrs } from './post-fields.js?v=8e891c8456';
+import { mountPdf } from './pdf-reader.js?v=8e891c8456';
+import { bindShop, mountShop } from './shop.js?v=8e891c8456';
+import { openFinder } from './finder.js?v=8e891c8456';
+import { sendReport, reasonText } from './report.js?v=8e891c8456';
+import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=8e891c8456';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -91,6 +92,9 @@ function showSharingBar() {
 async function showUser() {
   const me = await api.me().catch(() => null);
   document.body.dataset.user = me ? 'in' : 'out';
+  document.body.dataset.admin = me?.admin ? '1' : '';
+  $('#blocked-bar').hidden = !me?.blocked;
+  $('#blocked-bar').textContent = me?.blocked ? `${t('blockedYou')} ${reasonText(me.blocked)}` : '';
   $('#me-btn').innerHTML = me ? avatar(me, 40) : '';
   $('#me-btn').setAttribute('aria-label', me ? `${t('me')}: ${me.name}` : t('me'));
 }
@@ -159,6 +163,7 @@ async function route(soft = false) {
       if (soft) put(); else { await turn(view, html, put, { ...place, first }); if (token !== navToken) return; }
       const h1 = view.querySelector('h1')?.textContent?.trim();
       document.title = h1 && document.body.dataset.route !== 'home' ? `${h1} · Nekir` : 'Nekir';
+      for (const bar of view.querySelectorAll('.tabs')) { const on = bar.querySelector('[aria-current="true"]'); if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 24; }      // the chosen tab is never off-screen
       mountAuth(view, authCtx);
       mountPdf(view);
       mountShop(view);
@@ -225,7 +230,7 @@ const forms = {
     const photos = checkPhotos(f.photos?.files);
     const id = await api.createPost(o);
     const upWarn = (await afterCreatePost(api, id, f)) ?? (await uploadPhotos(api, id, photos));
-    if (upWarn) toast(upWarn, true); else toast(api.isDemo ? t('done') : t('posted'));
+    if (upWarn) toast(upWarn, true); else toast(t((await api.getPost(id))?.status === 'live' ? 'done' : 'posted'));
     go(`#/post/${id}`);
   },
 
@@ -303,7 +308,10 @@ const forms = {
     await api.requestVerification({ parish: f.parish.value, level: f.level.value, idType: f.idType.value, idLast4: f.idLast4.value.trim() });
     toast(t('requestSent')); go('#/me');
   },
+  report: f => sendReport(f, api),
+  admin: async f => (await import('./admin.js?v=8e891c8456')).adminDo(f, adminCtx),
 };
+const adminCtx = { get api() { return api; }, toast, go, route };
 
 // After a phone prompt, wait for the payment webhook to land, then refresh the deal screen.
 function pollDeal(id, tries = 24) {
@@ -465,6 +473,8 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
+  admin: async (_id, el) => (await import('./admin.js?v=8e891c8456')).adminDo(el, adminCtx),
+  'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };
 bindLearn(forms, actions, { get api() { return api; }, toast, go, route });   // books and e-learning
@@ -484,6 +494,7 @@ async function guarded(el, fn) {
   try { await fn(); }
   catch (e) {
     if (/^(sign in first|not signed in)$/.test(e?.message)) { go('#/signin?tab=login'); return; }      // done without an account: ask for one, then come back
+    if (e?.message === 'this account is blocked') { toast(t('blockedShort'), true); await showUser(); return; }
     console.error(e); toast(e?.message || t('errGeneric'), true);
   }
   finally { delete el.dataset.busy; if (btn) btn.disabled = false; }
@@ -578,7 +589,7 @@ async function start() {
   });
   $('#lang-btn').addEventListener('click', () => {
     const next = getLang() === 'en' ? 'am' : 'en';
-    store.set('nekir_lang', next); applyLang(next); route();
+    store.set('nekir_lang', next); applyLang(next); showUser(); route();
   });
   route();
   keepForOffline();

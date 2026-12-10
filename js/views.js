@@ -1,20 +1,21 @@
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=dc72977ad1';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=dc72977ad1';
-import { dayInfo, nextFeast } from './calendar.js?v=dc72977ad1';
-import { DOOR_PHOTO, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=dc72977ad1';
-import { icon, MARK } from './icons.js?v=dc72977ad1';
-import { loadPlaces } from './places-store.js?v=dc72977ad1';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=dc72977ad1';
-import { SECTORS } from './taxonomy-sectors.js?v=dc72977ad1';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=dc72977ad1';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=dc72977ad1';
-import { dayBanner, dayScreen } from './day.js?v=dc72977ad1';
-import { coverImg, gallery, photoField } from './photos.js?v=dc72977ad1';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=dc72977ad1';
-import { W as shopT } from './shop-text.js?v=dc72977ad1';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=dc72977ad1';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=8e891c8456';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=8e891c8456';
+import { dayInfo, nextFeast } from './calendar.js?v=8e891c8456';
+import { DOOR_PHOTO, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=8e891c8456';
+import { icon, MARK } from './icons.js?v=8e891c8456';
+import { loadPlaces } from './places-store.js?v=8e891c8456';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=8e891c8456';
+import { SECTORS } from './taxonomy-sectors.js?v=8e891c8456';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=8e891c8456';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=8e891c8456';
+import { dayBanner, dayScreen } from './day.js?v=8e891c8456';
+import { coverImg, gallery, photoField } from './photos.js?v=8e891c8456';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=8e891c8456';
+import { W as shopT } from './shop-text.js?v=8e891c8456';
+import { reportBox, reasonText } from './report.js?v=8e891c8456';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=8e891c8456';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -57,7 +58,7 @@ export function postCard(p) {
       ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}
       ${p.attrs?.condition ? `<span class="badge">${esc(t('cond_' + p.attrs.condition))}</span>` : ''}
       ${jobBadges(p)}${fieldBadge(p)}
-      ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}</span>` : ''}
+      ${p.status === 'closed' ? `<span class="badge danger">${esc(t('closedPost'))}</span>` : p.status === 'pending_review' ? `<span class="badge warn">${esc(t('waitsAdmin'))}</span>` : p.status === 'removed' ? `<span class="badge danger">${esc(t('takenDown'))}</span>` : ''}
     </div>
     ${specLine(p) ? `<div class="sub facts">${esc(specLine(p))}</div>` : ''}
     <div class="sub">${[pick(cat), p.city, when(p.created_at)].filter(Boolean).map(esc).join(' · ')}</div>
@@ -244,6 +245,11 @@ const closeForm = p => `<details class="card flat"><summary>${esc(t('markSold'))
     <select name="reason" aria-label="${esc(t('markSold'))}">${['sold_here', 'sold_elsewhere', 'filled', 'not_available'].map(r => `<option value="${r}">${esc(t('reason_' + r))}</option>`).join('')}</select>
     <button class="btn" type="submit">${esc(t('markSold'))}</button></form></details>`;
 
+// in the demo the visitor is also the admin: one tap to the other side
+const demoAdmin = api => (api.isDemo && api.samples ? `<p class="small muted">${esc(t('demoAdmin'))}</p><button class="btn inline" type="button" data-action="open-admin">${esc(t('openAdmin'))}</button>` : '');
+const reviewNote = (p, api) => (p.status === 'pending_review' ? `<div class="card flat stack"><b>${esc(t('waitsAdmin'))}</b>${p.mine ? `<p>${esc(t('waitsAdmin2'))}</p>${demoAdmin(api)}` : ''}</div>`
+  : p.status === 'removed' ? `<div class="card flat stack"><b class="warn-text">${esc(t(p.mine && p.review_note ? 'takenDown2' : 'takenDown'))}</b>${p.review_note ? `<p>${esc(reasonText(p.review_note))}</p>` : ''}</div>` : '');
+
 export async function post(api, id) {
   const [p, me] = await Promise.all([api.getPost(id), api.me()]);
   if (!p) return notFound();
@@ -284,6 +290,7 @@ export async function post(api, id) {
           ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}${p.closes_at ? ' · ' + esc(dateTime(p.closes_at)) : ''}</span>` : ''}
           ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}</div>
         <h1>${esc(p.title)}</h1>
+        ${reviewNote(p, api)}
         <div class="row between big-price">${priceOf(p)}${p.negotiable && p.price_min != null ? `<span class="small muted">${esc(t('negotiable'))}</span>` : ''}</div>
         ${typical}
         <div class="row wrap small muted">
@@ -295,6 +302,7 @@ export async function post(api, id) {
         <div class="row wrap">
           ${me && !p.mine ? `<button class="btn inline ${p.saved ? 'on' : ''}" type="button" data-action="fav" data-id="${esc(p.id)}" aria-pressed="${p.saved ? 'true' : 'false'}">${icon('heart')} ${esc(t(p.saved ? 'saved2' : 'save'))}</button>` : ''}
           <button class="btn ghost inline" type="button" data-action="share-text" data-text="${esc(shareText)}" data-link="post/${esc(p.id)}">${icon('share')} ${esc(t('share'))}</button>
+          ${me?.admin && !p.mine ? `<a class="btn ghost inline" href="#/admin/people?id=${esc(p.author.id)}">${icon('shield')} ${esc(t('admin'))}</a>` : ''}
         </div>
         <a class="card flat row seller" href="#/page/${esc(p.author.id)}"><span class="avatar" aria-hidden="true">${esc([...String(p.author.name ?? '?')][0])}</span>
           <div class="grow"><b>${esc(p.author.name)}</b>
@@ -307,7 +315,7 @@ export async function post(api, id) {
         ${p.body ? `<p class="post-body">${esc(p.body)}</p>` : ''}
         ${specTable(p)}${calculator(p)}${slots}
         ${await postExtras(api, p, me)}
-        ${p.mine ? action : safetyCard()}
+        ${p.mine ? action : safetyCard() + reportBox('post', p.id)}
       </div>
     </div>
     ${similar.length ? `<section class="stack"><h2 class="rubric">${esc(t('similar'))}</h2>${postList(similar, '', true)}</section>` : ''}
@@ -563,7 +571,7 @@ export async function deal(api, id) {
           <label>${esc(t('comment'))}<textarea name="comment" maxlength="500"></textarea></label>
           <button class="btn primary" type="submit">${esc(t('send'))}</button></form>`;
   } else if (d.status === 'disputed') {
-    body = `<div class="card flat stack"><p>${esc(t('st_disputed'))}</p><p class="small muted">${esc(t('disputeHint'))}</p></div>`;
+    body = `<div class="card flat stack"><p>${esc(t('st_disputed'))}</p><p class="small muted">${esc(d.dispute?.reason === 'account_blocked' ? reasonText(d.dispute.reason) : t('disputeHint'))}</p></div>`;
   }
 
   return `<div class="stack-lg">
@@ -572,7 +580,7 @@ export async function deal(api, id) {
       <h1>${esc(d.title)}</h1>
       <div class="row between"><a class="muted" href="#/page/${esc(d.other.id)}">${esc(d.other.name)} →</a>${d.amount != null ? `<span class="price">${esc(birr(d.amount))}</span>` : ''}</div>
     </div>
-    ${steps}${body}
+    ${steps}${d.dispute?.outcome ? `<div class="card flat stack"><b>${esc(t('disputeDone'))}: ${esc(t('do_' + d.dispute.outcome))}${d.dispute.refund_amount ? ` (${esc(birr(d.dispute.refund_amount))})` : ''}</b>${d.dispute.resolution_note ? `<p>${esc(d.dispute.resolution_note)}</p>` : ''}</div>` : ''}${body}
     ${deliveryButton(d)}
     ${trackingBlock(d, api.sharing)}
   </div>`;
@@ -606,14 +614,15 @@ export async function me(api) {
   const m = await api.me();
   if (!m) return signIn(api);
   const mine = await api.listPosts({ authorId: m.id });
-  return `<div class="stack-lg" ${m.pendingVerification && api.isDemo ? 'data-refresh="2000"' : ''}>
+  return `<div class="stack-lg">
     <div class="card stack">
       <div class="row between">${profileHeader(m)}${verifiedBadge(m)}</div>
       ${m.level ? `<p class="small muted">${esc(t('verifiedBy'))} ${esc(pick(m.parish))}</p>`
-        : `<p class="muted">${esc(m.pendingVerification ? t(api.isDemo ? 'pendingDemo' : 'pending') : t('notVerifiedWhy'))}</p>
-           ${m.pendingVerification ? '' : `<a class="btn primary" href="#/verify">${esc(t('getVerified'))}</a>`}`}
+        : m.pendingVerification ? `<p>${esc(t('pendingAdmin'))}</p>${demoAdmin(api)}`
+        : `${m.refused ? `<p class="warn-text">${esc(t('refusedWhy'))} ${esc(m.refused === true ? '' : reasonText(m.refused))}</p>` : ''}<p class="muted">${esc(t('notVerifiedWhy'))}</p>
+           <a class="btn primary" href="#/verify">${esc(t('getVerified'))}</a>`}
     </div>
-    <nav class="menu" aria-label="${esc(t('me'))}">${[['#/myshop', 'shop', shopT('myShop')], ['#/orders', 'box', shopT('myOrders')], ['#/saved', 'heart', t('savedItems')], ['#/drive', 'steer', t('driverMode')], ['#/page/' + m.id, 'user', t('myPage')], ['#/account', 'shield', authT('account')]]
+    <nav class="menu" aria-label="${esc(t('me'))}">${[...(m.admin ? [['#/admin', 'shield', t('admin')]] : []), ['#/myshop', 'shop', shopT('myShop')], ['#/orders', 'box', shopT('myOrders')], ['#/saved', 'heart', t('savedItems')], ['#/drive', 'steer', t('driverMode')], ['#/page/' + m.id, 'user', t('myPage')], ['#/account', 'shield', authT('account')]]
       .map(([href, a, label]) => `<a href="${esc(href)}">${icon(a)}<b>${esc(label)}</b></a>`).join('')}</nav>
     <section class="stack"><h2 class="rubric">${esc(t('myPosts'))}</h2>${postList(mine, empty(t('nothing'), emptyCta('#/new', t('newPost')), 'plus'))}</section>
     <div class="row wrap">${m.level && m.level !== 'organisation' ? `<a class="btn ghost inline" href="#/verify">${esc(t('level'))} ↑</a>` : ''}
@@ -622,7 +631,7 @@ export async function me(api) {
 }
 
 export async function page(api, id) {
-  const p = await api.getPage(id);
+  const [p, me] = await Promise.all([api.getPage(id), api.me()]);
   if (!p) return notFound();
   return `<div class="stack-lg">
     ${backLink()}
@@ -635,6 +644,7 @@ export async function page(api, id) {
     <section class="stack"><h2 class="rubric">${esc(t('reviews'))}</h2>${(p.reviewList ?? []).length ? p.reviewList.map(r =>
       `<div class="card flat"><div class="row between"><span class="stars">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}</span><span class="small muted">${esc(when(r.at))}</span></div>
         ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}</div>`).join('') : empty(t('nothing'))}</section>
+    ${me?.id === p.id ? '' : reportBox('person', p.id)}
   </div>`;
 }
 
@@ -1047,7 +1057,11 @@ export async function render(path, q, api) {
     case 'saved':   return { html: await savedScreen(api), tab: 'me' };
     case 'page':    return { html: await page(api, arg), tab: 'me' };
     case 'verify':  return { html: await verify(api), tab: 'me' };
-    case 'credits': return { html: (await import('./credits.js?v=dc72977ad1')).creditsScreen(), tab: 'home' };
+    case 'admin': {                                         // for anyone else there is no such page
+      const m = await api.me();
+      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=8e891c8456')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
+    }
+    case 'credits': return { html: (await import('./credits.js?v=8e891c8456')).creditsScreen(), tab: 'home' };
     case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };
   }

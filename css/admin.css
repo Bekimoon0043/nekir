@@ -1,0 +1,43 @@
+/* The admin page. Colours and type come from look.css. */
+body[data-route="admin"] #view > * { max-width: none; }
+.admin { display: grid; gap: 20px; min-width: 0; } .adm-main { min-width: 0; }
+.adm-nav .tab { display: inline-flex; align-items: center; gap: 8px; flex: none; min-height: 44px; } .adm-nav svg.i { width: 18px; height: 18px; }
+.adm-n { min-width: 22px; padding: 0 6px; border-radius: 99px; background: var(--rubric); color: var(--on-rubric); font-size: .78rem; line-height: 22px; text-align: center; }
+.when-admin { display: none !important; } body[data-admin="1"] .when-admin { display: inline-flex !important; }
+
+.adm-wait { display: grid; gap: 10px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.adm-wait a { position: relative; display: grid; gap: 4px; align-content: start; padding: 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--muted); }
+.adm-wait b { font-size: 2rem; line-height: 1.1; } .adm-wait span { font-size: .9rem; line-height: 1.4; } .adm-wait svg.i { position: absolute; top: 18px; right: 16px; width: 20px; height: 20px; }
+.adm-wait .hot { color: var(--text); border-color: var(--text); } .adm-wait a:hover { background: var(--surface-2); }
+
+.adm-list { border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); } .adm-list > * + * { border-top: 1px solid var(--line); }
+.adm-row, .adm-item { display: flex; align-items: center; gap: 12px; padding: 12px 14px; min-width: 0; } .adm-item { align-items: flex-start; flex-wrap: wrap; } .adm-item > .grow { flex: 1 1 200px; min-width: 0; }
+.adm-row:hover { background: var(--surface-2); } .adm-row .grow, .adm-right .grow, .adm-log .grow { display: grid; min-width: 0; overflow-wrap: anywhere; } .adm-row > svg.i { flex: none; width: 18px; height: 18px; color: var(--muted); }
+.adm-badges { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; max-width: 45%; } .adm-list .avatar { flex: none; }
+.adm-pic { flex: none; width: 72px; height: 72px; border-radius: 12px; overflow: hidden; background: var(--surface-2); display: grid; place-items: center; } .adm-pic img { width: 100%; height: 100%; object-fit: cover; }
+.stack-s { display: grid; gap: 4px; } .stack-s p { margin: 0; } .adm-body { white-space: pre-line; } .adm-item .title { font-weight: 600; overflow-wrap: anywhere; }
+.adm-acts { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; flex: 1 1 100%; } .adm-acts .btn, .adm-right .btn { min-height: 44px; }
+
+/* a "no" opens a small form with the reason */
+.adm-no { display: contents; } .adm-no > summary { list-style: none; cursor: pointer; } .adm-no > summary::-webkit-details-marker { display: none; }
+.adm-no:not([open]) > :not(summary) { display: none; } .adm-no[open] { display: block; flex: 1 1 100%; } .adm-no[open] > summary { margin-bottom: 10px; } .btn.danger { border-color: var(--danger); color: var(--danger); } button.btn.danger[type="submit"] { background: var(--danger); color: var(--bg); }
+
+.adm-who { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; } .adm-who .avatar { width: 56px; height: 56px; font-size: 1.4rem; } .adm-who h1 { margin: 0 0 6px; font-size: 1.7rem; }
+.adm-alert { display: grid; gap: 2px; margin: 0; padding: 12px 16px; border: 1px solid var(--danger); border-radius: var(--radius); color: var(--danger); }
+.adm-cols { display: grid; gap: 24px; align-items: start; } .adm-cols > * { min-width: 0; }
+.adm-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px 20px; margin: 0; } .adm-facts dt { color: var(--muted); font-size: .84rem; } .adm-facts dd { margin: 0; font-weight: 500; overflow-wrap: anywhere; }
+.adm-right { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); } .adm-right .grow { flex: 1 1 150px; }
+.adm-badge { display: grid; gap: 12px; } .adm-quote { margin: 0; padding: 4px 0 4px 16px; border-left: 2px solid var(--gold-bright); }
+.adm-log { list-style: none; margin: 0; padding: 0; } .adm-log.card { padding: 4px 18px; } .adm-log li { display: flex; gap: 12px; align-items: baseline; padding: 10px 0; } .adm-log li + li { border-top: 1px solid var(--line); } .adm-log time { flex: none; } .adm-log b { font-weight: 600; } .adm-log .grow { display: block; } .adm-log small { display: block; }
+.adm-check input { width: 22px; height: 22px; min-height: 0; flex: none; } form:not(:has([value="split"]:checked)) .only-split { display: none; }
+
+.report summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; list-style: none; } .report summary::-webkit-details-marker { display: none; }
+#blocked-bar { display: flex; gap: 8px; justify-content: center; padding: 10px 16px; background: var(--danger); color: var(--bg); font-size: .92rem; text-align: center; } #blocked-bar[hidden] { display: none; }
+
+@media (max-width: 699px) { .adm-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 4px 12px; } .adm-row .avatar, .adm-row > svg.i { grid-row: 1 / 3; } .adm-row > svg.i { grid-column: 3; } .adm-badges { grid-area: 2 / 2; justify-content: flex-start; max-width: none; } }
+@media (min-width: 700px) { .adm-wait { grid-template-columns: repeat(4, minmax(0, 1fr)); } .adm-acts { flex: 0 1 auto; justify-content: flex-end; max-width: 340px; } .adm-item { flex-wrap: nowrap; } .adm-no[open] { min-width: 280px; } }
+@media (min-width: 960px) {
+  .admin { grid-template-columns: 210px minmax(0, 1fr); gap: 48px; align-items: start; }
+  .adm-nav { position: sticky; top: 92px; flex-direction: column; overflow: visible; gap: 2px; } .adm-nav .tab { border-color: transparent; border-radius: 12px; padding-inline: 14px; } .adm-nav .tab span { flex: 1; }
+  .adm-cols { grid-template-columns: minmax(0, 1.5fr) minmax(300px, 1fr); } .adm-control { position: sticky; top: 92px; }
+}

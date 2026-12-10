@@ -1,16 +1,17 @@
 // Shops: storefronts, one cart for many shops, orders, and the owner's side (reports, products, codes,
 // customers, staff, cash). The counter till is in till.js; the rules are in shop-core.js.
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang } from './i18n.js?v=dc72977ad1';
-import { icon } from './icons.js?v=dc72977ad1';
-import { emptyIcon, noPhoto, small } from './pics.js?v=dc72977ad1';
-import { CATEGORIES, catBySlug } from './categories.js?v=dc72977ad1';
-import { toEthiopian, formatEth } from './calendar.js?v=dc72977ad1';
-import { shrink, checkPhotos } from './photos.js?v=dc72977ad1';
-import { W, sayError } from './shop-text.js?v=dc72977ad1';
-import { tillScreen, bindTill } from './till.js?v=dc72977ad1';
-import { receipt } from './receipt.js?v=dc72977ad1';
-import * as core from './shop-core.js?v=dc72977ad1';
+import { esc, birr, when, pick, getLang } from './i18n.js?v=8e891c8456';
+import { icon } from './icons.js?v=8e891c8456';
+import { emptyIcon, noPhoto, small } from './pics.js?v=8e891c8456';
+import { CATEGORIES, catBySlug } from './categories.js?v=8e891c8456';
+import { toEthiopian, formatEth } from './calendar.js?v=8e891c8456';
+import { shrink, checkPhotos } from './photos.js?v=8e891c8456';
+import { W, sayError } from './shop-text.js?v=8e891c8456';
+import { tillScreen, bindTill } from './till.js?v=8e891c8456';
+import { receipt } from './receipt.js?v=8e891c8456';
+import { reportBox } from './report.js?v=8e891c8456';
+import * as core from './shop-core.js?v=8e891c8456';
 
 // ---------- the cart lives on the phone ----------
 const CART = 'nekir_cart';
@@ -86,12 +87,12 @@ async function shopScreen(api, handle) {
   return `<div class="stack-lg storefront" ${tint(s)}>${back('#/shops')}
     <header class="shop-head"><span class="sign big" aria-hidden="true">${esc([...s.name][0])}</span><div class="grow"><h1>${esc(s.name)}</h1>${s.tagline ? `<p>${esc(s.tagline)}</p>` : ''}
       <p class="small muted">${[s.level ? '✓ ' + W('verified') : '', s.area, s.city].filter(Boolean).map(esc).join(' · ')}</p></div></header>
-    ${s.open ? '' : `<p class="banner">${esc(W('onlyYou'))}</p>`}
+    ${s.suspended ? `<p class="banner">${esc(W('suspended'))}</p>` : s.open ? '' : `<p class="banner">${esc(W('onlyYou'))}</p>`}
     <div class="row wrap"><span class="small muted ships">${esc(ships)}</span>
       ${s.phone ? `<a class="btn inline" href="tel:${esc(s.phone)}">${icon('phone')} ${esc(W('call'))}</a>` : ''}
       <button class="btn inline" type="button" data-action="share-text" data-text="${esc(s.name)}" data-link="shop/${esc(s.handle)}">${icon('share')} ${esc(W('share'))}</button>
       ${s.mine ? `<a class="btn primary inline" href="#/myshop">${esc(W('myShop'))}</a>` : ''}</div>
-    ${s.products.length ? `<div class="pgrid">${s.products.map(p => productCard(p)).join('')}</div>` : empty(W('noProducts'))}</div>`;
+    ${s.products.length ? `<div class="pgrid">${s.products.map(p => productCard(p)).join('')}</div>` : empty(W('noProducts'))}${s.mine ? '' : reportBox('shop', s.id)}</div>`;
 }
 
 async function itemScreen(api, id) {
@@ -210,6 +211,7 @@ async function myShopScreen(api, sub, q) {
   const n = d.orders.filter(o => o.channel === 'online' && !['done', 'cancelled'].includes(o.status)).length;
   const body = { '': overview, orders: shopOrders, products: sub === 'product' ? productForm : products, codes, customers, cash, staff, settings: (_a, x) => shopForm(x.shop) }[tab[0]];
   return `<div class="stack-lg myshop" ${tint(d.shop)}><div class="row between"><div class="grow"><h1>${esc(d.shop.name)}</h1><a class="small muted" href="#/shop/${esc(d.shop.handle)}">${esc(W('visit'))} →</a></div><a class="btn primary inline" href="#/till">${icon('till')} ${esc(W('till'))}</a></div>
+    ${d.shop.suspended ? `<p class="banner">${esc(W('suspended'))}</p>` : ''}
     <nav class="tabs" aria-label="${esc(W('myShop'))}">${TABS.filter(x => may(d, x[2])).map(([k, w]) => `<a class="tab" aria-current="${tab[0] === k}" href="#/myshop${k ? '/' + k : ''}">${esc(W(w))}${k === 'orders' && n ? ` (${n})` : ''}</a>`).join('')}</nav>
     ${body(api, d, q)}</div>`;
 }

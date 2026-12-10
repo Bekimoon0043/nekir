@@ -4,7 +4,7 @@
 //
 // Each account sits in its own person in demo.js (demo.takeSeat), so what one person posts, saves or sells is theirs.
 // Nobody is signed in on the first visit: browsing is open, and doing something needs an account.
-import { checkSignUp, checkEmail, checkPassword, checkName, A } from './auth.js?v=dc72977ad1';
+import { checkSignUp, checkEmail, checkPassword, checkName, A } from './auth.js?v=8e891c8456';
 
 const ACCOUNTS = 'nekir_demo_accounts_v1', WORLD = 'nekir_demo_world_v1';
 const fail = msg => { throw new Error(msg); };
@@ -17,6 +17,7 @@ export const SAMPLES = [
   { id: 'u-selam', email: 'selam@nekir.example', name: 'ሰላም ገብሬ', am: 'ገዢ እና ግራፊክ ዲዛይነር', en: 'Buyer and graphic designer' },
   { id: 'u-yonas', email: 'yonas@nekir.example', name: 'ዮናስ በቀለ', am: 'የንዋየ ቅድሳት ሱቅ ባለቤት', en: 'Runs a church goods shop' },
   { id: 'u-kidus', email: 'kidus@nekir.example', name: 'ቅዱስ ትሬዲንግ', am: 'ድርጅት — ጅምላ እና ጨረታ', en: 'Company: wholesale and tenders' },
+  { id: 'u-admin', email: 'admin@nekir.example', name: 'የNekir አስተዳዳሪ', am: 'አስተዳዳሪ — ሁሉንም ያጸድቃል፣ ይቆጣጠራል', en: 'Admin: approves and controls everything', admin: true },
 ];
 
 // ---------- passwords ----------
@@ -42,7 +43,7 @@ async function passwordOk(a, password) {
 // doing any of these needs an account, and changes something worth keeping
 const DOING = ['createPost', 'addPhoto', 'removePhoto', 'toggleFavorite', 'markClosed', 'respond', 'acceptResponse', 'declineResponse', 'pay', 'confirmReceipt', 'handover',
   'openDispute', 'review', 'requestVerification', 'savePlace', 'addVehicle', 'goOnline', 'requestTrip', 'cancelTrip', 'rateTrip', 'enrol', 'markDone', 'reportFile', 'attachFile',
-  'addLesson', 'editLesson', 'deleteLesson', 'reorderLessons'];
+  'addLesson', 'editLesson', 'deleteLesson', 'reorderLessons', 'report'];
 
 function browserStorage() { try { return globalThis.localStorage ?? null; } catch { return null; } }
 
@@ -66,7 +67,7 @@ export function extendDemo(demo, { storage = browserStorage() } = {}) {
     if (!write(WORLD, w)) write(WORLD, { ...w, posts: w.posts.map(p => ({ ...p, photos: [] })) });
   };
   demo.changed = () => setTimeout(saveWorld, 0);
-  if (storage) { demo.keepPhotos = typeof FileReader !== 'undefined'; demo.autoApprove = true; try { demo.restore(read(WORLD)); } catch (e) { console.warn('saved demo data not used', e); } }
+  if (storage) { demo.keepPhotos = typeof FileReader !== 'undefined'; demo.startRules({ auto_approve_posts: false }); try { demo.restore(read(WORLD)); } catch (e) { console.warn('saved demo data not used', e); } }
   const sit = a => {
     current = a;
     const p = demo.takeSeat(a && { id: a.id, name: a.name ?? '' });
@@ -75,6 +76,7 @@ export function extendDemo(demo, { storage = browserStorage() } = {}) {
   };
   sit(accounts.find(a => a.id === kept?.current) ?? null);
 
+  demo.contactOf = pid => { const a = accounts.find(x => x.id === pid); return a && { email: a.email, username: a.username, city: a.city }; };      // for the admin page
   const methods = a => [a.telegramId ? 'telegram' : null, a.email ? 'email' : null].filter(Boolean);
   const view = a => ({ avatar: a.avatar, username: a.telegramId ? a.username : null, telegramLinked: !!a.telegramId, sample: !!a.sample,
     methods: methods(a), email: a.email, pendingEmail: a.pendingEmail, city: a.city, locale: a.locale ?? 'am',
@@ -88,7 +90,7 @@ export function extendDemo(demo, { storage = browserStorage() } = {}) {
     const fn = demo[name];
     if (typeof fn !== 'function') continue;
     demo[name] = async function (...args) {
-      signedIn();
+      signedIn(); if ((await baseMe()).blocked) fail('this account is blocked');
       const out = await fn.apply(demo, args);
       saveWorld(); setTimeout(saveWorld, 300);              // the sample person on the other side answers a moment later
       return out;

@@ -1,10 +1,11 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=dc72977ad1';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=dc72977ad1';
-import { applyFilters } from './filters.js?v=dc72977ad1';
-import { extendDemo } from './learn-demo.js?v=dc72977ad1';
-import { extendShopDemo } from './shop-demo.js?v=dc72977ad1';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=8e891c8456';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=8e891c8456';
+import { applyFilters } from './filters.js?v=8e891c8456';
+import { extendDemo } from './learn-demo.js?v=8e891c8456';
+import { extendShopDemo } from './shop-demo.js?v=8e891c8456';
+import { extendAdminDemo } from './admin-demo.js?v=8e891c8456';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -22,6 +23,11 @@ const people = {
   kidus:  { id: 'u-kidus',  name: 'ቅዱስ ትሬዲንግ',      level: 'organisation', parish: P2, rating: 4.7, reviews: 58, deals: 120 },
   parish: { id: 'u-parish', name: P1.am,              level: 'organisation', parish: P1, rating: null, reviews: 0, deals: 8 },
   yonas:  { id: 'u-yonas',  name: 'ዮናስ በቀለ',        level: 'seller',       parish: P1, rating: 4.5, reviews: 9,  deals: 14 },
+  admin:  { id: 'u-admin',  name: 'የNekir አስተዳዳሪ',   level: 'member',       parish: P1, rating: null, reviews: 0, deals: 0, admin: true },
+  helen:  { id: 'u-helen',  name: 'ሄለን ከበደ',        level: null, parish: null, rating: null, reviews: 0, deals: 0, joined: ago(6) },       // these two wait for an admin's yes
+  samuel: { id: 'u-samuel', name: 'ሳሙኤል ደሳለኝ',      level: null, parish: null, rating: null, reviews: 0, deals: 0, joined: ago(30) },
+  tola:   { id: 'u-tola',   name: 'ናሙና ሻጭ',         level: 'seller', parish: P2, rating: null, reviews: 0, deals: 0, joined: ago(50) },
+  stopped: { id: 'u-stopped', name: 'ናሙና — የታገደ',   level: 'seller', parish: P2, rating: null, reviews: 0, deals: 1, joined: ago(200) },
   mfi:    { id: 'u-mfi',    name: 'ናሙና ማይክሮፋይናንስ',  level: 'organisation', parish: P2, rating: null, reviews: 0, deals: 0 },
 };
 const GUEST = { id: 'u-guest', name: '', level: null, parish: null, rating: null, reviews: 0, deals: 0 };
@@ -139,21 +145,20 @@ const priceRows = [
 ].map(([category, item, unit, latest_price, median_7d, market]) =>
   ({ category, item, unit, latest_price, median_7d, market, observed_on: new Date().toISOString().slice(0, 10) }));
 
-const FEE = 4.5, LIMIT = 75000;
+// what an admin can change on #/admin/settings
+const rules = { auto_approve_posts: true, protected_fee_pct: 4.5, protected_limit_etb: 75000, auto_release_days: 7 };
 const fail = m => { throw new Error(m); };
 const view = p => ({ ...p, mine: p.author.id === ME.id });
 const other = th => (th.author.id === ME.id ? th.responder : th.author);
 const rank = { member: 1, seller: 2, organisation: 3 };
 
-// each person's parish verification. The sample people are verified; a new account starts without, asks on #/verify,
-// and in the app (not in the tests) the sample parish says yes after a few seconds so the rest can be tried.
-const vers = Object.fromEntries(Object.values(people).map(p => [p.id, { status: 'approved', level: p.level, parish: p.parish }]));
-const APPROVE_MS = 6000;
-function ver() {
-  const v = vers[ME.id] ??= { status: 'none', level: null, parish: null };
-  if (v.status === 'pending' && demo.autoApprove && Date.now() - v.at > APPROVE_MS) { v.status = 'approved'; ME.level = v.level; ME.parish = v.parish; demo.changed?.(); }
-  return v;
-}
+// each person's verification. The sample people are verified; a new account starts without, asks on #/verify,
+// and waits until an admin says yes on #/admin (admin-demo.js).
+const vers = Object.fromEntries(Object.values(people).map(p => [p.id, { status: p.level ? 'approved' : 'none', level: p.level, parish: p.parish }]));
+const ver = () => (vers[ME.id] ??= { status: 'none', level: null, parish: null });
+// someone blocked, or without a badge, is not shown to others: not their posts, shop, place or vehicle
+const shown = who => !who.blocked && !!who.level;
+const canSee = p => p.author.id === ME.id || !!ME.admin || (['live', 'closed'].includes(p.status) && shown(p.author));
 
 // ---------- map sample data (invented) ----------
 const place = (owner, o) => ({ id: id('pl'), owner_id: owner.id, kind: 'business', verified_level: owner.level, avg_rating: owner.rating,
@@ -292,7 +297,7 @@ export const demo = {
   },
   // driver side
   async myVehicles() { return myVehicles(); },
-  async amCourier() { return ['u-me', 'u-dawit'].includes(ME.id); },          // on the Nekir delivery team, to show how it looks
+  async amCourier() { return !!ME.courier; },
   async addVehicle(v) {
     if (!v.plate || v.plate.length < 3) fail('plate number is too short');
     if (myVehicles().some(x => x.plate === v.plate)) fail('that plate is already registered');
@@ -351,17 +356,17 @@ export const demo = {
   },
 
   async mapPlaces({ category, mine } = {}) {
-    let out = places;
+    let out = places.filter(p => { const o = person(p.owner_id); return p.owner_id === ME.id || !o || shown(o); });
     if (mine) out = out.filter(p => p.owner_id === ME.id);
     if (category) out = out.filter(p => p.category === category || catBySlug[p.category]?.parent === category);
     return out;
   },
   async mapChurches() {
-    return PARISHES.map(p => ({ id: p.id, name_am: p.am, name_en: p.en, city: p.city, lat: p.lat, lng: p.lng, is_active: true,
+    return PARISHES.filter(p => p.lat && p.active !== false).map(p => ({ id: p.id, name_am: p.am, name_en: p.en, city: p.city, lat: p.lat, lng: p.lng, is_active: true,
                                 pickup_am: 'የሰንበት ት/ቤት ቢሮ', pickup_en: 'Sunday school office' }));
   },
   async liveVehicles() {
-    const list = routes.map((r, i) => ({ profile_id: r.who.id + '-v', mode: 'public', post_id: posts.find(p => p.category === r.category)?.id ?? null,
+    const list = routes.filter(r => shown(r.who)).map((r, i) => ({ profile_id: r.who.id + '-v', mode: 'public', post_id: posts.find(p => p.category === r.category)?.id ?? null,
       title: r.title, category: r.category, display_name: r.who.name, speed_kmh: 22 + i * 7, updated_at: new Date().toISOString(),
       ...along(r.pts, 240 + i * 60, i * 50) }));
     if (driver.pos && driver.mode) list.push({ profile_id: ME.id + '-drv', mode: 'online', title: ME.name, display_name: ME.name,
@@ -408,18 +413,19 @@ export const demo = {
   },
   async reportPosition(pos) { myPosition = { ...pos, updated_at: new Date().toISOString() }; if (driver.mode) driver.pos = { lat: pos.lat, lng: pos.lng }; return true; },
   async stopSharing() { myPosition = null; return true; },
-  async me() { return { id: ME.id, name: ME.name, level: ver().status === 'approved' ? ver().level : null, parish: ME.parish, pendingVerification: ver().status === 'pending' }; },
+  async me() { return { id: ME.id, name: ME.name, level: ver().status === 'approved' ? ver().level : null, parish: ME.parish, pendingVerification: ver().status === 'pending',
+    refused: ver().status === 'rejected' ? ver().reason || true : null, admin: !!ME.admin, blocked: ME.blocked?.reason ?? null }; },
   async signIn() { return true; },
   async signOut() { return true; },
-  async parishes() { return PARISHES; },
+  async parishes() { return PARISHES.filter(p => p.active !== false); },
 
   async listPosts({ door, direction, category, q, authorId, limit = 40, filters = null, ids = null } = {}) {
-    let out = posts.filter(p => p.status === 'live' || p.author.id === ME.id);
+    let out = posts.filter(p => p.author.id === ME.id || (p.status === 'live' && shown(p.author)));
     if (door) out = out.filter(p => catBySlug[p.category].door === door);
     if (direction) out = out.filter(p => p.direction === direction);
     if (category) out = out.filter(p => p.category === category || catBySlug[p.category].parent === category);
     if (authorId) out = out.filter(p => p.author.id === authorId);
-    if (ids) out = posts.filter(p => ids.includes(p.id) && p.status !== 'removed');
+    if (ids) out = posts.filter(p => ids.includes(p.id) && ['live', 'closed'].includes(p.status) && canSee(p));
     if (q) { const s = q.toLowerCase(); out = out.filter(p => (p.title + ' ' + p.body).toLowerCase().includes(s)); }
     out = out.sort((a, b) => (b.boosted - a.boosted) || b.created_at.localeCompare(a.created_at));
     return (filters ? applyFilters(out, filters) : out).slice(0, limit).map(view);
@@ -427,7 +433,7 @@ export const demo = {
 
   async getPost(pid) {
     const p = posts.find(x => x.id === pid);
-    if (!p) return null;
+    if (!p || !canSee(p)) return null;
     const v = view(p);
     v.saved = favorites().has(p.id);
     v.typical = priceRows.find(r => r.category === p.category) ?? null;
@@ -467,7 +473,7 @@ export const demo = {
       category: o.category, direction: o.direction, title: o.title.trim(), body: o.body ?? '', h: 0,
       price_min: o.price_min ?? null, quantity: o.quantity ?? null, unit: o.unit || null, min_order: o.min_order ?? null,
       price_tiers: o.price_tiers ?? null, attrs: o.attrs ?? {}, mode: o.mode === 'rent' ? 'rent' : 'sell', sealed: !!o.sealed, closes_at: o.closes_at ?? null, city: o.city || 'Addis Ababa',
-      slots: (o.slots ?? []).map(s => ({ id: id('s'), booked: 0, ...s })), status: 'live',   // the demo skips review
+      slots: (o.slots ?? []).map(s => ({ id: id('s'), booked: 0, ...s })), status: rules.auto_approve_posts ? 'live' : 'pending_review',
     });
     posts.unshift(p);
     return p.id;
@@ -485,6 +491,7 @@ export const demo = {
 
   async respond({ post: pid, thread: tid, type = 'message', amount = null, quantity = null, note = '', slot = null }) {
     const p = posts.find(x => x.id === pid) ?? fail('post not found');
+    if (p.author.id !== ME.id && (p.status !== 'live' || !shown(p.author)) && !threads.some(x => x.post === p && x.responder.id === ME.id)) fail('this post is closed');
     let th;
     if (p.author.id === ME.id) {
       th = threads.find(x => x.id === tid) ?? fail('choose which conversation to reply in');
@@ -550,7 +557,7 @@ export const demo = {
       .sort((a, b) => b.created_at.localeCompare(a.created_at)).map(dealView);
   },
   async getDeal(did) {
-    const d = deals.find(x => x.id === did);
+    const d = deals.find(x => x.id === did && [x.payer.id, x.provider.id].includes(ME.id));
     if (!d) return null;
     const tr = trips.find(x => x.deal_id === did && ['requested', 'accepted', 'arrived', 'in_progress', 'completed'].includes(advance(x).status));
     return { ...dealView(d), trip: tr ? { id: tr.id, status: tr.status, vehicle_class: tr.vehicle_class } : null };
@@ -559,6 +566,7 @@ export const demo = {
   async pay(did) {
     const d = deals.find(x => x.id === did) ?? fail('deal not found');
     if (d.payer.id !== ME.id || d.payment_mode !== 'protected' || d.status !== 'agreed') fail('this deal is not awaiting payment');
+    if (d.provider.blocked) fail('this seller is blocked, do not pay them');
     d.status = 'paid'; d.code = String(Math.floor(100000 + Math.random() * 900000));
     return { mode: 'demo' };
   },
@@ -578,7 +586,7 @@ export const demo = {
   async openDispute(did, reason) {
     const d = deals.find(x => x.id === did) ?? fail('deal not found');
     if (d.status !== 'paid') fail('a dispute can be opened only while the payment is held');
-    d.status = 'disputed'; d.dispute = { status: 'open', reason }; return true;
+    d.status = 'disputed'; d.dispute = { id: id('ds'), status: 'open', reason, opened_by: ME.id, created_at: new Date().toISOString() }; return true;
   },
   async review(did, rating) {
     const d = deals.find(x => x.id === did) ?? fail('deal not found');
@@ -592,7 +600,7 @@ export const demo = {
 
   async getPage(pid) {
     const person = Object.values(people).find(x => x.id === pid);
-    if (!person) return null;
+    if (!person || (person.blocked && !ME.admin && person.id !== ME.id)) return null;
     return { ...person, level: person.id === ME.id ? (await this.me()).level : person.level,
              posts: (await this.listPosts({ authorId: pid })),
              reviewList: person.reviews ? [
@@ -600,9 +608,10 @@ export const demo = {
                { rating: 4, comment: 'ጥሩ ነው።', role: 'provider', at: ago(300) }] : [] };
   },
 
-  async requestVerification({ parish, level, idLast4 }) {
+  async requestVerification({ parish, level, idType, idLast4 }) {
     if (level !== 'member' && !(idLast4 && idLast4.length >= 4)) fail('an ID type and its last 4 characters are required for this level');
-    ver(); vers[ME.id] = { status: 'pending', level, parish: PARISHES.find(p => p.id === parish) ?? P1, at: Date.now() };
+    ver(); vers[ME.id] = { status: 'pending', level, parish: PARISHES.find(p => p.id === parish) ?? P1, at: Date.now(),
+      idType: level === 'member' ? null : idType ?? null, idLast4: level === 'member' ? null : String(idLast4).slice(-4) };
     return true;
   },
 };
@@ -614,16 +623,17 @@ const person = pid => Object.values(people).find(x => x.id === pid);
 const samplePeople = new Set(Object.values(people).map(p => p.id));
 const sampleOf = {};                                     // a sample post as it was, to see what changed
 demo.takeSeat = p => {
-  if (p && !person(p.id)) people[p.id] = { ...GUEST, ...p };
+  if (p && !person(p.id)) people[p.id] = { ...GUEST, joined: new Date().toISOString(), ...p };
   ME = p ? person(p.id) : GUEST;
   driver = { mode: null, vehicle_id: null, trip_id: null, pos: null }; myPosition = null; demo.sharing = null;
   return ME;
 };
 demo.dump = () => ({
   people: Object.values(people).filter(p => !samplePeople.has(p.id)),
-  vers: Object.fromEntries(Object.entries(vers).filter(([k, v]) => !samplePeople.has(k) && v.status !== 'none')),
+  vers: Object.fromEntries(Object.entries(vers).filter(([k, v]) => (v.changed || !samplePeople.has(k)) && v.status !== 'none')),
+  admin: demo.adminDump(),
   posts: posts.filter(p => !sampleOf[p.id]).map(p => ({ ...p, author: p.author.id })),
-  touched: posts.filter(p => sampleOf[p.id] && sampleOf[p.id] !== [p.status, p.quantity].join()).map(p => ({ id: p.id, title: p.title, status: p.status, quantity: p.quantity })),
+  touched: posts.filter(p => sampleOf[p.id] && sampleOf[p.id] !== [p.status, p.quantity].join()).map(p => ({ id: p.id, title: p.title, status: p.status, quantity: p.quantity, review_note: p.review_note ?? null })),
   threads: threads.map(h => ({ id: h.id, post: h.post.id, title: h.post.title, responder: h.responder.id, last_at: h.last_at })),
   responses: responses.map(r => ({ ...r, thread: r.thread.id, sender: r.sender.id })),
   deals: deals.map(d => ({ ...d, response: d.response.id, post: d.post.id, payer: d.payer.id, provider: d.provider.id })),
@@ -635,17 +645,19 @@ demo.restore = w => {
   if (!w || !Array.isArray(w.threads)) return;
   for (const p of w.people ?? []) if (!person(p.id)) people[p.id] = p;
   Object.assign(vers, w.vers);
+  for (const [k, v] of Object.entries(w.vers ?? {})) { const p = person(k); if (p && v.changed) { p.level = v.status === 'approved' ? v.level : null; p.parish = v.parish ?? p.parish; } }
   for (const p of [...(w.posts ?? [])].reverse()) if (person(p.author) && catBySlug[p.category] && !posts.some(x => x.id === p.id)) posts.unshift({ ...p, author: person(p.author) });
-  for (const c of w.touched ?? []) { const p = posts.find(x => x.id === c.id && x.title === c.title); if (p) { p.status = c.status; p.quantity = c.quantity; } }
+  for (const c of w.touched ?? []) { const p = posts.find(x => x.id === c.id && x.title === c.title); if (p) { p.status = c.status; p.quantity = c.quantity; p.review_note = c.review_note ?? null; } }
   const th = w.threads.map(h => { const p = posts.find(x => x.id === h.post && x.title === h.title), who = person(h.responder); return p && who && { id: h.id, post: p, author: p.author, responder: who, last_at: h.last_at }; }).filter(Boolean);
   threads.push(...th.filter(h => !threads.some(x => x.id === h.id)));
   for (const r of w.responses ?? []) {
     const h = threads.find(x => x.id === r.thread), who = person(r.sender), had = responses.find(x => x.id === r.id);
     if (had) had.status = r.status; else if (h && who) { responses.push({ ...r, thread: h, sender: who }); if (r.created_at > h.last_at) h.last_at = r.created_at; }
   }
-  for (const d of w.deals ?? []) { const r = responses.find(x => x.id === d.response), p = posts.find(x => x.id === d.post); if (r && p && person(d.payer) && person(d.provider)) deals.push({ ...d, response: r, post: p, payer: person(d.payer), provider: person(d.provider) }); }
+  for (const d of w.deals ?? []) { const was = deals.find(x => x.id === d.id); if (was) { was.status = d.status; was.dispute = d.dispute; continue; } const r = responses.find(x => x.id === d.response), p = posts.find(x => x.id === d.post); if (r && p && person(d.payer) && person(d.provider)) deals.push({ ...d, response: r, post: p, payer: person(d.payer), provider: person(d.provider) }); }
   for (const [k, v] of Object.entries(w.saved ?? {})) saved[k] = new Set(v);
   Object.assign(reviewsBy, w.reviews); vehicles.push(...(w.vehicles ?? [])); places.push(...(w.places ?? []));
+  demo.adminRestore(w.admin);
 };
 
 function acceptInternal(r, actor) {
@@ -658,7 +670,7 @@ function acceptInternal(r, actor) {
   const payer = p.direction === 'offer' ? th.responder : th.author;
   const qty = r.quantity ?? 1;
   const amount = r.amount ?? (p.price_min != null ? p.price_min * qty : null);
-  const mode = ['work', 'finance'].includes(p.kind) || !amount ? 'none' : amount > LIMIT ? 'direct' : 'protected';
+  const mode = ['work', 'finance'].includes(p.kind) || !amount ? 'none' : amount > rules.protected_limit_etb ? 'direct' : 'protected';
   if (r.slot) {
     const s = p.slots.find(x => x.id === r.slot);
     if (s.booked + qty > s.capacity) fail('not enough places left');
@@ -670,7 +682,7 @@ function acceptInternal(r, actor) {
   }
   r.status = 'accepted';
   const d = { id: id('d'), response: r, post: p, payer, provider, kind: p.kind, amount, quantity: qty,
-              platform_fee: mode === 'protected' ? Math.round(amount * FEE) / 100 : 0, payment_mode: mode,
+              platform_fee: mode === 'protected' ? Math.round(amount * rules.protected_fee_pct) / 100 : 0, payment_mode: mode,
               status: 'agreed', created_at: new Date().toISOString(), code: null, dispute: null };
   deals.push(d);
   return d.id;
@@ -689,5 +701,8 @@ function dealView(d) {
 // books and e-learning (web/js/learn-demo.js)
 extendDemo(demo, { posts, deals, people, get ME() { return ME; }, post, fail, id });
 extendShopDemo(demo);
+extendAdminDemo(demo, { posts, people, vers, deals, rules, get ME() { return ME; }, post, addThread, addResponse, id, ago, fail });
+people.me.courier = people.dawit.courier = true;                      // on the Nekir delivery team, to show how it looks
+demo.hides = pid => { const p = person(pid); return !!p && !shown(p); };
 for (const p of posts) sampleOf[p.id] = [p.status, p.quantity].join();
 seeded = true;

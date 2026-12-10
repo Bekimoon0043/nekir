@@ -1,13 +1,14 @@
 // Data layer. With no Supabase settings in config.js the app runs on sample data (demo.js);
 // otherwise it talks to Supabase. Both expose the same functions, so the screens do not care which.
 // NOTE: the Supabase half has been written against the schema but not yet run against a live project.
-import { demo } from './demo.js?v=dc72977ad1';
-import { CATEGORIES, catBySlug } from './categories.js?v=dc72977ad1';
-import { applyFilters } from './filters.js?v=dc72977ad1';
-import { extendApi } from './learn-api.js?v=dc72977ad1';
-import { extendShopApi } from './shop-api.js?v=dc72977ad1';
-import { extendDemo as extendAuthDemo } from './auth-demo.js?v=dc72977ad1';
-import { extendApi as extendAuthApi } from './auth-api.js?v=dc72977ad1';
+import { demo } from './demo.js?v=8e891c8456';
+import { CATEGORIES, catBySlug } from './categories.js?v=8e891c8456';
+import { applyFilters } from './filters.js?v=8e891c8456';
+import { extendApi } from './learn-api.js?v=8e891c8456';
+import { extendShopApi } from './shop-api.js?v=8e891c8456';
+import { extendAdminApi } from './admin-api.js?v=8e891c8456';
+import { extendDemo as extendAuthDemo } from './auth-demo.js?v=8e891c8456';
+import { extendApi as extendAuthApi } from './auth-api.js?v=8e891c8456';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
@@ -38,7 +39,7 @@ function supabaseApi(sb) {
   }
   const unknown = id => ({ id, name: '—', level: null, rating: null, reviews: 0, parish: null });
 
-  const POST_COLS = 'id, title, body, direction, kind, category, price_min, negotiable, quantity, unit, min_order, price_tiers, attrs, mode, sealed, closes_at, city, boosted_until, status, created_at, author_id, photos';
+  const POST_COLS = 'id, title, body, direction, kind, category, price_min, negotiable, quantity, unit, min_order, price_tiers, attrs, mode, sealed, closes_at, city, boosted_until, status, review_note, created_at, author_id, photos';
   const photoUrl = path => sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
   async function shapePosts(rows, me) {
     const who = await people(rows.map(r => r.author_id));
@@ -55,7 +56,7 @@ function supabaseApi(sb) {
       people([otherId]),
       role === 'payer' ? sb.from('handover_codes').select('code').eq('deal_id', d.id).maybeSingle().then(must) : null,
       sb.from('reviews').select('deal_id').eq('deal_id', d.id).eq('author_id', me).maybeSingle().then(must),
-      sb.from('disputes').select('status, outcome, reason').eq('deal_id', d.id).maybeSingle().then(must),
+      sb.from('disputes').select('status, outcome, reason, refund_amount, resolution_note').eq('deal_id', d.id).maybeSingle().then(must),
       d.pickup_node_id ? sb.from('pickup_nodes').select('label_am, label_en').eq('id', d.pickup_node_id).maybeSingle().then(must) : null,
       sb.from('posts').select('pages(delivers)').eq('id', d.post_id).maybeSingle().then(must),
     ]);
@@ -76,7 +77,7 @@ function supabaseApi(sb) {
     return true;
   }
 
-  return extendShopApi(extendAuthApi(extendApi({
+  return extendAdminApi(extendShopApi(extendAuthApi(extendApi({
     isDemo: false,
     botUsername: cfg.botUsername ?? '',
     parishes,
@@ -85,11 +86,12 @@ function supabaseApi(sb) {
       const id = await uid();
       if (!id) return null;
       const [p, level, pend, ps] = await Promise.all([
-        sb.from('profiles').select('display_name, home_parish_id, locale').eq('id', id).maybeSingle().then(must),
+        sb.from('profiles').select('display_name, home_parish_id, locale, is_platform_admin, blocked_at, blocked_reason').eq('id', id).maybeSingle().then(must),
         rpc('my_level'),
-        sb.from('verifications').select('id').eq('profile_id', id).eq('status', 'pending').limit(1).then(must),
+        sb.from('verifications').select('status, reject_reason').eq('profile_id', id).order('created_at', { ascending: false }).limit(5).then(must),
         parishes()]);
-      return { id, name: p?.display_name ?? '', level, locale: p?.locale, pendingVerification: pend.length > 0,
+      return { id, name: p?.display_name ?? '', level, locale: p?.locale, pendingVerification: pend.some(v => v.status === 'pending'),
+               refused: pend[0]?.status === 'rejected' ? pend[0].reject_reason || true : null, admin: !!p?.is_platform_admin, blocked: p?.blocked_at ? p.blocked_reason ?? '—' : null,
                parish: ps.find(x => x.id === p?.home_parish_id) ?? null };
     },
     signIn: code => exchange({ code }),
@@ -99,7 +101,7 @@ function supabaseApi(sb) {
     async listPosts({ door, direction, category, q, authorId, limit = 40, filters = null, ids = null } = {}) {
       const me = await uid();
       let query = sb.from('posts').select(POST_COLS);
-      query = authorId && authorId === me ? query.eq('author_id', me).neq('status', 'removed') : query.eq('status', 'live');
+      query = authorId && authorId === me ? query.eq('author_id', me) : query.eq('status', 'live');
       if (authorId && authorId !== me) query = query.eq('author_id', authorId);
       if (direction) query = query.eq('direction', direction);
       if (category) query = query.in('category', [category, ...CATEGORIES.filter(c => c.parent === category).map(c => c.slug)]);
@@ -331,7 +333,7 @@ function supabaseApi(sb) {
 
     requestVerification: ({ parish, level, idType, idLast4 }) =>
       rpc('request_verification', { p_parish: parish, p_level: level, p_id_type: level === 'member' ? null : idType, p_id_last4: level === 'member' ? null : idLast4 }),
-  }, { sb, rpc, must, uid }), { sb, rpc, must, uid, exchange }), { sb, rpc, uid });
+  }, { sb, rpc, must, uid }), { sb, rpc, must, uid, exchange }), { sb, rpc, uid }), { sb, rpc, parishesChanged: () => { parishCache = null; } });
 }
 
 export { catBySlug };

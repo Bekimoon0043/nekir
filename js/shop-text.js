@@ -1,5 +1,5 @@
 // Words for the shop screens: Amharic first, English second. Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=dc72977ad1';
+import { getLang } from './i18n.js?v=8e891c8456';
 const S = {
   shops: ['ሱቆች', 'Shops'], shopsHint: ['በደብርዎ የታወቁ ሰዎች ሱቆች', 'Shops run by people your parish knows'], findShop: ['ሱቅ ወይም እቃ ፈልግ', 'Find a shop or a product'],
   noShops: ['ምንም ሱቅ አልተገኘም', 'No shop found'], seeAll: ['ሁሉንም', 'See all'], fromShops: ['ከሱቆች', 'From the shops'], products: ['እቃዎች', 'Products'],
@@ -7,7 +7,7 @@ const S = {
   myShop: ['ሱቄ', 'My shop'], myOrders: ['ትእዛዞቼ', 'My orders'], visit: ['ሱቁን ይመልከቱ', 'View shop'], items: ['እቃ', 'items'], verified: ['የተረጋገጠ', 'Verified'],
   out: ['አልቋል', 'Sold out'], left: ['ቀርቷል', 'left'], add: ['ጨምር', 'Add'], addToCart: ['ወደ ቅርጫት ጨምር', 'Add to cart'], inCart: ['በቅርጫት', 'In cart'], added: ['ወደ ቅርጫት ተጨምሯል', 'Added to cart'],
   noProducts: ['ገና እቃ የለም', 'No products yet'], call: ['ይደውሉ', 'Call'], share: ['አጋራ', 'Share'], deliversFor: ['ማድረስ', 'Delivery'], free: ['ነጻ', 'free'], freeFrom: ['ነጻ ማድረስ ከ', 'free delivery from'], pickupAt: ['ከሱቁ መውሰድ', 'Pickup'],
-  shopClosed: ['ሱቁ አሁን ዝግ ነው', 'This shop is closed now'], onlyYou: ['ሱቁ ዝግ ስለሆነ የሚያዩት እርስዎ ብቻ ነዎት።', 'The shop is closed, so only you can see it.'], moreFrom: ['ተጨማሪ ከ', 'More from'],
+  shopClosed: ['ሱቁ አሁን ዝግ ነው', 'This shop is closed now'], suspended: ['ይህን ሱቅ አስተዳዳሪ ዘግቶታል። ገዢዎች አያዩትም።', 'An admin closed this shop. Buyers cannot see it.'], onlyYou: ['ሱቁ ዝግ ስለሆነ የሚያዩት እርስዎ ብቻ ነዎት።', 'The shop is closed, so only you can see it.'], moreFrom: ['ተጨማሪ ከ', 'More from'],
   // cart
   cart: ['ቅርጫት', 'Cart'], cartEmpty: ['ቅርጫትዎ ባዶ ነው', 'Your cart is empty'], browseShops: ['ሱቆችን ይመልከቱ', 'Browse shops'], qty: ['ብዛት', 'Quantity'], remove: ['አውጣ', 'Remove'],
   delivery: ['ይድረስልኝ', 'Deliver to me'], pickup: ['ራሴ እወስዳለሁ', 'I will pick up'], promo: ['የቅናሽ ኮድ', 'Discount code'], apply: ['ተጠቀም', 'Apply'],

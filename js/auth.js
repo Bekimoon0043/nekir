@@ -14,8 +14,8 @@
 //   completeProfile({name,city,locale})   updateProfile({display_name?,city?,locale?,use_telegram_name?})
 //   linkTelegram({code})   linkTelegramWidget(user)   addEmailLogin(email, password)   authReady()
 //   me() -> {..., account: {avatar, username, telegramLinked, methods[], email, pendingEmail, city, locale, nameSource, needsProfile}}
-import { esc, getLang } from './i18n.js?v=dc72977ad1';
-import { icon } from './icons.js?v=dc72977ad1';
+import { esc, getLang } from './i18n.js?v=8e891c8456';
+import { icon } from './icons.js?v=8e891c8456';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {
@@ -331,7 +331,9 @@ export function takeNext() {
 async function afterSignIn(ctx) {
   const me = await ctx.api.me();
   ctx.signedIn?.(me);
-  ctx.go(me?.account?.needsProfile ? '#/welcome' : takeNext() ?? '#/');
+  if (me?.account?.needsProfile) return ctx.go('#/welcome');
+  const next = takeNext() ?? '#/';
+  ctx.go(me?.admin && next === '#/' ? '#/admin' : next);
 }
 
 export const authForms = {

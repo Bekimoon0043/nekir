@@ -12,7 +12,7 @@
 //     fail,    // fail(message) throws an Error
 //     id,      // id(prefix) -> a new unique id
 //   }
-import { learnKind, checkFile } from './learn.js?v=dc72977ad1';
+import { learnKind, checkFile } from './learn.js?v=8e891c8456';
 
 const PAID = ['paid', 'delivered', 'settled'];
 
@@ -81,7 +81,7 @@ export function extendDemo(demo, helpers) {
 
   const raw = pid => posts.find(p => p.id === pid) ?? null;
   const mine = p => p.author?.id === me();
-  const visible = p => !!p && (mine(p) || p.status === 'live' || p.status === 'closed');
+  const visible = p => !!p && (mine(p) || !p.author?.blocked) && (mine(p) || p.status === 'live' || p.status === 'closed');
   const free = p => !(Number(p.price_min) > 0);
   const paid = p => deals.some(d => (d.post === p || d.post?.id === p.id) && d.payer?.id === me()
                                    && d.payment_mode === 'protected' && PAID.includes(d.status));
@@ -154,7 +154,7 @@ export function extendDemo(demo, helpers) {
       return {
         kind, free: free(p), signed_in: me() !== 'u-guest', can_edit: edit, can_read: read, enrolled: isEnrolled,
         completed_at: enrolments.get(pid)?.completed_at ?? null,
-        reported: !!book && reports.some(r => r.file_id === book.id),
+        reported: !!book && reports.some(r => r.file_id === book.id && r.reporter_id === me()),
         book: book ? { id: book.id, name: book.name, size: book.size, mime: book.mime, blocked: book.blocked } : null,
         cover: cover && (!cover.blocked || edit) ? { id: cover.id } : null,
         lessons: ordered(pid).map(l => ({ id: l.id, position: l.position, title: l.title, kind: l.kind, minutes: l.minutes ?? 0,
@@ -186,10 +186,14 @@ export function extendDemo(demo, helpers) {
       if (!f || !visible(raw(f.post_id))) fail('file not found');
       const r = String(reason ?? '').trim();
       if (r.length < 3 || r.length > 1000) fail('say briefly why (3 to 1000 characters)');
-      if (reports.some(x => x.file_id === fid)) fail('you have already reported this file');
-      reports.push({ id: id('rep'), file_id: fid, reason: r, created_at: new Date().toISOString() });
+      if (reports.some(x => x.file_id === fid && x.reporter_id === me())) fail('you have already reported this file');
+      reports.push({ id: id('rep'), file_id: fid, reporter_id: me(), status: 'open', reason: r, created_at: new Date().toISOString() });
       return reports[reports.length - 1].id;
     },
+
+    // for the admin page
+    fileReports: () => reports.map(r => ({ id: r.id, post: raw(files.get(r.file_id).post_id), note: r.reason, reporter_id: r.reporter_id, status: r.status, created_at: r.created_at })),
+    decideFileReport(rid, right) { const r = reports.find(x => x.id === rid); r.status = right ? 'upheld' : 'dismissed'; if (right) files.get(r.file_id).blocked = true; },
 
     async enrol(pid) {
       const p = raw(pid);

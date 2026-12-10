@@ -1,7 +1,7 @@
 // Demo version of the shop functions. Same rules as supabase/migrations/0014_shops.sql, in simplified form.
 // Unlike the rest of the demo it is kept in this browser (localStorage), so a shop someone sets up while
 // trying the app is still there after a reload. Nothing leaves the phone.
-import { handleOk, phoneKey, orderTotals, tillTotals, pointsFor, promoProblem, codeKey, nextSteps, canCancel, expectedCash, uuid, r2 } from './shop-core.js?v=dc72977ad1';
+import { handleOk, phoneKey, orderTotals, tillTotals, pointsFor, promoProblem, codeKey, nextSteps, canCancel, expectedCash, uuid, r2 } from './shop-core.js?v=8e891c8456';
 
 const KEY = 'nekir_demo_shops_v1';
 const ago = h => new Date(Date.now() - h * 3600e3).toISOString();
@@ -95,11 +95,12 @@ export function extendShopDemo(demo, { storage = globalThis.localStorage } = {})
   };
   // photos can fill the browser's small store; the demo then simply forgets on reload
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(S)); } catch { /* full or private mode */ } };
-  const meOr = async () => (await demo.me()) ?? fail('sign in first');
+  const meOr = async () => { const me = (await demo.me()) ?? fail('sign in first'); if (me.blocked) fail('this account is blocked'); return me; };
   const shopBy = h => load().shops.find(x => x.handle === h);
   const shopName = p => ({ ...p, shop_name: shopBy(p.shop)?.name ?? '' });
   const pub = p => { const { cost, sku, low_at, published, archived, ...o } = shopName(p); return clone(o); };
   const shown = p => p.published && !p.archived;
+  const openShop = s => !!s && s.open && !s.suspended && !demo.hides?.(s.owner_id);      // closed by its owner, by an admin, or with its owner's badge
   const own = async () => { const me = await meOr(); return load().shops.find(x => x.owner_id === me.id) ?? fail('you have no shop'); };
   const ownOrder = async id => { const sh = await own(); return load().orders.find(o => o.id === id && o.shop === sh.handle) ?? fail('order not found'); };
   const brief = h => { const s = shopBy(h) ?? {}; return { handle: s.handle, name: s.name, phone: s.phone, pay_note: s.pay_note, area: s.area, city: s.city }; };
@@ -135,20 +136,20 @@ export function extendShopDemo(demo, { storage = globalThis.localStorage } = {})
   return Object.assign(demo, {
     async shops(q = '') {
       const k = q.trim().toLowerCase();
-      return load().shops.filter(s => s.open && (!k || [s.name, s.tagline, s.area, s.city].join(' ').toLowerCase().includes(k))).map(s => {
+      return load().shops.filter(s => openShop(s) && (!k || [s.name, s.tagline, s.area, s.city].join(' ').toLowerCase().includes(k))).map(s => {
         const ps = S.products.filter(p => p.shop === s.handle && shown(p));
         return clone({ ...s, count: ps.length, photos: ps.filter(p => p.photo).slice(0, 3).map(p => p.photo) });
       });
     },
     async shopView(handle) {
       const s = shopBy(String(handle).toLowerCase()), me = await demo.me();
-      if (!s || (!s.open && s.owner_id !== me?.id)) return null;
+      if (!s || (!openShop(s) && s.owner_id !== me?.id)) return null;
       const ps = S.products.filter(p => p.shop === s.handle && shown(p)).map(pub);
       return clone({ ...s, mine: s.owner_id === me?.id, products: [...ps.filter(p => p.stock !== 0), ...ps.filter(p => p.stock === 0)] });
     },
     async shopProducts({ q = '', ids = null, limit = 12 } = {}) {
       const k = q.trim().toLowerCase();
-      return load().products.filter(p => shown(p) && shopBy(p.shop)?.open && (ids ? ids.includes(p.id) : p.stock == null || p.stock > 0)
+      return load().products.filter(p => shown(p) && openShop(shopBy(p.shop)) && (ids ? ids.includes(p.id) : p.stock == null || p.stock > 0)
         && (!k || `${p.name} ${p.description}`.toLowerCase().includes(k))).slice(0, ids ? 100 : limit).map(pub);
     },
     async checkPromo(handle, code, subtotal) {
@@ -158,7 +159,7 @@ export function extendShopDemo(demo, { storage = globalThis.localStorage } = {})
     async placeOrder(p) {
       const me = await meOr(), s = shopBy(p.shop);
       const twice = load().orders.find(o => o.client_id === p.client_id); if (twice) return twice.id;
-      if (!s?.open) fail('this shop is closed');
+      if (!openShop(s)) fail('this shop is closed');
       if (s.owner_id === me.id) fail('this is your own shop');
       const phone = phoneKey(p.phone); if (!phone) fail('enter a valid phone number');
       if ((p.name ?? '').trim().length < 2) fail('enter your name');
@@ -221,11 +222,21 @@ export function extendShopDemo(demo, { storage = globalThis.localStorage } = {})
       let s = S.shops.find(x => x.owner_id === me.id);
       if (!s) { s = { ...SHOP, id: uuid(), owner_id: me.id, level: me.level, created_at: new Date().toISOString() }; S.shops.unshift(s); }
       const old = s.handle;
-      Object.assign(s, p, { handle, name: p.name.trim(), phone: phoneKey(p.phone), delivery_fee: num(p.delivery_fee) ?? 0, free_over: num(p.free_over), points_per_100: num(p.points_per_100) ?? 0, point_value: num(p.point_value) || 1 });
+      Object.assign(s, p, { suspended: !!s.suspended, handle, name: p.name.trim(), phone: phoneKey(p.phone), delivery_fee: num(p.delivery_fee) ?? 0, free_over: num(p.free_over), points_per_100: num(p.points_per_100) ?? 0, point_value: num(p.point_value) || 1 });
       if (old && old !== handle) for (const k of ['products', 'orders', 'promos', 'customers', 'counts', 'staff']) for (const x of S[k]) if (x.shop === old) x.shop = handle;
       S.mine = handle; save();
       return handle;
     },
+    // for the admin page
+    allShops() {
+      const recent = o => o.status === 'done' && Date.now() - new Date(o.created_at) < 30 * 864e5;
+      return load().shops.map(s => {
+        const os = S.orders.filter(o => o.shop === s.handle && recent(o));
+        return clone({ id: s.id, handle: s.handle, name: s.name, area: s.area, city: s.city, phone: s.phone, open: s.open, suspended: !!s.suspended, owner_id: s.owner_id, created_at: s.created_at,
+          products: S.products.filter(p => p.shop === s.handle && shown(p)).length, orders: os.length, sales: r2(os.reduce((n, o) => n + o.total, 0)) });
+      });
+    },
+    suspendShop(id, on) { const s = load().shops.find(x => x.id === id); if (s) { s.suspended = on; save(); } return s; },
     async sampleShop() { const me = await meOr(); load(); sampleShop(S, me); save(); },
     async resetShops() { S = seed(); save(); },
     async saveProduct(p, photo = null) {
