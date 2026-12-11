@@ -2,7 +2,7 @@
 // a course needs a duration, a loan an interest rate. The new-post form shows the group that fits
 // the chosen category; the answers are stored in posts.attrs.spec and shown on the post and its card.
 // Pure strings and data: safe to use in tests.
-import { esc, getLang } from './i18n.js?v=bd0c925d6e';
+import { esc, getLang } from './i18n.js?v=d2f97340b9';
 
 const en = () => getLang() === 'en';
 export const say = pair => (pair ? pair[en() ? 1 : 0] : '');

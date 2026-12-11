@@ -5,17 +5,16 @@
   /* ---------- touch and hover ---------- */
   .btn, .chip-btn, .tab, .padd, .quick a, .menu a, .links a, .go, .find-big, .stepper button, .samples button { transition: transform .25s var(--ease), background-color .2s, color .2s, border-color .2s; }
   :is(.btn, .chip-btn, .tab, .padd, .stepper button):active { transform: scale(.97); transition-duration: .08s; }
-  .pic img, .cover img, .disc svg, .go svg, .section-head a svg { transition: transform .6s var(--ease); }
+  .pic img, .cover img, .btn.cta svg.i, .go svg, .section-head a svg { transition: transform .6s var(--ease); }
   @media (hover: hover) {
     .listing:hover .pic img, .front:hover .cover img { transform: scale(1.04); }
-    .btn.cta:hover .disc svg, .door:hover .go svg, .section-head a:hover svg { transform: translateX(3px); }
+    .btn.cta:hover svg.i, .door:hover .go svg, .section-head a:hover svg { transform: translateX(3px); }
   }
 
   /* ---------- the first page ---------- */
   .first .hero-in > *, .first .stage, .first .float { animation: rise .8s var(--ease) backwards; } .first .hero-in .lead { animation-delay: .12s; } .first .hero-in .find-big { animation-delay: .2s; } .first .hero-in .cta-row { animation-delay: .28s; } .first .stage { animation-delay: .2s; } .first .float.f1 { animation-delay: .7s; } .first .float.f2 { animation-delay: .85s; }
   .first .hero h1 { animation: none; } .hero h1 .w { animation: word .9s var(--ease) backwards; animation-delay: calc(var(--n) * 70ms); }
-  .first .hero h1 em::after { animation: underline .7s .75s var(--ease) backwards; transform-origin: left; }
-  @keyframes rise { from { opacity: 0; transform: translateY(22px); } } @keyframes underline { from { transform: scaleX(0); } } @keyframes word { from { opacity: 0; transform: translateY(.5em) rotate(3deg); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(22px); } } @keyframes word { from { opacity: 0; transform: translateY(.5em) rotate(3deg); } }
   /* the photo wall drifts, the middle column the other way; the ticker runs; both stop under the pointer */
   .mosaic-col > div { animation: drift 46s linear infinite; } .mosaic-col:nth-child(2) > div { animation-direction: reverse; animation-duration: 58s; } .mosaic-col:nth-child(3) > div { animation-duration: 52s; }
   @keyframes drift { to { transform: translateY(calc(-50% - 5px)); } }

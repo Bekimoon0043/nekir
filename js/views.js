@@ -1,21 +1,21 @@
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=bd0c925d6e';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=bd0c925d6e';
-import { dayInfo, nextFeast } from './calendar.js?v=bd0c925d6e';
-import { DOOR_PHOTO, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=bd0c925d6e';
-import { icon, MARK } from './icons.js?v=bd0c925d6e';
-import { loadPlaces } from './places-store.js?v=bd0c925d6e';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=bd0c925d6e';
-import { SECTORS } from './taxonomy-sectors.js?v=bd0c925d6e';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=bd0c925d6e';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=bd0c925d6e';
-import { dayBanner, dayScreen } from './day.js?v=bd0c925d6e';
-import { coverImg, gallery, photoField } from './photos.js?v=bd0c925d6e';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=bd0c925d6e';
-import { W as shopT } from './shop-text.js?v=bd0c925d6e';
-import { reportBox, reasonText } from './report.js?v=bd0c925d6e';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=bd0c925d6e';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=d2f97340b9';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=d2f97340b9';
+import { dayInfo, nextFeast } from './calendar.js?v=d2f97340b9';
+import { DOOR_PHOTO, CAT_PHOTO, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=d2f97340b9';
+import { icon, MARK } from './icons.js?v=d2f97340b9';
+import { loadPlaces } from './places-store.js?v=d2f97340b9';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=d2f97340b9';
+import { SECTORS } from './taxonomy-sectors.js?v=d2f97340b9';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=d2f97340b9';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=d2f97340b9';
+import { dayBanner, dayScreen } from './day.js?v=d2f97340b9';
+import { coverImg, gallery, photoField } from './photos.js?v=d2f97340b9';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=d2f97340b9';
+import { W as shopT } from './shop-text.js?v=d2f97340b9';
+import { reportBox, reasonText } from './report.js?v=d2f97340b9';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=d2f97340b9';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -43,7 +43,7 @@ const backLink = (href = '#/') => `<a class="back small muted" href="${href}">�
 export const picture = (p, cls = '') => `<span class="pic ${cls}" data-tone="${esc(catBySlug[p.category]?.door ?? 'market')}">${coverImg(p) || noPhoto(p.category)}</span>`;
 // a headline with one word set apart: "… your parish *knows*"
 const accent = text => esc(text).replace(/\*(.+?)\*/, '<em>$1</em>');
-const arrowDisc = `<span class="disc" aria-hidden="true">${icon('arrow')}</span>`;
+const arrowDisc = icon('arrow');
 export function postCard(p) {
   const cat = catBySlug[p.category];
   return `<a class="card post listing" href="#/post/${esc(p.id)}" data-morph="${esc(p.id)}">
@@ -75,8 +75,11 @@ export async function home(api, now = new Date()) {
   const [latest, prices, me, goods] = await Promise.all([api.listPosts({ limit: 10 }), api.prices(), api.me(), api.shopProducts ? api.shopProducts({ limit: 1 }).catch(() => []) : []]);
   const day = dayInfo(now), feast = nextFeast(now), en = getLang() === 'en';
   const shown = goods[0], seller = latest.find(p => p.author?.level && p.author?.rating && !p.mine)?.author;
-  const col = names => `<div class="mosaic-col"><div>${[...names, ...names].map(n => photo(n, { eager: true })).join('')}</div></div>`;
+  const col = names => `<div class="mosaic-col"><div>${[...names, ...names].map(n => photo(n)).join('')}</div></div>`;
   const ticker = CATEGORIES.filter(c => c.enabled && !c.parent).map(c => `<a href="#/door/${esc(c.door)}?cat=${esc(c.slug)}">${esc(pick(c))}</a>`).join('<i aria-hidden="true">·</i>');
+  // what people look for most, as pictures to tap: the first thing under the search on a phone
+  const cats = CATEGORIES.filter(c => c.enabled && CAT_PHOTO[c.slug] && !CAT_PHOTO[c.parent]).slice(0, 14).map(c => `<a href="#/door/${esc(c.door)}?cat=${esc(c.slug)}">${photo(CAT_PHOTO[c.slug], { soon: true })}<span>${esc(pick(c))}</span></a>`).join('');
+  const faq = [1, 2, 3, 4].map(n => `<details><summary>${esc(t('faq' + n))}</summary><p>${esc(t('faq' + n + 'A'))}</p></details>`).join('');
   return `<div class="home">
     <section class="hero">
       <div class="hero-in">
@@ -93,12 +96,13 @@ export async function home(api, now = new Date()) {
         ${seller ? `<a class="float f2" href="#/page/${esc(seller.id)}"><span class="tick">${icon('check')}</span><span><b class="ellipsis">${esc(seller.name)}</b><small>${esc(t('verifiedBy'))} ${esc(pick(seller.parish))}</small></span></a>` : ''}
       </div>
     </section>
+    <nav class="cats" aria-label="${esc(t('sections'))}">${cats}</nav>
     <div class="ticker"><div>${ticker}<i aria-hidden="true">·</i><span aria-hidden="true" inert>${ticker}<i>·</i></span></div></div>
     <nav class="quick" aria-label="${esc(t('home'))}">
       ${[['#/go?kind=ride', 'car', 'qRide'], ['#/go?kind=parcel', 'box', 'qSend'], ['#/new?dir=request', 'need', 'qNeed'], ['#/map', 'map', 'qMap']].map(([href, a, k]) => `<a href="${href}">${icon(a)}<span>${esc(t(k))}</span></a>`).join('')}
     </nav>
     <section class="home-doors"><h2>${accent(t('sectionsTitle'))}</h2>
-      <nav class="doors" aria-label="${esc(t('sections'))}">${DOORS.map((d, i) => `<a class="door" href="#/door/${d.id}">${photo(DOOR_PHOTO[d.id], { large: i === 0 })}
+      <nav class="doors" aria-label="${esc(t('sections'))}">${DOORS.map((d, i) => `<a class="door" href="#/door/${d.id}">${photo(DOOR_PHOTO[d.id], { large: i === 0, soon: true })}
         <span class="door-t"><b>${esc(pick(d))}</b><span>${esc(en ? d.hint_en : d.hint_am)}</span></span><span class="go">${icon('arrow')}</span></a>`).join('')}</nav></section>
     <section class="home-latest">
       <div class="section-head"><h2>${esc(t('latest'))}</h2><a href="#/door/market">${esc(t('seeAll'))} ${icon('arrow')}</a></div>
@@ -110,6 +114,7 @@ export async function home(api, now = new Date()) {
     <section class="open-shop"><div class="open-in"><div><h2>${accent(t('openTitle'))}</h2><p>${esc(t('openSub'))}</p>
         <a class="btn primary cta" href="#/myshop">${esc(t('openShop'))}${arrowDisc}</a></div>
       <ol>${['openStep1', 'openStep2', 'openStep3'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ol></div></section>
+    <section class="faq"><h2>${accent(t('faqTitle'))}</h2><div class="faq-list">${faq}</div></section>
     <div class="home-today">
       <section class="stack"><div class="section-head"><h2>${esc(t('today'))}</h2>${feast ? `<a href="#/day">${esc(pick(feast))} · ${esc(feast.days)} ${esc(t('inDays'))}</a>` : ''}</div>${dayBanner(now)}
         ${day.fast ? `<a class="fast-card" href="#/map?layers=places&cat=restaurants">${photo('beyaynetu')}<span class="grow"><b>${esc(t('fastFood'))}</b>
@@ -1065,9 +1070,9 @@ export async function render(path, q, api) {
     case 'verify':  return { html: await verify(api), tab: 'me' };
     case 'admin': {                                         // for anyone else there is no such page
       const m = await api.me();
-      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=bd0c925d6e')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
+      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=d2f97340b9')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
     }
-    case 'credits': return { html: (await import('./credits.js?v=bd0c925d6e')).creditsScreen(), tab: 'home' };
+    case 'credits': return { html: (await import('./credits.js?v=d2f97340b9')).creditsScreen(), tab: 'home' };
     case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };
   }

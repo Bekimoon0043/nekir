@@ -1,13 +1,14 @@
 // Pictures: real photographs for sections and samples, and a quiet line icon where a person added no photo.
 // A stock photo is never put on somebody's own item: the buyer would take it for the thing itself.
-import { esc } from './i18n.js?v=bd0c925d6e';
-import { icon } from './icons.js?v=bd0c925d6e';
-import { catBySlug } from './categories.js?v=bd0c925d6e';
+import { esc } from './i18n.js?v=d2f97340b9';
+import { icon } from './icons.js?v=d2f97340b9';
+import { catBySlug } from './categories.js?v=d2f97340b9';
 
 // our own photos come in two sizes; people's photos are used as they are
 export const small = url => String(url ?? '').replace(/^(img\/[\w-]+)\.webp$/, '$1-s.webp');
-export const photo = (name, { large = false, alt = '', cls = '', eager = false } = {}) =>
-  `<img class="${cls}" src="img/${name}${large ? '' : '-s'}.webp" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+// eager: the first thing on the page; soon: wanted early but not first; otherwise only when scrolled to
+export const photo = (name, { large = false, alt = '', cls = '', eager = false, soon = false } = {}) =>
+  `<img class="${cls}" src="img/${name}${large ? '' : '-s'}.webp" alt="${esc(alt)}" ${eager ? 'fetchpriority="high"' : soon ? '' : 'loading="lazy"'} decoding="async">`;
 
 export const DOOR_PHOTO = { market: 'market', work: 'electric', supply: 'grain', places: 'lalibela', learn: 'study', services: 'bajaj', tender: 'hilux' };
 export const CAT_PHOTO = { 'goods-electronics': 'laptop', 'goods-clothing': 'kemis-detail', 'goods-construction': 'cement', 'goods-cosmetics': 'shampoo-shelf', 'goods-church': 'candles', vehicles: 'vitz', property: 'apartment',

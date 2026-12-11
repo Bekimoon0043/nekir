@@ -1,26 +1,26 @@
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=bd0c925d6e';
-import { render } from './views.js?v=bd0c925d6e';
-import { t, setLang, getLang, birr } from './i18n.js?v=bd0c925d6e';
-import { mountMaps, setRoutePoint } from './map.js?v=bd0c925d6e';
-import { icon, MARK } from './icons.js?v=bd0c925d6e';
-import { dayInfo, formatEth } from './calendar.js?v=bd0c925d6e';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=bd0c925d6e';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=bd0c925d6e';
-import { tierPrice } from './filters.js?v=bd0c925d6e';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=bd0c925d6e';
-import { loadGov, govAsPlaces } from './gov.js?v=bd0c925d6e';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=bd0c925d6e';
-import { catBySlug } from './categories.js?v=bd0c925d6e';
-import { isWorkCat, postRules } from './views.js?v=bd0c925d6e';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=bd0c925d6e';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=bd0c925d6e';
-import { specAttrs } from './post-fields.js?v=bd0c925d6e';
-import { mountPdf } from './pdf-reader.js?v=bd0c925d6e';
-import { bindShop, mountShop } from './shop.js?v=bd0c925d6e';
-import { openFinder } from './finder.js?v=bd0c925d6e';
-import { sendReport, reasonText } from './report.js?v=bd0c925d6e';
-import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=bd0c925d6e';
+import { createApi } from './api.js?v=d2f97340b9';
+import { render } from './views.js?v=d2f97340b9';
+import { t, setLang, getLang, birr } from './i18n.js?v=d2f97340b9';
+import { mountMaps, setRoutePoint } from './map.js?v=d2f97340b9';
+import { icon, MARK } from './icons.js?v=d2f97340b9';
+import { dayInfo, formatEth } from './calendar.js?v=d2f97340b9';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=d2f97340b9';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=d2f97340b9';
+import { tierPrice } from './filters.js?v=d2f97340b9';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=d2f97340b9';
+import { loadGov, govAsPlaces } from './gov.js?v=d2f97340b9';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=d2f97340b9';
+import { catBySlug } from './categories.js?v=d2f97340b9';
+import { isWorkCat, postRules } from './views.js?v=d2f97340b9';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=d2f97340b9';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=d2f97340b9';
+import { specAttrs } from './post-fields.js?v=d2f97340b9';
+import { mountPdf } from './pdf-reader.js?v=d2f97340b9';
+import { bindShop, mountShop } from './shop.js?v=d2f97340b9';
+import { openFinder } from './finder.js?v=d2f97340b9';
+import { sendReport, reasonText } from './report.js?v=d2f97340b9';
+import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=d2f97340b9';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -309,7 +309,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=bd0c925d6e')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=d2f97340b9')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -473,7 +473,7 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=bd0c925d6e')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=d2f97340b9')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };

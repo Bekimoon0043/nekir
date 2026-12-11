@@ -49,7 +49,7 @@ export function changeSky(btn, apply) {
 }
 
 // ---------- after a page is in place ----------
-const ARRIVE = '.door, .grid .listing, .pcard, .front, .open-in, .home-today > *, .trust-card, .home section > h2, .home .section-head, .quick a';
+const ARRIVE = '.door, .grid .listing, .pcard, .front, .open-in, .home-today > *, .trust-card, .faq details, .home section > h2, .home .section-head, .quick a';
 let watcher = null, barWatch = null;
 export function settle(view, { first = false, back = false } = {}) {
   watcher?.disconnect(); barWatch?.disconnect();
