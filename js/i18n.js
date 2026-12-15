@@ -1,8 +1,18 @@
 // Amharic first, English second. Amharic strings should be reviewed by a native speaker before launch.
 const S = {
   tagline:      ['በደብርዎ የታወቁ ሰዎች መካከል ይግዙ፣ ይሽጡ፣ ሥራ ያግኙ።', 'Buy, sell and find work among people your parish knows.'],
-  heroTitle:    ['ደብርዎ ከሚያውቃቸው ሰዎች ጋር *ይገበያዩ*', 'Buy and sell with people your parish *knows*'],
-  heroSub:      ['እቃ፣ ሥራ፣ ሱቅ እና ጉዞ በአንድ ቦታ። እያንዳንዱ ሻጭ በደብሩ ተረጋግጧል።', 'Goods, jobs, shops and rides in one place. Every seller is verified by a parish.'],
+  heroTitle:    ['ከወንድሟ ፡ ከእህቷ ጋር *ይገበያዩ*', 'Buy and sell with your brothers and *sisters*'],
+  heroSub:      ['እቃ፣ ሥራ እና ሱቅ በአንድ ቦታ። እያንዳንዱ ሻጭ በደብሩ ተረጋግጧል።', 'Goods, jobs and shops in one place. Every seller is verified by a parish.'],
+  sell:         ['ሽጥ', 'Sell'],
+  register:     ['ይመዝገቡ', 'Registration'],
+  allEthiopia:  ['መላ ኢትዮጵያ', 'All Ethiopia'],
+  region:       ['አካባቢ', 'Region'],
+  viewToggle:   ['በዝርዝር ወይም በፍርግርግ አሳይ', 'Show as a list or a grid'],
+  postAd:       ['ማስታወቂያ ለጥፍ', 'Post ad'],
+  adsCount:     ['ማስታወቂያዎች', 'ads'],
+  soonTag:      ['በቅርቡ', 'Soon'],
+  ridesSoonTitle: ['ጉዞ እና ዴሊቨሪ — በቅርቡ', 'Rides and delivery — coming soon'],
+  ridesSoonBody: ['የጉዞ እና የእቃ ማድረስ አገልግሎት እየተዘጋጀ ነው። እስከዚያ ድረስ ገበያው ክፍት ነው።', 'Ride booking and parcel delivery are being prepared. Until then, the market is open.'],
   createAccount: ['መለያ ፍጠር', 'Create account'],
   heroEyebrow:  ['እያንዳንዱ ሻጭ በደብሩ የተረጋገጠ ነው', 'Every seller is verified by a parish'],
   sectionsTitle:['የሚፈልጉት ሁሉ በ*አንድ ቦታ*', 'Everything you need in *one place*'],
@@ -255,6 +265,7 @@ const S = {
   inDays:       ['ቀን ቀረው', 'days to go'],
   nextFeast:    ['ቀጣዩ በዓል', 'Next feast'],
   today:        ['ዛሬ', 'Today'],
+  qateraNav:    ['ቃጤራ', 'Qatera'],
   // quick actions
   qRide:        ['ጉዞ', 'Ride'],
   qSend:        ['እቃ ላክ', 'Send'],

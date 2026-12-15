@@ -1,6 +1,6 @@
 // Who took the photos in web/img, and the licence each is shared under. All are free to reuse; most ask for this credit.
 // The pictures were made smaller and some were cropped. Loaded only when someone opens #/credits.
-import { esc, getLang } from './i18n.js?v=d2f97340b9';
+import { esc, getLang } from './i18n.js?v=d24463d386';
 
 export const CREDITS = [
   {"title":"Traditional Dress sales","by":"Alexamanuel9","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Traditional_Dress_sales.jpg","names":["kemis","netela","gabi","kids-dress","dress-shop"]},
@@ -61,5 +61,6 @@ export function creditsScreen() {
   const en = getLang() === 'en', t = k => esc(T[k][en ? 1 : 0]);
   return `<div class="stack-lg credits"><a class="small muted" href="#/">← ${t('back')}</a><div class="stack"><h1>${t('title')}</h1><p class="muted">${t('intro')}</p></div>
     <ul>${CREDITS.map(g => { const u = licenceUrl(g.lic); return `<li><span class="credit-pics">${g.names.map(n => `<img src="img/${esc(n)}-s.webp" alt="" loading="lazy" width="56" height="56">`).join('')}</span>
-      <span class="grow"><a class="link" href="${esc(g.page)}" target="_blank" rel="noopener">${esc(g.title)}</a><small>${esc(g.by)} · ${u ? `<a class="link" href="${u}" target="_blank" rel="noopener license">${esc(g.lic)}</a>` : esc(g.lic)}</small></span></li>`; }).join('')}</ul></div>`;
+      <span class="grow"><a class="link" href="${esc(g.page)}" target="_blank" rel="noopener">${esc(g.title)}</a><small>${esc(g.by)} · ${u ? `<a class="link" href="${u}" target="_blank" rel="noopener license">${esc(g.lic)}</a>` : esc(g.lic)}</small></span></li>`; }).join('')}</ul>
+    <p class="muted">${en ? 'Category pictures' : 'የክፍል ሥዕሎች'}: <a class="link" href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">Fluent Emoji</a> · Microsoft · <a class="link" href="https://github.com/microsoft/fluentui-emoji/blob/main/LICENSE" target="_blank" rel="noopener license">MIT</a></p></div>`;
 }

@@ -2,6 +2,10 @@
 // The mark is an original geometric cross in the spirit of Ethiopian processional crosses:
 // a Greek cross with an inner lattice diamond and four finials. It is not a copy of any church's seal.
 const P = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
+  list: '<path d="M9 6h11M9 12h11M9 18h11"/><rect x="3.5" y="4.5" width="3" height="3"/><rect x="3.5" y="10.5" width="3" height="3"/><rect x="3.5" y="16.5" width="3" height="3"/>',
+  grid: '<rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/>',
   home: '<path d="M4 11 12 4l8 7"/><path d="M6 10v9h12v-9"/><path d="M10 19v-5h4v5"/>',
   chat: '<path d="M5 5h14v10H9l-4 4z"/>',
   plus: '<path d="M12 5v14M5 12h14"/>',

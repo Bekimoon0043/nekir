@@ -2,11 +2,13 @@
 // settle disputes, change the rules. Loaded only when an admin opens it. Hiding the page is not the protection:
 // every function it calls checks the admin right again (supabase/migrations/0015_admin.sql).
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=d2f97340b9';
-import { icon } from './icons.js?v=d2f97340b9';
-import { emptyIcon, noPhoto, small } from './pics.js?v=d2f97340b9';
-import { catBySlug } from './categories.js?v=d2f97340b9';
-import { reasonText, reasonOptions } from './report.js?v=d2f97340b9';
+import { agentQueue } from './qatera.js?v=d24463d386';
+import { Q as qT } from './qatera-text.js?v=d24463d386';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=d24463d386';
+import { icon } from './icons.js?v=d24463d386';
+import { emptyIcon, noPhoto, small } from './pics.js?v=d24463d386';
+import { catBySlug } from './categories.js?v=d24463d386';
+import { reasonText, reasonOptions } from './report.js?v=d24463d386';
 
 const S = {
   admin: ['አስተዳዳሪ', 'Admin'], home: ['አጠቃላይ', 'Overview'], approve: ['ማጽደቅ', 'Approvals'], people: ['ሰዎች', 'People'], posts: ['ልጥፎች', 'Posts'], shops: ['ሱቆች', 'Shops'],
@@ -97,25 +99,25 @@ const logLine = l => {
 
 // ---------- tabs ----------
 async function overview(api, q, h) {
-  const log = await api.adminLog(6), w = h.waiting, any = Object.values(w).some(Boolean);
+  const log = await api.adminLog(6), w = h.waiting, qt = await agentQueue(api), any = Object.values(w).some(Boolean) || qt.n > 0;
   const wait = [['people', 'approve'], ['posts', 'approve'], ['reports', 'reports'], ['disputes', 'disputes']];
   const stat = (k, v, sub = '') => `<div class="stat"><span>${esc(W(k))}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-  return `<section class="stack"><h2 class="rubric">${esc(W('waiting'))}</h2>${any ? `<div class="adm-wait">${wait.map(([k, to]) => `<a href="#/admin/${to}" class="${w[k] ? 'hot' : ''}"><b>${esc(w[k])}</b><span>${esc(W('w_' + k))}</span>${icon('arrow')}</a>`).join('')}</div>` : empty(W('allDone'))}</section>
+  return `<section class="stack"><h2 class="rubric">${esc(W('waiting'))}</h2>${any ? `<div class="adm-wait">${wait.map(([k, to]) => `<a href="#/admin/${to}" class="${w[k] ? 'hot' : ''}"><b>${esc(w[k])}</b><span>${esc(W('w_' + k))}</span>${icon('arrow')}</a>`).join('')}${qt.n ? `<a href="#/admin/approve" class="hot"><b>${esc(qt.n)}</b><span>${esc(qT('w_agents'))}</span>${icon('arrow')}</a>` : ''}</div>` : empty(W('allDone'))}</section>
     <section class="stack"><h2 class="rubric">${esc(W('numbers'))}</h2><div class="stats">${stat('n_people', h.people, `+${h.people_new} ${W('newWeek')}`)}${stat('n_posts', h.posts_live, `+${h.posts_new} ${W('newWeek')}`)}${stat('n_shops', h.shops)}${stat('n_held', birr(h.held))}
       ${stat('n_deals', h.deals)}${stat('n_value', birr(h.value))}${stat('n_fees', birr(h.fees))}${stat('n_blocked', h.blocked)}</div></section>
     <section class="stack"><div class="section-head"><h2 class="rubric">${esc(W('recent'))}</h2><a href="#/admin/log">${esc(W('seeAll'))} ${icon('arrow')}</a></div>${log.length ? `<ul class="adm-log">${log.map(logLine).join('')}</ul>` : empty(W('noLog'))}</section>`;
 }
 
 async function approve(api) {
-  const d = await api.adminQueue();
-  if (!d.people.length && !d.posts.length) return empty(W('allDone'));
+  const d = await api.adminQueue(), qt = await agentQueue(api);
+  if (!d.people.length && !d.posts.length && !qt.n) return empty(W('allDone'));
   const person = v => `<article class="adm-item">${initial(v.person.name)}<div class="grow stack-s"><div><a class="title" href="${esc(personHref(v.person.id))}">${esc(v.person.name)}</a></div>
       <p>${esc(W('asks'))}: <b>${esc(t('level_' + v.level))}</b> · ${esc(pick(v.parish))}</p>
       <p class="small muted">${esc([v.business_name && `${W('business')}: ${v.business_name}`, v.id_last4 && `${W('idShown')}: ${ID[v.id_type] ?? ''} …${v.id_last4}`, v.person.email, v.person.telegram && '@' + v.person.telegram, when(v.created_at)].filter(Boolean).join(' · '))}</p>
       ${v.first_ok ? `<p class="small"><span class="badge ok">${esc(W('firstOk'))}</span></p>` : ''}</div>
     <div class="adm-acts">${v.mine ? `<p class="small muted">${esc(W('ownRequest'))}</p>` : button('person-ok', v.id, W('yes'), 'primary') + withReason('person-no', v.id, W('no'), NO_PERSON)}</div></article>`;
   return `${d.people.length ? `<section class="stack"><h2 class="rubric">${esc(W('w_people'))} (${d.people.length})</h2><p class="small muted">${esc(W('checkFirst'))}</p><div class="adm-list">${d.people.map(person).join('')}</div></section>` : ''}
-    ${d.posts.length ? `<section class="stack"><h2 class="rubric">${esc(W('w_posts'))} (${d.posts.length})</h2><div class="adm-list">${d.posts.map(p => postRow(p, { decide: true })).join('')}</div></section>` : ''}`;
+    ${d.posts.length ? `<section class="stack"><h2 class="rubric">${esc(W('w_posts'))} (${d.posts.length})</h2><div class="adm-list">${d.posts.map(p => postRow(p, { decide: true })).join('')}</div></section>` : ''}${qt.html}`;
 }
 
 async function people(api, q) {
@@ -208,7 +210,7 @@ const TABS = [['', 'home', 'home', overview], ['approve', 'approve', 'check', ap
 // the caller (views.js) has already checked that this person is an admin
 export async function adminScreen(api, sub, q) {
   const tab = TABS.find(x => x[0] === sub) ?? TABS[0], h = await api.adminHome();
-  const n = { approve: h.waiting.people + h.waiting.posts, reports: h.waiting.reports, disputes: h.waiting.disputes };
+  const n = { approve: h.waiting.people + h.waiting.posts + (await agentQueue(api)).n, reports: h.waiting.reports, disputes: h.waiting.disputes };
   return `<div class="admin"><nav class="adm-nav tabs" aria-label="${esc(W('admin'))}">${TABS.map(([k, w, ic]) => `<a class="tab" aria-current="${k === tab[0]}" href="#/admin${k ? '/' + k : ''}">${icon(ic)}<span>${esc(W(w))}</span>${n[k] ? `<b class="adm-n">${esc(n[k])}</b>` : ''}</a>`).join('')}</nav>
     <div class="stack-lg adm-main">${tab[0] === 'people' && q.id ? '' : `<h1>${esc(tab[0] ? W(tab[1]) : W('admin'))}</h1>`}${await tab[3](api, q, h)}</div></div>`;
 }

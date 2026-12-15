@@ -240,7 +240,7 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 .seg.mini > label > span { min-height: 34px; padding: 4px 12px; font-size: .84rem; }
 .route-sum .fare-big { font-size: 1.7rem; font-weight: 800; line-height: 1.1; }
 .eta { margin: -4px 0 0; font-weight: 700; color: var(--indigo); }
-[data-theme="mahlet"] .eta { color: var(--primary); }
+[data-theme="mahlet"] .eta { color: var(--accent-text); }
 
 /* ---------- market extras ---------- */
 .btn.on { color: var(--rubric); border-color: color-mix(in srgb, var(--rubric) 45%, var(--line)); }
@@ -253,7 +253,7 @@ input[type="search"]::-webkit-search-cancel-button { cursor: pointer; }
 .field-picker { border: 1px solid var(--line); margin: 0; }
 .field-picker legend { padding: 0 6px; }
 .field-picker [data-field-chosen] { color: var(--green); font-weight: 650; min-height: 1.2em; }
-[data-theme="mahlet"] .field-picker [data-field-chosen] { color: var(--primary); }
+[data-theme="mahlet"] .field-picker [data-field-chosen] { color: var(--accent-text); }
 label.check { display: flex; align-items: flex-start; gap: 12px; color: var(--text); cursor: pointer; }
 label.check input { margin-top: 4px; }
 label.check svg.i { width: 18px; height: 18px; vertical-align: -3px; }
