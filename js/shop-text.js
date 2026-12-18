@@ -1,7 +1,7 @@
 // Words for the shop screens: Amharic first, English second. Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=d24463d386';
+import { getLang } from './i18n.js?v=4207e792af';
 const S = {
-  shops: ['ሱቆች', 'Shops'], shopsHint: ['በደብርዎ የታወቁ ሰዎች ሱቆች', 'Shops run by people your parish knows'], findShop: ['ሱቅ ወይም እቃ ፈልግ', 'Find a shop or a product'],
+  shops: ['ሱቆች', 'Shops'], shopsHint: ['በNekir የተረጋገጡ ሰዎች ሱቆች', 'Shops run by people verified with Nekir'], findShop: ['ሱቅ ወይም እቃ ፈልግ', 'Find a shop or a product'],
   noShops: ['ምንም ሱቅ አልተገኘም', 'No shop found'], seeAll: ['ሁሉንም', 'See all'], fromShops: ['ከሱቆች', 'From the shops'], products: ['እቃዎች', 'Products'],
   openYours: ['የራስዎን ሱቅ ይክፈቱ', 'Open your own shop'], openYoursHint: ['የራስዎ አድራሻ፣ ትእዛዝ፣ የቆጣሪ ሽያጭ እና የእቃ ቁጥጥር — በአንድ ቦታ', 'Your own address, orders, counter sales and stock in one place'],
   myShop: ['ሱቄ', 'My shop'], myOrders: ['ትእዛዞቼ', 'My orders'], visit: ['ሱቁን ይመልከቱ', 'View shop'], items: ['እቃ', 'items'], verified: ['የተረጋገጠ', 'Verified'],

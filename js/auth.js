@@ -14,8 +14,8 @@
 //   completeProfile({name,city,locale})   updateProfile({display_name?,city?,locale?,use_telegram_name?})
 //   linkTelegram({code})   linkTelegramWidget(user)   addEmailLogin(email, password)   authReady()
 //   me() -> {..., account: {avatar, username, telegramLinked, methods[], email, pendingEmail, city, locale, nameSource, needsProfile}}
-import { esc, getLang } from './i18n.js?v=d24463d386';
-import { icon } from './icons.js?v=d24463d386';
+import { esc, getLang } from './i18n.js?v=4207e792af';
+import { icon } from './icons.js?v=4207e792af';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {
@@ -25,7 +25,7 @@ const S = {
   signupTitle:   ['መለያ ይፍጠሩ', 'Create your account'],
   signupIntro:   ['ነጻ ነው፤ አንድ ደቂቃ ይወስዳል።', 'It is free and takes a minute.'],
   gate:          ['ይህን ገጽ ለመጠቀም መለያ ያስፈልጋል።', 'You need an account to use this page.'],
-  photoLine:     ['በደብርዎ የታወቁ ሰዎች ጋር ይገበያዩ።', 'Trade with people your parish knows.'],
+  photoLine:     ['በNekir የተረጋገጡ ሰዎች ጋር ይገበያዩ።', 'Trade with people verified with Nekir.'],
   noAccount:     ['መለያ የለዎትም?', 'New to Nekir?'],
   haveAccount:   ['መለያ አለዎት?', 'Already have an account?'],
   showPw:        ['የይለፍ ቃሉን አሳይ', 'Show password'],

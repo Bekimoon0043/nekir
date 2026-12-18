@@ -1,5 +1,5 @@
 // Words for Nekir Qatera: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=d24463d386';
+import { getLang } from './i18n.js?v=4207e792af';
 const S = {
   name: ['ነኪር ቃጤራ', 'Nekir Qatera'], nav: ['ቃጤራ', 'Qatera'],
   title: ['እቃዎን ከሌሎች ጋር በአንድ የጭነት መኪና ወደ ሌላ ከተማ ይላኩ', 'Send your goods to another city on a truck shared with others'],
@@ -47,11 +47,11 @@ const S = {
   // becoming an agent
   agentTitle: ['የቃጤራ ወኪል ይሁኑ', 'Become a Qatera agent'],
   agentLead: ['ወኪል እቃ ይረከባል፣ ይመዝናል፣ መኪና ላይ ይጭናል፣ የደረሰውን ለተቀባዩ ያስረክባል፤ ከእያንዳንዱ እቃ የጭነት ክፍያ ድርሻ ያገኛል።', 'An agent receives goods, weighs them, loads the truck and hands arrivals to their receivers, and earns a share of the freight on every parcel.'],
-  agentNeeds: ['የሚያስፈልገው፦ በደብር የተረጋገጠ መለያ፣ የሚቆለፍ ክፍል ወይም ሱቅ፣ ሚዛን እና ስልክ።', 'You need: an account verified by a parish, a room or shop that locks, a scale and a phone.'],
+  agentNeeds: ['የሚያስፈልገው፦ በNekir የተረጋገጠ መለያ፣ የሚቆለፍ ክፍል ወይም ሱቅ፣ ሚዛን እና ስልክ።', 'You need: an account verified with Nekir, a room or shop that locks, a scale and a phone.'],
   share: ['ድርሻ', 'Share'], shareOrigin: ['ለተረከበው ወኪል', 'for the agent who receives'], shareDest: ['ላስረከበው ወኪል', 'for the agent who hands over'],
   city: ['ከተማ', 'City'], depot: ['የመጋዘኑ ስም', 'Name of the depot'], depotPh: ['ለምሳሌ፦ ሰላም ቃጤራ', 'For example: Selam Qatera'], area: ['አድራሻ / ሰፈር', 'Address / area'], phone: ['ስልክ', 'Phone'], hoursPh: ['ለምሳሌ፦ ሰኞ–ቅዳሜ 2:00–12:00', 'For example: Mon–Sat 8:00–18:00'],
   apply: ['ጥያቄ ላክ', 'Send request'], applied: ['ጥያቄዎ ተልኳል። አስተዳዳሪ ያየዋል።', 'Your request is sent. An admin will look at it.'], waiting: ['ጥያቄዎ በመታየት ላይ ነው።', 'Your request is being looked at.'], refused: ['ጥያቄዎ አልተቀበለም', 'Your request was not accepted'],
-  paused: ['አስተዳዳሪ ይህን መጋዘን ለጊዜው ዘግቶታል።', 'An admin has closed this depot for now.'], verifyFirst: ['ወኪል ለመሆን መጀመሪያ መለያዎን በደብር ያረጋግጡ።', 'To become an agent, first have your account verified by a parish.'], verify: ['አረጋግጥ', 'Get verified'], applyAgain: ['እንደገና ጠይቅ', 'Ask again'],
+  paused: ['አስተዳዳሪ ይህን መጋዘን ለጊዜው ዘግቶታል።', 'An admin has closed this depot for now.'], verifyFirst: ['ወኪል ለመሆን መጀመሪያ መለያዎን በNekir ያረጋግጡ።', 'To become an agent, first have your account verified with Nekir.'], verify: ['አረጋግጥ', 'Get verified'], applyAgain: ['እንደገና ጠይቅ', 'Ask again'],
   // the desk
   t_in: ['የሚመጡ', 'Coming in'], t_load: ['መጫን', 'Load'], t_road: ['የሚደርሱ መኪኖች', 'Trucks arriving'], t_out: ['ማስረከብ', 'Hand over'],
   noIn: ['ወደ እርስዎ የሚመጣ የተመዘገበ እቃ የለም', 'No booked goods are coming to you'], receive: ['ተረከብ', 'Receive'], gotPaid: ['ክፍያ ተቀብያለሁ', 'I took the payment'], collect: ['ይቀበሉ', 'Collect'],

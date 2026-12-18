@@ -2,13 +2,14 @@
 // settle disputes, change the rules. Loaded only when an admin opens it. Hiding the page is not the protection:
 // every function it calls checks the admin right again (supabase/migrations/0015_admin.sql).
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { agentQueue } from './qatera.js?v=d24463d386';
-import { Q as qT } from './qatera-text.js?v=d24463d386';
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=d24463d386';
-import { icon } from './icons.js?v=d24463d386';
-import { emptyIcon, noPhoto, small } from './pics.js?v=d24463d386';
-import { catBySlug } from './categories.js?v=d24463d386';
-import { reasonText, reasonOptions } from './report.js?v=d24463d386';
+import { agentQueue } from './qatera.js?v=4207e792af';
+import { globalQueue } from './global.js?v=4207e792af';
+import { Q as qT } from './qatera-text.js?v=4207e792af';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=4207e792af';
+import { icon } from './icons.js?v=4207e792af';
+import { emptyIcon, noPhoto, small } from './pics.js?v=4207e792af';
+import { catBySlug } from './categories.js?v=4207e792af';
+import { reasonText, reasonOptions } from './report.js?v=4207e792af';
 
 const S = {
   admin: ['አስተዳዳሪ', 'Admin'], home: ['አጠቃላይ', 'Overview'], approve: ['ማጽደቅ', 'Approvals'], people: ['ሰዎች', 'People'], posts: ['ልጥፎች', 'Posts'], shops: ['ሱቆች', 'Shops'],
@@ -99,10 +100,10 @@ const logLine = l => {
 
 // ---------- tabs ----------
 async function overview(api, q, h) {
-  const log = await api.adminLog(6), w = h.waiting, qt = await agentQueue(api), any = Object.values(w).some(Boolean) || qt.n > 0;
+  const log = await api.adminLog(6), w = h.waiting, qt = await agentQueue(api), gl = await globalQueue(api), any = Object.values(w).some(Boolean) || qt.n > 0 || gl.n > 0;
   const wait = [['people', 'approve'], ['posts', 'approve'], ['reports', 'reports'], ['disputes', 'disputes']];
   const stat = (k, v, sub = '') => `<div class="stat"><span>${esc(W(k))}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-  return `<section class="stack"><h2 class="rubric">${esc(W('waiting'))}</h2>${any ? `<div class="adm-wait">${wait.map(([k, to]) => `<a href="#/admin/${to}" class="${w[k] ? 'hot' : ''}"><b>${esc(w[k])}</b><span>${esc(W('w_' + k))}</span>${icon('arrow')}</a>`).join('')}${qt.n ? `<a href="#/admin/approve" class="hot"><b>${esc(qt.n)}</b><span>${esc(qT('w_agents'))}</span>${icon('arrow')}</a>` : ''}</div>` : empty(W('allDone'))}</section>
+  return `<section class="stack"><h2 class="rubric">${esc(W('waiting'))}</h2>${any ? `<div class="adm-wait">${wait.map(([k, to]) => `<a href="#/admin/${to}" class="${w[k] ? 'hot' : ''}"><b>${esc(w[k])}</b><span>${esc(W('w_' + k))}</span>${icon('arrow')}</a>`).join('')}${qt.n ? `<a href="#/admin/approve" class="hot"><b>${esc(qt.n)}</b><span>${esc(qT('w_agents'))}</span>${icon('arrow')}</a>` : ''}${gl.n ? `<a href="${gl.href}" class="hot"><b>${esc(gl.n)}</b><span>${esc(gl.label)}</span>${icon('arrow')}</a>` : ''}</div>` : empty(W('allDone'))}</section>
     <section class="stack"><h2 class="rubric">${esc(W('numbers'))}</h2><div class="stats">${stat('n_people', h.people, `+${h.people_new} ${W('newWeek')}`)}${stat('n_posts', h.posts_live, `+${h.posts_new} ${W('newWeek')}`)}${stat('n_shops', h.shops)}${stat('n_held', birr(h.held))}
       ${stat('n_deals', h.deals)}${stat('n_value', birr(h.value))}${stat('n_fees', birr(h.fees))}${stat('n_blocked', h.blocked)}</div></section>
     <section class="stack"><div class="section-head"><h2 class="rubric">${esc(W('recent'))}</h2><a href="#/admin/log">${esc(W('seeAll'))} ${icon('arrow')}</a></div>${log.length ? `<ul class="adm-log">${log.map(logLine).join('')}</ul>` : empty(W('noLog'))}</section>`;

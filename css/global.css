@@ -1,0 +1,17 @@
+/* Global Sales by Nekir: ask for anything from abroad, offers, a chat with Nekir, the bid board.
+   The page frame (hero, steps, grids, form rows) is shared with Nekir Qatera: see the .qt rules in qatera.css. */
+.gl textarea { resize: vertical; min-height: 72px; } .gl label small { font-weight: 400; }
+.gl-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); } .gl-steps small { font-size: .68rem; }
+.gl-dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 16px; margin: 0; font-size: .92rem; } .gl-dl dt { color: var(--muted); } .gl-dl dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.gl-card { display: grid; gap: 6px; align-content: start; } .gl-card .title, .gl-mine .title { overflow-wrap: anywhere; } .gl-card-foot { padding-top: 8px; border-top: 1px solid var(--line); gap: 10px; flex-wrap: wrap; }
+.gl-mine .row { gap: 8px; flex-wrap: wrap; }
+.gl-offer { align-content: start; } .gl-offer.accepted { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); } .gl-offer.lost { opacity: .6; } .gl-offer .btn { margin-top: 6px; } .gl-offer .sums { margin-top: 4px; }
+.gl-who { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; } .gl-who svg.mark { width: 22px; height: 22px; color: var(--accent-text); }
+.gl-admin { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 4%, var(--surface)); } .gl-admin > b { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-text); } .gl-admin svg.i { width: 18px; height: 18px; }
+.gl-chat .bubble { max-width: 88%; } .gl-chat form .btn { justify-self: end; } .gl-best { text-align: center; }
+.gl-desk .tab, .gl .tabs .tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; flex: none; }
+.gl-band { margin-top: -4px; }
+@media (min-width: 960px) {
+  body[data-route="global"] #view > .qt:not(.qt-narrow) { max-width: none; } .gl-desk > .stack { max-width: 900px; }
+  .gl-steps small { font-size: .82rem; }
+}

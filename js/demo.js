@@ -1,12 +1,13 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=d24463d386';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=d24463d386';
-import { applyFilters } from './filters.js?v=d24463d386';
-import { extendDemo } from './learn-demo.js?v=d24463d386';
-import { extendShopDemo } from './shop-demo.js?v=d24463d386';
-import { extendAdminDemo } from './admin-demo.js?v=d24463d386';
-import { extendQateraDemo } from './qatera-demo.js?v=d24463d386';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=4207e792af';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=4207e792af';
+import { applyFilters } from './filters.js?v=4207e792af';
+import { extendDemo } from './learn-demo.js?v=4207e792af';
+import { extendShopDemo } from './shop-demo.js?v=4207e792af';
+import { extendAdminDemo } from './admin-demo.js?v=4207e792af';
+import { extendQateraDemo } from './qatera-demo.js?v=4207e792af';
+import { extendGlobalDemo } from './global-demo.js?v=4207e792af';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -703,6 +704,7 @@ function dealView(d) {
 extendDemo(demo, { posts, deals, people, get ME() { return ME; }, post, fail, id });
 extendShopDemo(demo);
 extendQateraDemo(demo);                      // Nekir Qatera: shared trucks between cities (web/js/qatera-demo.js)
+extendGlobalDemo(demo);                      // Global Sales by Nekir: requests from abroad, offers and bids (web/js/global-demo.js)
 extendAdminDemo(demo, { posts, people, vers, deals, rules, get ME() { return ME; }, post, addThread, addResponse, id, ago, fail });
 people.me.courier = people.dawit.courier = true;                      // on the Nekir delivery team, to show how it looks
 demo.hides = pid => { const p = person(pid); return !!p && !shown(p); };

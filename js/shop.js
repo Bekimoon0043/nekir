@@ -1,17 +1,17 @@
 // Shops: storefronts, one cart for many shops, orders, and the owner's side (reports, products, codes,
 // customers, staff, cash). The counter till is in till.js; the rules are in shop-core.js.
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang } from './i18n.js?v=d24463d386';
-import { icon } from './icons.js?v=d24463d386';
-import { emptyIcon, noPhoto, small } from './pics.js?v=d24463d386';
-import { CATEGORIES, catBySlug } from './categories.js?v=d24463d386';
-import { toEthiopian, formatEth } from './calendar.js?v=d24463d386';
-import { shrink, checkPhotos } from './photos.js?v=d24463d386';
-import { W, sayError } from './shop-text.js?v=d24463d386';
-import { tillScreen, bindTill } from './till.js?v=d24463d386';
-import { receipt } from './receipt.js?v=d24463d386';
-import { reportBox } from './report.js?v=d24463d386';
-import * as core from './shop-core.js?v=d24463d386';
+import { esc, birr, when, pick, getLang } from './i18n.js?v=4207e792af';
+import { icon } from './icons.js?v=4207e792af';
+import { emptyIcon, noPhoto, small } from './pics.js?v=4207e792af';
+import { CATEGORIES, catBySlug } from './categories.js?v=4207e792af';
+import { toEthiopian, formatEth } from './calendar.js?v=4207e792af';
+import { shrink, checkPhotos } from './photos.js?v=4207e792af';
+import { W, sayError } from './shop-text.js?v=4207e792af';
+import { tillScreen, bindTill } from './till.js?v=4207e792af';
+import { receipt } from './receipt.js?v=4207e792af';
+import { reportBox } from './report.js?v=4207e792af';
+import * as core from './shop-core.js?v=4207e792af';
 
 // ---------- the cart lives on the phone ----------
 const CART = 'nekir_cart';
@@ -73,7 +73,7 @@ export async function productStrip(api, q = '') {
 async function shopsScreen(api, q) {
   const term = (q.q ?? '').trim().slice(0, 60);
   const [list, ps] = await Promise.all([api.shops(term), api.shopProducts({ q: term, limit: 60 })]);
-  return `<div class="stack-lg"><div class="stack"><h1>${esc(W('shops'))}</h1><p class="muted small">${esc(W('shopsHint'))}</p>
+  return `<div class="stack-lg"><div class="stack"><header class="door-head"><img src="img/dress-shop.webp" alt=""><div><h1>${esc(W('shops'))}</h1><p class="muted small">${esc(W('shopsHint'))}</p></div></header>
     <form class="search" data-form="shop-search" role="search"><input name="q" type="text" value="${esc(term)}" placeholder="${esc(W('findShop'))}" aria-label="${esc(W('findShop'))}" autocomplete="off"><button class="btn primary inline" type="submit">${esc(W('find'))}</button></form></div>
     ${list.length ? `<div class="shop-grid">${list.map(s => shopCard(s, ps)).join('')}</div>` : ps.length ? '' : empty(W('noShops'))}
     ${ps.length ? `<section class="stack"><h2 class="rubric">${esc(W('products'))}</h2><div class="pgrid">${ps.map(p => productCard(p, true)).join('')}</div></section>` : ''}

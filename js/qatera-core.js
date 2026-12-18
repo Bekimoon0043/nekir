@@ -1,7 +1,7 @@
 // Nekir Qatera (ነኪር ቃጤራ): goods from many people share one cargo truck to another city, between agents who
 // receive them in one city and hand them over in the next. This file holds the rules only: no browser, no database.
 // Explained in docs/qatera.md. The database side (a Supabase migration with these same rules) is NOT written yet.
-import { phoneKey } from './shop-core.js?v=d24463d386';
+import { phoneKey } from './shop-core.js?v=4207e792af';
 
 export const HUB = 'Addis Ababa';
 // Road distance from Addis Ababa in km, rounded, and the road each city is on. SAMPLE FIGURES: check them against

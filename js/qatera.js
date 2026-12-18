@@ -1,11 +1,11 @@
 // Nekir Qatera screens: the landing page with a price estimate, booking, tracking, becoming an agent and the agent's desk.
 // The rules are in qatera-core.js. Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, getLang } from './i18n.js?v=d24463d386';
-import { icon } from './icons.js?v=d24463d386';
-import { emptyIcon } from './pics.js?v=d24463d386';
-import { toEthiopian, formatEth } from './calendar.js?v=d24463d386';
-import { Q, sayQError } from './qatera-text.js?v=d24463d386';
-import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=d24463d386';
+import { esc, birr, when, getLang } from './i18n.js?v=4207e792af';
+import { icon } from './icons.js?v=4207e792af';
+import { emptyIcon } from './pics.js?v=4207e792af';
+import { toEthiopian, formatEth } from './calendar.js?v=4207e792af';
+import { Q, sayQError } from './qatera-text.js?v=4207e792af';
+import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=4207e792af';
 
 const cn = name => cityName(name, getLang());
 const ethDay = iso => { const e = toEthiopian(new Date(iso)); return formatEth(e, e.wd, getLang()); };

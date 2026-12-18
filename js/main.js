@@ -1,27 +1,29 @@
+import { welcome, navigation } from './welcome.js?v=4207e792af';
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=d24463d386';
-import { render } from './views.js?v=d24463d386';
-import { t, setLang, getLang, birr } from './i18n.js?v=d24463d386';
-import { mountMaps, setRoutePoint } from './map.js?v=d24463d386';
-import { icon, MARK } from './icons.js?v=d24463d386';
-import { dayInfo, formatEth } from './calendar.js?v=d24463d386';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=d24463d386';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=d24463d386';
-import { tierPrice } from './filters.js?v=d24463d386';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=d24463d386';
-import { loadGov, govAsPlaces } from './gov.js?v=d24463d386';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=d24463d386';
-import { catBySlug } from './categories.js?v=d24463d386';
-import { isWorkCat, postRules, region } from './views.js?v=d24463d386';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=d24463d386';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=d24463d386';
-import { specAttrs } from './post-fields.js?v=d24463d386';
-import { mountPdf } from './pdf-reader.js?v=d24463d386';
-import { bindShop, mountShop } from './shop.js?v=d24463d386';
-import { bindQatera } from './qatera.js?v=d24463d386';
-import { openFinder } from './finder.js?v=d24463d386';
-import { sendReport, reasonText } from './report.js?v=d24463d386';
-import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=d24463d386';
+import { createApi } from './api.js?v=4207e792af';
+import { render } from './views.js?v=4207e792af';
+import { t, setLang, getLang, birr } from './i18n.js?v=4207e792af';
+import { mountMaps, setRoutePoint } from './map.js?v=4207e792af';
+import { icon, MARK } from './icons.js?v=4207e792af';
+import { dayTitle, dayBanner } from './day.js?v=4207e792af';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=4207e792af';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=4207e792af';
+import { tierPrice } from './filters.js?v=4207e792af';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=4207e792af';
+import { loadGov, govAsPlaces } from './gov.js?v=4207e792af';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=4207e792af';
+import { catBySlug } from './categories.js?v=4207e792af';
+import { isWorkCat, postRules, region } from './views.js?v=4207e792af';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=4207e792af';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=4207e792af';
+import { specAttrs } from './post-fields.js?v=4207e792af';
+import { mountPdf } from './pdf-reader.js?v=4207e792af';
+import { bindShop, mountShop } from './shop.js?v=4207e792af';
+import { bindQatera } from './qatera.js?v=4207e792af';
+import { bindGlobal } from './global.js?v=4207e792af';
+import { openFinder } from './finder.js?v=4207e792af';
+import { sendReport, reasonText } from './report.js?v=4207e792af';
+import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=4207e792af';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -116,6 +118,8 @@ function applyTheme(theme) {
 }
 function applyLang(l) {
   setLang(l);
+  $('#masthead').innerHTML = navigation();
+  document.getElementById('welcome').innerHTML = welcome();
   document.documentElement.lang = getLang();
   $('#lang-btn').textContent = getLang() === 'en' ? 'አማ' : 'EN';
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
@@ -124,11 +128,21 @@ function applyLang(l) {
   renderDaybar();
 }
 function renderDaybar() {
-  const d = dayInfo(new Date()), bar = $('#daybar');
-  bar.textContent = formatEth(d.eth, d.wd, getLang());
-  if (d.fast) { const s = document.createElement('span'); s.className = 'fast'; s.textContent = '· ' + (getLang() === 'en' ? d.fast.en : d.fast.am); bar.append(s); }
-  if (d.feasts[0]) { const s = document.createElement('span'); s.textContent = '· ✦ ' + (getLang() === 'en' ? d.feasts[0].en : d.feasts[0].am); bar.append(s); }
+  $('#daybar').innerHTML = `<a href="#/day">${dayTitle()}</a>${dayBanner()}`;
 }
+
+const closeMenus = except => {
+  for (const menu of document.querySelectorAll('#masthead details[open]')) {
+    if (menu !== except) menu.open = false;
+  }
+};
+document.addEventListener('click', e => closeMenus(e.target.closest('summary')?.parentElement));
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    document.querySelector('#masthead details[open] summary')?.focus();
+    closeMenus();
+  }
+});
 
 function toast(msg, isError = false) {
   const el = $('#toast');
@@ -169,8 +183,8 @@ async function route(soft = false) {
       mountPdf(view);
       mountShop(view);
       mountMaps(view, api).then(stop => { if (token === navToken) unmountMaps = stop; else stop(); });
-      for (const a of document.querySelectorAll('.nav a, .links a')) {
-        if (a.dataset.tab ? a.dataset.tab === tab : raw.startsWith(a.getAttribute('href').slice(1))) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+      for (const a of document.querySelectorAll('.nav a, .nk-links a')) {
+        if (a.dataset.tab ? a.dataset.tab === tab : path === a.getAttribute('href').slice(1)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       }
       if (!soft) settle(view, { first, back: place.back });
     }
@@ -310,7 +324,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=d24463d386')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=4207e792af')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -475,14 +489,15 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=d24463d386')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=4207e792af')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };
 bindLearn(forms, actions, { get api() { return api; }, toast, go, route });   // books and e-learning
 bindPhotos(forms, actions, { get api() { return api; }, toast, route });   // photos on posts
 bindShop(forms, actions, { get api() { return api; }, toast, go, route, flyToCart });
-bindQatera(forms, actions, { get api() { return api; }, toast, go, route });   // Nekir Qatera: shared trucks between cities   // shops, cart, orders, till
+bindQatera(forms, actions, { get api() { return api; }, toast, go, route });   // Nekir Qatera: shared trucks between cities
+bindGlobal(forms, actions, { get api() { return api; }, toast, go, route, showUser });      // Global Sales by Nekir: ask for anything from abroad
 // accounts: Telegram profile, email sign-up / log-in, linking (auth.js)
 const authCtx = { get api() { return api; }, toast, go, route, t,
   setLang: l => { store.set('nekir_lang', l); applyLang(l); } };
@@ -498,6 +513,7 @@ async function guarded(el, fn) {
   catch (e) {
     if (/^(sign in first|not signed in)$/.test(e?.message)) { go('#/signin?tab=login'); return; }      // done without an account: ask for one, then come back
     if (e?.message === 'this account is blocked') { toast(t('blockedShort'), true); await showUser(); return; }
+    if (/get verified by (your|a) parish/i.test(e?.message)) { toast(t('getVerified'), true); return; }
     console.error(e); toast(e?.message || t('errGeneric'), true);
   }
   finally { delete el.dataset.busy; if (btn) btn.disabled = false; }
@@ -509,7 +525,7 @@ async function start() {
   for (const el of document.querySelectorAll('[data-mark]')) el.innerHTML = MARK;
   startMotion();
   applyTheme(document.documentElement.dataset.theme);
-  applyLang(store.get('nekir_lang') ?? 'am');
+  applyLang(store.get('nekir_lang') ?? 'en');
 
   // Inside Telegram the Mini App is opened with #tgWebAppData=<signed initData>.
   let initData = null, startParam = null;
@@ -530,6 +546,7 @@ async function start() {
 
   api = await createApi();
   if (!api.qtHome) for (const a of document.querySelectorAll('a[href="#/qatera"]')) a.hidden = true;      // Qatera has no live database side yet (docs/qatera.md)
+  if (!api.glHome) for (const a of document.querySelectorAll('a[href="#/global"]')) a.hidden = true;      // nor has Global Sales (docs/global.md)
   if (api.isDemo && !sessionGet('nekir_demo_hidden')) $('#demo-banner').classList.remove('hide');
   if (!initData) { const next = await authBoot(api); if (next) first = next; }
   if (initData && api.signInTelegram) {
@@ -610,3 +627,4 @@ async function keepForOffline() {
   } catch (e) { console.warn('offline copy not available', e); }
 }
 start();
+
