@@ -1,7 +1,7 @@
 // Amharic first, English second. Amharic strings should be reviewed by a native speaker before launch.
 const S = {
   tagline:      ['በNekir የተረጋገጡ ሰዎች መካከል ይግዙ፣ ይሽጡ፣ ሥራ ያግኙ።', 'Buy, sell and find work among people verified with Nekir.'],
-  heroTitle:    ['ከወንድሟ ፡ ከእህቷ ጋር *ይገበያዩ*', 'Buy and sell with your brothers and *sisters*'],
+  heroTitle:    ['ከወንድም ከእህቶ ጋር *ይገበያዩ*', 'ከወንድም ከእህቶ ጋር *ይገበያዩ*'],
   heroSub:      ['እቃ፣ ሥራ እና ሱቅ በአንድ ቦታ። እያንዳንዱ ሻጭ በNekir ተረጋግጧል።', 'Goods, jobs and shops in one place. Every seller is verified with Nekir.'],
   sell:         ['ሽጥ', 'Sell'],
   register:     ['ይመዝገቡ', 'Registration'],
@@ -361,7 +361,7 @@ const S = {
   earnedToday:  ['የዛሬ ገቢ', 'Earned today'],
   commissionOwed:['ለNekir የሚከፈል ኮሚሽን', 'Commission owed to Nekir'],
   driverMode:   ['የአሽከርካሪ ገጽ', 'Driver mode'],
-  demoPin:      ['ማሳያ፦ የተሳፋሪው ፒን', 'Demo: the rider\'s PIN is'],
+  demoPin:      ['የተሳፋሪው ፒን፦', 'The rider\'s PIN is'],
   map:          ['ካርታ', 'Map'],
   mapIntro:     ['ገበያዎች፣ ሱቆች፣ አብያተ ክርስቲያናት እና በሥራ ላይ ያሉ ተሽከርካሪዎች።', 'Markets, shops, churches and vehicles on duty.'],
   layerPlaces:  ['ቦታዎች', 'Places'],

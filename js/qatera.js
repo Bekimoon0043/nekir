@@ -1,11 +1,11 @@
 // Nekir Qatera screens: the landing page with a price estimate, booking, tracking, becoming an agent and the agent's desk.
 // The rules are in qatera-core.js. Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, getLang } from './i18n.js?v=4207e792af';
-import { icon } from './icons.js?v=4207e792af';
-import { emptyIcon } from './pics.js?v=4207e792af';
-import { toEthiopian, formatEth } from './calendar.js?v=4207e792af';
-import { Q, sayQError } from './qatera-text.js?v=4207e792af';
-import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=4207e792af';
+import { esc, birr, when, getLang } from './i18n.js?v=6f5709da20';
+import { icon } from './icons.js?v=6f5709da20';
+import { emptyIcon } from './pics.js?v=6f5709da20';
+import { toEthiopian, formatEth } from './calendar.js?v=6f5709da20';
+import { Q, sayQError } from './qatera-text.js?v=6f5709da20';
+import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=6f5709da20';
 
 const cn = name => cityName(name, getLang());
 const ethDay = iso => { const e = toEthiopian(new Date(iso)); return formatEth(e, e.wd, getLang()); };
@@ -61,7 +61,6 @@ async function landing(api, q) {
     <section class="stack"><h2>${esc(Q('agents'))}</h2><div class="qt-grid">${d.agents.map(a => agentCard(a)).join('')}</div>
       <p class="small muted">${esc(Q('agentLead'))} <a class="link" href="#/qatera/agent">${esc(Q('beAgent'))}</a></p></section>
     <details class="card flat"><summary><b>${esc(Q('banned'))}</b></summary><p class="small" style="margin-top:8px">${esc(Q('bannedList'))}</p><p class="small muted">${esc(Q('packTip'))}</p></details>
-    ${api.isDemo ? `<p class="small muted">${esc(Q('sample'))}</p>` : ''}
   </div>`;
 }
 

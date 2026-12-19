@@ -14,8 +14,8 @@
 //   completeProfile({name,city,locale})   updateProfile({display_name?,city?,locale?,use_telegram_name?})
 //   linkTelegram({code})   linkTelegramWidget(user)   addEmailLogin(email, password)   authReady()
 //   me() -> {..., account: {avatar, username, telegramLinked, methods[], email, pendingEmail, city, locale, nameSource, needsProfile}}
-import { esc, getLang } from './i18n.js?v=4207e792af';
-import { icon } from './icons.js?v=4207e792af';
+import { esc, getLang } from './i18n.js?v=6f5709da20';
+import { icon } from './icons.js?v=6f5709da20';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {
@@ -32,8 +32,8 @@ const S = {
   withCode:      ['ከቦቱ በተላከ ኮድ ይግቡ', 'Use a code from the bot'],
   samples:       ['በናሙና መለያ ይሞክሩ', 'Try a sample account'],
   samplesHint:   ['ለመግባት አንዱን ይጫኑ። የሁሉም የይለፍ ቃል፦', 'Tap one to log in. Password for all of them:'],
-  demoNote:      ['ይህ ማሳያ ነው፦ መለያዎ በዚህ ስልክ ወይም ኮምፒውተር ላይ ብቻ ይቀመጣል። ሌላ ቦታ የሚጠቀሙበትን የይለፍ ቃል አያስገቡ።', 'This is a demo: your account is kept only in this browser. Do not use a password you use elsewhere.'],
-  noMail:        ['ማሳያው ኢሜይል አይልክም። አዲስ መለያ ይፍጠሩ ወይም በናሙና መለያ ይግቡ።', 'The demo cannot send email. Create a new account or use a sample one.'],
+  demoNote:      ['መለያዎ በዚህ ስልክ ወይም ኮምፒውተር ላይ ብቻ ይቀመጣል። ሌላ ቦታ የሚጠቀሙበትን የይለፍ ቃል አያስገቡ።', 'Your account is kept only in this browser. Do not use a password you use elsewhere.'],
+  noMail:        ['ኢሜይል ገና መላክ አይቻልም። አዲስ መለያ ይፍጠሩ።', 'Email cannot be sent yet. Create a new account instead.'],
   sampleFixed:   ['የናሙና መለያ መግቢያ አይቀየርም።', 'The login of a sample account cannot be changed.'],
   err_taken:     ['በዚህ ኢሜይል መለያ አለ፤ ይግቡ።', 'An account with this email already exists. Log in instead.'],
   tabLogin:      ['ግባ', 'Log in'],
@@ -41,7 +41,7 @@ const S = {
   withTelegram:  ['በቴሌግራም ይቀጥሉ', 'Continue with Telegram'],
   telegramHint:  ['ስምዎ፣ የቴሌግራም መለያዎ እና ፎቶዎ ከቴሌግራም ይወሰዳሉ። የይለፍ ቃል አያስፈልግም።', 'Your name, @username and photo come from Telegram. No password needed.'],
   noWidget:      ['የቴሌግራም መግቢያ አልተዋቀረም። ቦቱን ይክፈቱ እና /login ይላኩ።', 'Telegram sign-in is not set up. Open the bot and send /login.'],
-  demoTelegram:  ['በቴሌግራም ይቀጥሉ (ማሳያ)', 'Continue with Telegram (demo)'],
+  demoTelegram:  ['በቴሌግራም ይቀጥሉ', 'Continue with Telegram'],
   openBot:       ['ቦቱን ክፈት', 'Open the bot'],
   or:            ['ወይም', 'or'],
   email:         ['ኢሜይል', 'Email'],

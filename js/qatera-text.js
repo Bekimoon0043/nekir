@@ -1,5 +1,5 @@
 // Words for Nekir Qatera: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=4207e792af';
+import { getLang } from './i18n.js?v=6f5709da20';
 const S = {
   name: ['ነኪር ቃጤራ', 'Nekir Qatera'], nav: ['ቃጤራ', 'Qatera'],
   title: ['እቃዎን ከሌሎች ጋር በአንድ የጭነት መኪና ወደ ሌላ ከተማ ይላኩ', 'Send your goods to another city on a truck shared with others'],

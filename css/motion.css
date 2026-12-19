@@ -26,7 +26,7 @@
   @media (max-width: 959px) { .top { transition: transform .3s var(--ease), border-color .3s; } body[data-down] .top { transform: translateY(-110%); } }
   /* how far down the page you are */
   @supports (animation-timeline: scroll()) {
-    body::before { content: ""; position: fixed; z-index: 20; inset: 0 0 auto; height: 3px; background: var(--gold-bright); transform-origin: left; animation: far linear both; animation-timeline: scroll(root); } @keyframes far { from { transform: scaleX(0); } }
+    body:not([data-route="home"])::before { content: ""; position: fixed; z-index: 20; inset: 0 0 auto; height: 3px; background: var(--gold-bright); transform-origin: left; animation: far linear both; animation-timeline: scroll(root); } @keyframes far { from { transform: scaleX(0); } }
   }
 
   /* ---------- things arrive as you scroll to them (motion.js adds the classes) ---------- */

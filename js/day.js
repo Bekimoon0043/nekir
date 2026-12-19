@@ -1,9 +1,9 @@
 // "Today in the Church": the home-page banner and the #/day screen.
 // Both return HTML strings and touch no DOM, so they can be tested in Node. Everything goes through esc().
-import { dayCard } from './saints.js?v=4207e792af';
-import { formatEth, nextFeast, MONTHS_AM, MONTHS_EN } from './calendar.js?v=4207e792af';
-import { esc, pick, getLang } from './i18n.js?v=4207e792af';
-import { MARK } from './icons.js?v=4207e792af';
+import { dayCard } from './saints.js?v=6f5709da20';
+import { formatEth, nextFeast, MONTHS_AM, MONTHS_EN } from './calendar.js?v=6f5709da20';
+import { esc, pick, getLang } from './i18n.js?v=6f5709da20';
+import { MARK } from './icons.js?v=6f5709da20';
 
 const L = {
   title:     ['ዛሬ በቤተ ክርስቲያን', 'Today in the Church'],
@@ -64,6 +64,21 @@ export function dayBanner(now = new Date()) {
     <span class="day-quote">“${esc(clip(pick(c.quote)))}”</span>
     <span class="day-more">${esc(say('readMore'))} →</span>
   </a>`;
+}
+
+// The first thing on the home page: today's date, who the Church remembers, the fast and the next feast.
+export function todayCard(now = new Date()) {
+  const c = dayCard(now), nf = nextFeast(now), lead = c.main ? pick(c.main) : '';
+  const soon = nf ? (nf.days === 1 ? say('tomorrow') : `${nf.days} ${say('inDays')}`) : '';
+  return `<section class="today-card" aria-label="${esc(say('title'))}">
+    <a class="tc-link" href="#/day" aria-label="${esc(say('title'))} — ${esc(say('readMore'))}"></a>
+    <div class="tc-head">${MARK}<span><b class="tc-label">${esc(say('title'))}</b><span class="tc-date">${esc(formatEth(c.eth, c.wd, getLang()))}</span></span></div>
+    <div class="tc-main">${c.main ? `<span class="tc-kicker">${esc(say('remember'))}</span><b class="tc-saint">${esc(lead)}</b>` : ''}
+      <q class="tc-quote">${esc(clip(pick(c.quote), 110))}</q></div>
+    <div class="tc-chips">${c.fast ? `<span class="tc-chip fast">${esc(say('fast'))} · ${esc(pick(c.fast))}</span>` : `<span class="tc-chip">${esc(say('noFast'))}</span>`}
+      ${nf ? `<span class="tc-chip feast">${esc(say('next'))}: ${esc(pick(nf))} · ${esc(soon)}</span>` : ''}</div>
+    <span class="tc-more" aria-hidden="true">${esc(say('readMore'))} <span>→</span></span>
+  </section>`;
 }
 
 // ---------- #/day screen ----------

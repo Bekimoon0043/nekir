@@ -1,13 +1,13 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=4207e792af';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=4207e792af';
-import { applyFilters } from './filters.js?v=4207e792af';
-import { extendDemo } from './learn-demo.js?v=4207e792af';
-import { extendShopDemo } from './shop-demo.js?v=4207e792af';
-import { extendAdminDemo } from './admin-demo.js?v=4207e792af';
-import { extendQateraDemo } from './qatera-demo.js?v=4207e792af';
-import { extendGlobalDemo } from './global-demo.js?v=4207e792af';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=6f5709da20';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=6f5709da20';
+import { applyFilters } from './filters.js?v=6f5709da20';
+import { extendDemo } from './learn-demo.js?v=6f5709da20';
+import { extendShopDemo } from './shop-demo.js?v=6f5709da20';
+import { extendAdminDemo } from './admin-demo.js?v=6f5709da20';
+import { extendQateraDemo } from './qatera-demo.js?v=6f5709da20';
+import { extendGlobalDemo } from './global-demo.js?v=6f5709da20';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();

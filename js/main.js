@@ -1,29 +1,29 @@
-import { welcome, navigation } from './welcome.js?v=4207e792af';
+import { navigation } from './welcome.js?v=6f5709da20';
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=4207e792af';
-import { render } from './views.js?v=4207e792af';
-import { t, setLang, getLang, birr } from './i18n.js?v=4207e792af';
-import { mountMaps, setRoutePoint } from './map.js?v=4207e792af';
-import { icon, MARK } from './icons.js?v=4207e792af';
-import { dayTitle, dayBanner } from './day.js?v=4207e792af';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=4207e792af';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=4207e792af';
-import { tierPrice } from './filters.js?v=4207e792af';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=4207e792af';
-import { loadGov, govAsPlaces } from './gov.js?v=4207e792af';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=4207e792af';
-import { catBySlug } from './categories.js?v=4207e792af';
-import { isWorkCat, postRules, region } from './views.js?v=4207e792af';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=4207e792af';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=4207e792af';
-import { specAttrs } from './post-fields.js?v=4207e792af';
-import { mountPdf } from './pdf-reader.js?v=4207e792af';
-import { bindShop, mountShop } from './shop.js?v=4207e792af';
-import { bindQatera } from './qatera.js?v=4207e792af';
-import { bindGlobal } from './global.js?v=4207e792af';
-import { openFinder } from './finder.js?v=4207e792af';
-import { sendReport, reasonText } from './report.js?v=4207e792af';
-import { turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=4207e792af';
+import { createApi } from './api.js?v=6f5709da20';
+import { render } from './views.js?v=6f5709da20';
+import { t, setLang, getLang, birr } from './i18n.js?v=6f5709da20';
+import { mountMaps, setRoutePoint } from './map.js?v=6f5709da20';
+import { icon, MARK } from './icons.js?v=6f5709da20';
+import { dayTitle, dayBanner } from './day.js?v=6f5709da20';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=6f5709da20';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=6f5709da20';
+import { tierPrice } from './filters.js?v=6f5709da20';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=6f5709da20';
+import { loadGov, govAsPlaces } from './gov.js?v=6f5709da20';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=6f5709da20';
+import { catBySlug } from './categories.js?v=6f5709da20';
+import { isWorkCat, postRules, region } from './views.js?v=6f5709da20';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=6f5709da20';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=6f5709da20';
+import { specAttrs } from './post-fields.js?v=6f5709da20';
+import { mountPdf } from './pdf-reader.js?v=6f5709da20';
+import { bindShop, mountShop } from './shop.js?v=6f5709da20';
+import { bindQatera } from './qatera.js?v=6f5709da20';
+import { bindGlobal } from './global.js?v=6f5709da20';
+import { openFinder } from './finder.js?v=6f5709da20';
+import { sendReport, reasonText } from './report.js?v=6f5709da20';
+import { calm, turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=6f5709da20';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -119,7 +119,7 @@ function applyTheme(theme) {
 function applyLang(l) {
   setLang(l);
   $('#masthead').innerHTML = navigation();
-  document.getElementById('welcome').innerHTML = welcome();
+
   document.documentElement.lang = getLang();
   $('#lang-btn').textContent = getLang() === 'en' ? 'አማ' : 'EN';
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
@@ -153,6 +153,16 @@ const go = hash => { if (location.hash === hash) route(); else location.hash = h
 
 // ---------- router ----------
 let navToken = 0, firstPage = true;
+let homePosition;
+
+function showHomePanel(button) {
+  const bar = button.parentElement;
+  const panel = document.getElementById(button.getAttribute('aria-controls'));
+  for (const choice of bar.children) choice.setAttribute('aria-pressed', choice === button);
+  for (const item of bar.parentElement.querySelectorAll('.browse-panel')) item.hidden = item !== panel;
+  return panel;
+}
+
 async function route(soft = false) {
   const token = ++navToken;
   clearTimeout(refreshTimer);
@@ -171,8 +181,21 @@ async function route(soft = false) {
       unmountMaps(); unmountMaps = () => {};
       const place = soft ? null : step(raw), first = firstPage; firstPage = false;
       const put = () => {
+        const selected = view.querySelector('.browse-switch [aria-pressed="true"]');
+        if (selected) {
+          homePosition = {
+            panel: selected.getAttribute('aria-controls'),
+            left: view.querySelector('.home-latest .post-list')?.scrollLeft || 0,
+          };
+        }
         view.innerHTML = html; lastHtml = html;
         document.body.dataset.route = path.split('/')[1] || 'home';
+        if (document.body.dataset.route === 'home' && homePosition && (soft || place?.back)) {
+          const button = view.querySelector(`.browse-switch [aria-controls="${homePosition.panel}"]`);
+          if (button) showHomePanel(button);
+          const rail = view.querySelector('.home-latest .post-list');
+          if (rail) rail.scrollLeft = homePosition.left;
+        }
         if (place) window.scrollTo(0, place.y);
       };
       if (soft) put(); else { await turn(view, html, put, { ...place, first }); if (token !== navToken) return; }
@@ -324,7 +347,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=4207e792af')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=6f5709da20')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -454,7 +477,6 @@ const actions = {
   find: async () => openFinder(api),
   'toggle-view': async () => { const list = document.documentElement.dataset.view !== 'list'; if (list) document.documentElement.dataset.view = 'list'; else delete document.documentElement.dataset.view; store.set('nekir_view', list ? 'list' : 'grid'); },
   'to-offer': async () => { const f = $('form[data-form="respond"]'); f?.scrollIntoView({ behavior: 'smooth', block: 'center' }); f?.querySelector('input, textarea')?.focus({ preventScroll: true }); },
-  'hide-demo': async () => { $('#demo-banner').classList.add('hide'); try { sessionStorage.setItem('nekir_demo_hidden', '1'); } catch { /* ignore */ } },
   accept: async id => { const deal = await api.acceptResponse(id); toast(t('done')); go(`#/deal/${deal}`); },
   decline: async id => { await api.declineResponse(id); route(); },
   confirm: async id => { await api.confirmReceipt(id); toast(t('done')); route(); },
@@ -489,7 +511,7 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=4207e792af')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=6f5709da20')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };
@@ -547,7 +569,6 @@ async function start() {
   api = await createApi();
   if (!api.qtHome) for (const a of document.querySelectorAll('a[href="#/qatera"]')) a.hidden = true;      // Qatera has no live database side yet (docs/qatera.md)
   if (!api.glHome) for (const a of document.querySelectorAll('a[href="#/global"]')) a.hidden = true;      // nor has Global Sales (docs/global.md)
-  if (api.isDemo && !sessionGet('nekir_demo_hidden')) $('#demo-banner').classList.remove('hide');
   if (!initData) { const next = await authBoot(api); if (next) first = next; }
   if (initData && api.signInTelegram) {
     try { await api.signInTelegram(initData); } catch (e) { console.error(e); toast(e.message, true); }
@@ -566,6 +587,23 @@ async function start() {
     if (fn) guarded(f, () => fn(f));
   });
   document.addEventListener('click', e => {
+    const panelButton = e.target.closest('.browse-switch button');
+    if (panelButton) {
+      const panel = showHomePanel(panelButton);
+      panel.scrollIntoView({ block: 'start', behavior: calm() ? 'instant' : 'smooth' });
+      return;
+    }
+    const slide = e.target.closest('[data-slide]');
+    if (slide) {
+      const rail = slide.closest('.home-latest').querySelector('.post-list');
+      const direction = Number(slide.dataset.slide);
+      const end = rail.scrollWidth - rail.clientWidth;
+      let left = rail.scrollLeft + direction * rail.clientWidth;
+      if (direction > 0 && rail.scrollLeft >= end - 2) left = 0;
+      if (direction < 0 && rail.scrollLeft < 2) left = end;
+      rail.scrollTo({ left, behavior: calm() ? 'instant' : 'smooth' });
+      return;
+    }
     const b = e.target.closest('[data-action]');
     if (!b) return;
     const fn = actions[b.dataset.action];
@@ -573,7 +611,15 @@ async function start() {
   });
   document.addEventListener('change', e => {
     if (e.target.dataset?.go) go(e.target.dataset.go);
-    if (e.target.matches?.('[data-region]')) { store.set('nekir_city', e.target.value); route(); return; }      // the region beside the search
+    if (e.target.matches?.('[data-region]')) {
+      const query = e.target.form.q.value;
+      store.set('nekir_city', e.target.value);
+      route().then(() => {
+        const input = document.querySelector('.intro input');
+        if (input && !input.value) input.value = query;
+      });
+      return;
+    }
     // the field-of-work picker appears for work and service categories
     if (e.target.name === 'pay_period') e.target.dataset.touched = '1';
     if (['category', 'direction', 'job_type'].includes(e.target.name) && e.target.form?.dataset.form === 'post') applyPostRules(e.target.form);
@@ -627,4 +673,5 @@ async function keepForOffline() {
   } catch (e) { console.warn('offline copy not available', e); }
 }
 start();
+
 

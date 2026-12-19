@@ -64,7 +64,7 @@ export function settle(view, { first = false, back = false } = {}) {
   $$('.bars', view).forEach(b => { b.classList.add('grow'); $$('i', b).forEach((i, n) => i.style.setProperty('--n', n)); });
   $$('.stat b', view).forEach(countUp);
   if (back) return;                                         // coming back: everything is where it was left
-  const below = $$(ARRIVE, view).filter(el => el.getBoundingClientRect().top > innerHeight * .92);
+  const below = $$(ARRIVE, view).filter(el => !el.closest('.browse-panel') && el.getBoundingClientRect().top > innerHeight * .92);
   if (!below.length) return;
   watcher = new IntersectionObserver(es => {
     es.filter(e => e.isIntersecting).forEach((e, n) => {

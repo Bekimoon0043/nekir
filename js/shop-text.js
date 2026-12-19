@@ -1,5 +1,5 @@
 // Words for the shop screens: Amharic first, English second. Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=4207e792af';
+import { getLang } from './i18n.js?v=6f5709da20';
 const S = {
   shops: ['ሱቆች', 'Shops'], shopsHint: ['በNekir የተረጋገጡ ሰዎች ሱቆች', 'Shops run by people verified with Nekir'], findShop: ['ሱቅ ወይም እቃ ፈልግ', 'Find a shop or a product'],
   noShops: ['ምንም ሱቅ አልተገኘም', 'No shop found'], seeAll: ['ሁሉንም', 'See all'], fromShops: ['ከሱቆች', 'From the shops'], products: ['እቃዎች', 'Products'],
@@ -23,7 +23,7 @@ const S = {
   yourCode: ['የመረከቢያ ኮድዎ', 'Your handover code'], codeHint: ['እቃውን በእጅዎ ሲቀበሉ ብቻ ይህን ኮድ ይንገሩ።', 'Say this code only when the goods are in your hands.'], gotIt: ['እቃውን ተቀብያለሁ', 'I received it'], cancelOrder: ['ትእዛዙን ሰርዝ', 'Cancel order'],
   sureCancel: ['ትእዛዙ ይሰረዝ?', 'Cancel this order?'], sureGot: ['እቃውን በእጅዎ ይዘዋል?', 'Do you have the goods in your hands?'], payTo: ['ወደዚህ ያስተላልፉ', 'Transfer to'], paid: ['ተከፍሏል', 'Paid'], notPaid: ['አልተከፈለም', 'Not paid yet'], markPaid: ['ገንዘቡ ደርሶኛል', 'Money arrived'],
   do_accepted: ['ተቀበል', 'Accept'], do_ready: ['ተዘጋጅቷል', 'Mark ready'], do_out: ['ተልኳል', 'Sent out'], do_done: ['አስረክብ', 'Hand over'], askCode: ['የገዢው ባለ 4 አሃዝ ኮድ', "The buyer's 4-digit code"], wrongCode: ['ኮዱ ትክክል አይደለም', 'Wrong code'],
-  locked: ['ብዙ የተሳሳተ ኮድ ገብቷል። ገዢው "ተቀብያለሁ" እንዲሉ ይጠይቁ።', 'Too many wrong codes. Ask the buyer to tap "I received it".'], demoCode: ['በማሳያው የገዢው ኮድ፦', "In this demo the buyer's code is"], sendDriver: ['የNekir አሽከርካሪ ይላኩ', 'Send a Nekir driver'],
+  locked: ['ብዙ የተሳሳተ ኮድ ገብቷል። ገዢው "ተቀብያለሁ" እንዲሉ ይጠይቁ።', 'Too many wrong codes. Ask the buyer to tap "I received it".'], demoCode: ['የገዢው ኮድ፦', "The buyer's code is"], sendDriver: ['የNekir አሽከርካሪ ይላኩ', 'Send a Nekir driver'],
   voidSale: ['ሽያጩን ሰርዝ', 'Void this sale'], sureVoid: ['ሽያጩ ይሰረዝ? እቃው ወደ ክምችት ይመለሳል።', 'Void this sale? The items go back into stock.'], open: ['ያልተጠናቀቁ', 'Open'], closed: ['ያለፉ', 'Past'],
   // set up
   start1: ['ሱቅዎን በደቂቃዎች ውስጥ ይክፈቱ', 'Open your shop in minutes'], start2: ['ስም እና አድራሻ ይምረጡ፣ እቃ ይጨምሩ፣ አገናኙን ያጋሩ። ኮምፒውተር አያስፈልግም።', 'Pick a name and an address, add products, share the link. You do not need a computer.'],

@@ -1,13 +1,13 @@
 // Global Sales by Nekir screens: the landing page, asking, one request with its offers and chat, the bid board and
 // the admin's desk. The rules are in global-core.js. Screens return HTML strings like views.js; all user text goes through esc().
 // The layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); gl- ones are in css/global.css.
-import { esc, birr, when, getLang } from './i18n.js?v=4207e792af';
-import { icon, MARK } from './icons.js?v=4207e792af';
-import { emptyIcon } from './pics.js?v=4207e792af';
-import { toEthiopian, formatEth } from './calendar.js?v=4207e792af';
-import { G, sayGError } from './global-text.js?v=4207e792af';
-import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=4207e792af';
-import { CITIES, cityName } from './qatera-core.js?v=4207e792af';
+import { esc, birr, when, getLang } from './i18n.js?v=6f5709da20';
+import { icon, MARK } from './icons.js?v=6f5709da20';
+import { emptyIcon } from './pics.js?v=6f5709da20';
+import { toEthiopian, formatEth } from './calendar.js?v=6f5709da20';
+import { G, sayGError } from './global-text.js?v=6f5709da20';
+import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=6f5709da20';
+import { CITIES, cityName } from './qatera-core.js?v=6f5709da20';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());
@@ -53,7 +53,6 @@ async function landing(api) {
     <section class="stack"><div class="section-head"><h2>${esc(G('openNow'))}</h2><a href="#/global/bids">${esc(G('seeAll'))} ${icon('arrow')}</a></div>${d.board.length ? `<div class="qt-grid">${d.board.map(boardCard).join('')}</div>` : empty(G('noBoard'))}</section>
     <section class="card flat stack-s"><b>${esc(G('cost'))}</b><p class="small">${esc(G('costList'))}</p><p class="small muted">${esc(G('serviceFee'))}: ${esc(feeText(d.fees))} · ${esc(G('advance'))}: ${d.fees.advance_pct}%</p></section>
     <details class="card flat"><summary><b>${esc(G('banned'))}</b></summary><p class="small" style="margin-top:8px">${esc(G('bannedList'))}</p><p class="small muted">${esc(G('bannedNote'))}</p></details>
-    ${api.isDemo ? `<p class="small muted">${esc(G('sample'))}</p>` : ''}
   </div>`;
 }
 
@@ -109,7 +108,7 @@ async function requestScreen(api, q) {
   const chat = `<section class="stack gl-chat"><h2>${esc(G(admin ? 'chatAdmin' : 'chat'))}</h2><div class="stack">${r.messages.length ? r.messages.map(m => `<div class="bubble ${m.mine ? 'mine' : ''}"><div class="small muted">${esc(m.from === 'nekir' ? G('nekir') : admin ? r.owner_name : G('you'))}</div>
         <div style="white-space:pre-wrap">${esc(m.text)}</div><div class="when">${esc(when(m.at))}</div></div>`).join('') : `<p class="small muted">${esc(G('noMsgs'))}</p>`}</div>
       ${r.status === 'cancelled' ? '' : `<form class="card stack" data-form="gl-say" data-id="${esc(r.id)}"><label>${esc(G('sendMsg'))}<textarea name="text" rows="2" maxlength="1000" required placeholder="${esc(G('msgPh'))}"></textarea></label><button class="btn primary inline" type="submit">${icon('send')} ${esc(G('sendMsg'))}</button></form>`}
-      ${!admin && api.isDemo && api.samples && !over ? `<p class="small muted">${esc(G('demoAdmin'))}</p><button class="btn inline" type="button" data-action="gl-open-admin" data-id="${esc(r.id)}">${esc(G('openAdmin'))}</button>` : ''}</section>`;
+      ${!admin && api.isDemo && api.samples && !over ? `<button class="btn inline" type="button" data-action="gl-open-admin" data-id="${esc(r.id)}">${esc(G('openAdmin'))}</button>` : ''}</section>`;
   return `<div class="stack-lg qt gl qt-narrow">${back(admin ? '#/global/desk' : '#/global', admin ? G('desk') : G('back'))}
     <section class="stack"><div class="row between"><h1 class="grow">${esc(r.title)}</h1>${badge(r.status)}</div><p class="small muted">${esc(G('code'))}: <b>${esc(r.code)}</b> · ${esc(when(r.created_at))} · ${esc(G(r.open_bids ? 'bidsOn' : 'bidsOff'))}</p>${progress(r.status)}
       ${r.status === 'cancelled' && r.close_reason ? `<p class="card flat warn-text">${esc(G('closedWhy'))}: ${esc(r.close_reason)}</p>` : ''}</section>

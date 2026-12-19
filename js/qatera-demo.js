@@ -1,8 +1,8 @@
 // Nekir Qatera on sample data. For now this is the only backend it has: the Supabase side is not written yet (docs/qatera.md).
 // Like the demo shops it is kept in this browser (localStorage), so a booking made while trying the app is still
 // there after a reload. Nothing leaves the phone. Every name, phone, plate and parcel below is a sample.
-import { phoneKey } from './shop-core.js?v=4207e792af';
-import { RATES, cityOf, quote, shares, checkBooking, trackCode, pickupCode, cleanCode, canCancel, loadable, loadedKg, fillPct, publicView } from './qatera-core.js?v=4207e792af';
+import { phoneKey } from './shop-core.js?v=6f5709da20';
+import { RATES, cityOf, quote, shares, checkBooking, trackCode, pickupCode, cleanCode, canCancel, loadable, loadedKg, fillPct, publicView } from './qatera-core.js?v=6f5709da20';
 
 const KEY = 'nekir_demo_qatera_v1';
 const HOUR = 3600e3;
