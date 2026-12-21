@@ -1,6 +1,6 @@
 // "Report a problem" on a post, a shop or a person, and the reasons people and admins choose from.
 // A reason is stored as a short code, so each reader sees it in their own language; free text is shown as written.
-import { esc, getLang, t } from './i18n.js?v=b42b8db3a6';
+import { esc, getLang, t } from './i18n.js?v=7a436017df';
 
 const R = {
   scam:      ['ማጭበርበር ወይም ቅድሚያ ክፍያ', 'Scam, or asks for money first'],

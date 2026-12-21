@@ -1,7 +1,7 @@
-import { DOORS } from './categories.js?v=b42b8db3a6';
-import { pick, esc } from './i18n.js?v=b42b8db3a6';
-import { icon } from './icons.js?v=b42b8db3a6';
-import { getLang, t } from './i18n.js?v=b42b8db3a6';
+import { DOORS } from './categories.js?v=7a436017df';
+import { pick, esc } from './i18n.js?v=7a436017df';
+import { icon } from './icons.js?v=7a436017df';
+import { getLang, t } from './i18n.js?v=7a436017df';
 
 function destinations() {
   const en = getLang() === 'en';

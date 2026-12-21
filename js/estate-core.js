@@ -3,8 +3,8 @@
 // walks the group from gathering to a finished building. The landholder is paid in finished homes for the land; the
 // members pay for the building. This file holds the rules only: no browser, no database. Explained in docs/estate.md.
 // The database side (a Supabase migration with these same rules) is NOT written yet.
-import { phoneKey } from './shop-core.js?v=b42b8db3a6';
-import { CITIES, cityOf, roadKm } from './qatera-core.js?v=b42b8db3a6';
+import { phoneKey } from './shop-core.js?v=7a436017df';
+import { CITIES, cityOf, roadKm } from './qatera-core.js?v=7a436017df';
 
 // The owner's rule (2026-12-21): only land of at least 500 square metres can be posted.
 export const MIN_M2 = 500;
