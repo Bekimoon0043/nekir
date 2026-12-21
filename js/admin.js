@@ -2,14 +2,16 @@
 // settle disputes, change the rules. Loaded only when an admin opens it. Hiding the page is not the protection:
 // every function it calls checks the admin right again (supabase/migrations/0015_admin.sql).
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { agentQueue } from './qatera.js?v=6f5709da20';
-import { globalQueue } from './global.js?v=6f5709da20';
-import { Q as qT } from './qatera-text.js?v=6f5709da20';
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=6f5709da20';
-import { icon } from './icons.js?v=6f5709da20';
-import { emptyIcon, noPhoto, small } from './pics.js?v=6f5709da20';
-import { catBySlug } from './categories.js?v=6f5709da20';
-import { reasonText, reasonOptions } from './report.js?v=6f5709da20';
+import { agentQueue } from './qatera.js?v=b42b8db3a6';
+import { globalQueue } from './global.js?v=b42b8db3a6';
+import { estateQueue } from './estate.js?v=b42b8db3a6';
+import { sitesQueue } from './sites.js?v=b42b8db3a6';
+import { Q as qT } from './qatera-text.js?v=b42b8db3a6';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=b42b8db3a6';
+import { icon } from './icons.js?v=b42b8db3a6';
+import { emptyIcon, noPhoto, small } from './pics.js?v=b42b8db3a6';
+import { catBySlug } from './categories.js?v=b42b8db3a6';
+import { reasonText, reasonOptions } from './report.js?v=b42b8db3a6';
 
 const S = {
   admin: ['አስተዳዳሪ', 'Admin'], home: ['አጠቃላይ', 'Overview'], approve: ['ማጽደቅ', 'Approvals'], people: ['ሰዎች', 'People'], posts: ['ልጥፎች', 'Posts'], shops: ['ሱቆች', 'Shops'],
@@ -100,10 +102,10 @@ const logLine = l => {
 
 // ---------- tabs ----------
 async function overview(api, q, h) {
-  const log = await api.adminLog(6), w = h.waiting, qt = await agentQueue(api), gl = await globalQueue(api), any = Object.values(w).some(Boolean) || qt.n > 0 || gl.n > 0;
+  const log = await api.adminLog(6), w = h.waiting, qt = await agentQueue(api), gl = await globalQueue(api), more = [gl, await estateQueue(api), await sitesQueue(api)], any = Object.values(w).some(Boolean) || qt.n > 0 || more.some(x => x.n > 0);
   const wait = [['people', 'approve'], ['posts', 'approve'], ['reports', 'reports'], ['disputes', 'disputes']];
   const stat = (k, v, sub = '') => `<div class="stat"><span>${esc(W(k))}</span><b>${esc(v)}</b>${sub ? `<small>${esc(sub)}</small>` : ''}</div>`;
-  return `<section class="stack"><h2 class="rubric">${esc(W('waiting'))}</h2>${any ? `<div class="adm-wait">${wait.map(([k, to]) => `<a href="#/admin/${to}" class="${w[k] ? 'hot' : ''}"><b>${esc(w[k])}</b><span>${esc(W('w_' + k))}</span>${icon('arrow')}</a>`).join('')}${qt.n ? `<a href="#/admin/approve" class="hot"><b>${esc(qt.n)}</b><span>${esc(qT('w_agents'))}</span>${icon('arrow')}</a>` : ''}${gl.n ? `<a href="${gl.href}" class="hot"><b>${esc(gl.n)}</b><span>${esc(gl.label)}</span>${icon('arrow')}</a>` : ''}</div>` : empty(W('allDone'))}</section>
+  return `<section class="stack"><h2 class="rubric">${esc(W('waiting'))}</h2>${any ? `<div class="adm-wait">${wait.map(([k, to]) => `<a href="#/admin/${to}" class="${w[k] ? 'hot' : ''}"><b>${esc(w[k])}</b><span>${esc(W('w_' + k))}</span>${icon('arrow')}</a>`).join('')}${qt.n ? `<a href="#/admin/approve" class="hot"><b>${esc(qt.n)}</b><span>${esc(qT('w_agents'))}</span>${icon('arrow')}</a>` : ''}${more.filter(x => x.n).map(x => `<a href="${x.href}" class="hot"><b>${esc(x.n)}</b><span>${esc(x.label)}</span>${icon('arrow')}</a>`).join('')}</div>` : empty(W('allDone'))}</section>
     <section class="stack"><h2 class="rubric">${esc(W('numbers'))}</h2><div class="stats">${stat('n_people', h.people, `+${h.people_new} ${W('newWeek')}`)}${stat('n_posts', h.posts_live, `+${h.posts_new} ${W('newWeek')}`)}${stat('n_shops', h.shops)}${stat('n_held', birr(h.held))}
       ${stat('n_deals', h.deals)}${stat('n_value', birr(h.value))}${stat('n_fees', birr(h.fees))}${stat('n_blocked', h.blocked)}</div></section>
     <section class="stack"><div class="section-head"><h2 class="rubric">${esc(W('recent'))}</h2><a href="#/admin/log">${esc(W('seeAll'))} ${icon('arrow')}</a></div>${log.length ? `<ul class="adm-log">${log.map(logLine).join('')}</ul>` : empty(W('noLog'))}</section>`;

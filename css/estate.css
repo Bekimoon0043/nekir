@@ -1,0 +1,31 @@
+/* Nekir Real Estate: projects near you, one project, offering land, the desk.
+   The page frame (hero, steps, grids, form rows) is shared with Nekir Qatera (qatera.css); gl-dl comes from global.css. */
+.es textarea { resize: vertical; min-height: 64px; } .es label small { font-weight: 400; }
+.es-steps { grid-template-columns: repeat(6, minmax(0, 1fr)); } .es-steps small { font-size: .68rem; }
+.es .es-card { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 12px; align-items: start; } .es-card .title { overflow-wrap: anywhere; }
+.es-card .row { gap: 8px; flex-wrap: wrap; }
+.es-ic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 10px; background: var(--surface-2); color: var(--accent-text); } .es-ic svg.i { width: 24px; height: 24px; }
+.es-own { border-color: var(--primary); }
+.es-bar { margin-top: 4px; }
+.es-near { gap: 10px; align-items: end; flex-wrap: wrap; } .es-near .btn { flex: none; }
+.es-invite > h2 { display: inline-flex; align-items: center; gap: 8px; } .es-invite .es-card { border-color: var(--primary); box-shadow: 0 0 0 1px var(--primary); }
+.es-wish { gap: 10px; flex-wrap: wrap; align-items: center; }
+.es-plan dd { font-variant-numeric: tabular-nums; }
+.es-pay { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; } .es-pay li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line); font-size: .92rem; }
+.es-pay b { font-variant-numeric: tabular-nums; white-space: nowrap; } .es-plan dd { white-space: nowrap; }
+.es-admin { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 4%, var(--surface)); } .es-admin > b { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-text); } .es-admin svg.i { width: 18px; height: 18px; }
+.es-admin .row { gap: 10px; flex-wrap: wrap; align-items: end; }
+.es-people { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; } .es-people li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.es-desk .tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; flex: none; }
+.es-band { margin-top: -4px; }
+@media (min-width: 960px) {
+  body[data-route="estate"] #view > .qt:not(.qt-narrow) { max-width: none; }
+  .es-steps small { font-size: .82rem; }
+}
+
+/* phones: six or seven step labels do not fit at a readable size, so the row shows numbers only and the current step is written out below it (2026-12-21) */
+.step-now { display: none; margin: 4px 0 0; text-align: center; font-size: .9rem; color: var(--muted); } .step-now b { color: var(--text); }
+@media (max-width: 599px) {
+  .es-steps small, .ws-steps small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .step-now { display: block; }
+}

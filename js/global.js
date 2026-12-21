@@ -1,13 +1,14 @@
 // Global Sales by Nekir screens: the landing page, asking, one request with its offers and chat, the bid board and
 // the admin's desk. The rules are in global-core.js. Screens return HTML strings like views.js; all user text goes through esc().
 // The layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); gl- ones are in css/global.css.
-import { esc, birr, when, getLang } from './i18n.js?v=6f5709da20';
-import { icon, MARK } from './icons.js?v=6f5709da20';
-import { emptyIcon } from './pics.js?v=6f5709da20';
-import { toEthiopian, formatEth } from './calendar.js?v=6f5709da20';
-import { G, sayGError } from './global-text.js?v=6f5709da20';
-import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=6f5709da20';
-import { CITIES, cityName } from './qatera-core.js?v=6f5709da20';
+import { esc, birr, when, getLang } from './i18n.js?v=b42b8db3a6';
+import { icon, MARK } from './icons.js?v=b42b8db3a6';
+import { emptyIcon } from './pics.js?v=b42b8db3a6';
+import { toEthiopian, formatEth } from './calendar.js?v=b42b8db3a6';
+import { G, sayGError } from './global-text.js?v=b42b8db3a6';
+import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=b42b8db3a6';
+import { CITIES, cityName } from './qatera-core.js?v=b42b8db3a6';
+import { note } from './taste.js?v=b42b8db3a6';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());
@@ -37,7 +38,7 @@ const boardCard = b => `<a class="card post gl-card" href="#/global/bid?id=${esc
   <div class="row between small gl-card-foot"><span>${b.bids ? `<b>${b.bids}</b> ${esc(G('bidsN'))} · ${esc(G('best'))} <b>${esc(birr(b.best))}</b>` : esc(G('noBids'))}</span>${b.mine ? `<span class="badge ok">${esc(G('yourBid'))}</span>` : b.budget != null ? `<span class="muted">${esc(G('budgetIs'))} ${esc(birr(b.budget))}</span>` : ''}</div></a>`;
 
 // One line for the home page.
-export const globalBand = () => `<section class="qt-band gl-band"><img src="icons/globe.png" alt="" width="72" height="72" decoding="async"><div class="grow"><h2>${esc(G('name'))}</h2><p>${esc(G('homeLine'))}</p></div>
+export const globalBand = () => `<section class="qt-band gl-band"><img src="icons/globe-144.webp" alt="" width="72" height="72" loading="lazy" decoding="async"><div class="grow"><h2>${esc(G('name'))}</h2><p>${esc(G('homeLine'))}</p></div>
   <div class="qt-band-acts"><a class="btn primary inline" href="#/global/ask">${esc(G('ask'))}</a><a class="btn ghost inline" href="#/global/bids">${esc(G('board'))}</a></div></section>`;
 
 // ---------- landing ----------
@@ -187,6 +188,7 @@ export const globalForms = {
   'gl-ask': async (f, { api, toast, go }) => {
     const id = await api.glAsk({ title: val(f, 'title'), details: val(f, 'details'), kind: val(f, 'kind'), qty: val(f, 'qty'), link: val(f, 'link'), source: val(f, 'source'), budget: val(f, 'budget'), show_budget: f.elements.show_budget.checked,
       need_by: val(f, 'need_by'), city: val(f, 'city'), phone: val(f, 'phone'), open_bids: f.elements.open_bids.checked, agreed: f.elements.agreed.checked });
+    note('need', { title: val(f, 'title') });                  // something like it may already be on Nekir
     toast(G('asked')); go(`#/global/r?id=${encodeURIComponent(id)}`);
   },
   'gl-say': async (f, { api, route }) => { await api.glSay(f.dataset.id, val(f, 'text')); f.elements.text.value = ''; globalThis.document?.activeElement?.blur?.(); await route(true); },

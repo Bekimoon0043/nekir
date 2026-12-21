@@ -14,8 +14,9 @@
 //   completeProfile({name,city,locale})   updateProfile({display_name?,city?,locale?,use_telegram_name?})
 //   linkTelegram({code})   linkTelegramWidget(user)   addEmailLogin(email, password)   authReady()
 //   me() -> {..., account: {avatar, username, telegramLinked, methods[], email, pendingEmail, city, locale, nameSource, needsProfile}}
-import { esc, getLang } from './i18n.js?v=6f5709da20';
-import { icon } from './icons.js?v=6f5709da20';
+import { esc, getLang } from './i18n.js?v=b42b8db3a6';
+import { icon } from './icons.js?v=b42b8db3a6';
+import { Y } from './foryou.js?v=b42b8db3a6';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {
@@ -160,7 +161,7 @@ export function profileHeader(me) {
 
 const tabs = cur => `<nav class="auth-tabs" aria-label="${esc(A('signIn'))}">${[['login', 'tabLogin'], ['signup', 'tabSignup']]
   .map(([k, label]) => `<a href="#/signin?tab=${k}"${cur === k ? ' aria-current="true"' : ''}>${esc(A(label))}</a>`).join('')}</nav>`;
-const emailField = () => `<label>${esc(A('email'))}<input name="email" type="email" autocomplete="email" inputmode="email" required maxlength="254"></label>`;
+const emailField = () => `<label>${esc(A('email'))}<input name="email" type="email" autocomplete="email" inputmode="email" spellcheck="false" autocapitalize="none" required maxlength="254"></label>`;
 const passwordField = (label, fresh = false) => `<label>${label}<span class="pw"><input name="password" type="password" autocomplete="${fresh ? 'new' : 'current'}-password" required minlength="8" maxlength="128">
   <button type="button" data-action="auth-eye" aria-label="${esc(A('showPw'))}" aria-pressed="false">${icon('eye')}</button></span></label>`;
 const newPasswordField = () => passwordField(`<span>${esc(A('password'))} <small>(${esc(A('pwHint'))})</small></span>`, true);
@@ -310,6 +311,7 @@ export async function accountScreen(api) {
         </form>`}
     </section>
 
+    <a class="btn" href="#/foryou">${esc(Y('link'))}</a>
     <button class="btn ghost" data-action="auth-logout">${esc(A('signOut'))}</button>
   </div>`;
 }

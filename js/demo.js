@@ -1,13 +1,15 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=6f5709da20';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=6f5709da20';
-import { applyFilters } from './filters.js?v=6f5709da20';
-import { extendDemo } from './learn-demo.js?v=6f5709da20';
-import { extendShopDemo } from './shop-demo.js?v=6f5709da20';
-import { extendAdminDemo } from './admin-demo.js?v=6f5709da20';
-import { extendQateraDemo } from './qatera-demo.js?v=6f5709da20';
-import { extendGlobalDemo } from './global-demo.js?v=6f5709da20';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=b42b8db3a6';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=b42b8db3a6';
+import { applyFilters } from './filters.js?v=b42b8db3a6';
+import { extendDemo } from './learn-demo.js?v=b42b8db3a6';
+import { extendShopDemo } from './shop-demo.js?v=b42b8db3a6';
+import { extendAdminDemo } from './admin-demo.js?v=b42b8db3a6';
+import { extendQateraDemo } from './qatera-demo.js?v=b42b8db3a6';
+import { extendGlobalDemo } from './global-demo.js?v=b42b8db3a6';
+import { extendEstateDemo } from './estate-demo.js?v=b42b8db3a6';
+import { extendSitesDemo } from './sites-demo.js?v=b42b8db3a6';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -705,6 +707,8 @@ extendDemo(demo, { posts, deals, people, get ME() { return ME; }, post, fail, id
 extendShopDemo(demo);
 extendQateraDemo(demo);                      // Nekir Qatera: shared trucks between cities (web/js/qatera-demo.js)
 extendGlobalDemo(demo);                      // Global Sales by Nekir: requests from abroad, offers and bids (web/js/global-demo.js)
+extendEstateDemo(demo);                      // Nekir Real Estate: land of 500 m² or more, people gathered to build on it (web/js/estate-demo.js)
+extendSitesDemo(demo);                       // Websites by Nekir: website orders, prices and reviews (web/js/sites-demo.js)
 extendAdminDemo(demo, { posts, people, vers, deals, rules, get ME() { return ME; }, post, addThread, addResponse, id, ago, fail });
 people.me.courier = people.dawit.courier = true;                      // on the Nekir delivery team, to show how it looks
 demo.hides = pid => { const p = person(pid); return !!p && !shown(p); };

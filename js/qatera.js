@@ -1,11 +1,11 @@
 // Nekir Qatera screens: the landing page with a price estimate, booking, tracking, becoming an agent and the agent's desk.
 // The rules are in qatera-core.js. Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, getLang } from './i18n.js?v=6f5709da20';
-import { icon } from './icons.js?v=6f5709da20';
-import { emptyIcon } from './pics.js?v=6f5709da20';
-import { toEthiopian, formatEth } from './calendar.js?v=6f5709da20';
-import { Q, sayQError } from './qatera-text.js?v=6f5709da20';
-import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=6f5709da20';
+import { esc, birr, when, getLang } from './i18n.js?v=b42b8db3a6';
+import { icon } from './icons.js?v=b42b8db3a6';
+import { emptyIcon } from './pics.js?v=b42b8db3a6';
+import { toEthiopian, formatEth } from './calendar.js?v=b42b8db3a6';
+import { Q, sayQError } from './qatera-text.js?v=b42b8db3a6';
+import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=b42b8db3a6';
 
 const cn = name => cityName(name, getLang());
 const ethDay = iso => { const e = toEthiopian(new Date(iso)); return formatEth(e, e.wd, getLang()); };
@@ -34,7 +34,7 @@ const truckRow = d => `<div class="card flat qt-truck"><div class="row between">
   <div class="qt-bar" role="img" aria-label="${d.pct}% ${esc(Q('full'))}"><i style="width:${Number(d.pct)}%"></i></div><div class="small muted">${d.pct}% ${esc(Q('full'))}${d.status === 'loading' ? ` · ${esc(Q('leaves'))} ${esc(ethDay(d.leaves_at))}` : ''}</div></div>`;
 
 // One line for the home page.
-export const qateraBand = () => `<section class="qt-band"><img src="icons/truck.png" alt="" width="72" height="72" decoding="async"><div class="grow"><h2>${esc(Q('name'))}</h2><p>${esc(Q('homeLine'))}</p></div>
+export const qateraBand = () => `<section class="qt-band"><img src="icons/truck-144.webp" alt="" width="72" height="72" loading="lazy" decoding="async"><div class="grow"><h2>${esc(Q('name'))}</h2><p>${esc(Q('homeLine'))}</p></div>
   <div class="qt-band-acts"><a class="btn primary inline" href="#/qatera/send">${esc(Q('send'))}</a><a class="btn ghost inline" href="#/qatera/track">${esc(Q('track'))}</a></div></section>`;
 
 // ---------- landing ----------

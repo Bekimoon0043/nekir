@@ -1,7 +1,7 @@
-import { DOORS } from './categories.js?v=6f5709da20';
-import { pick, esc } from './i18n.js?v=6f5709da20';
-import { icon } from './icons.js?v=6f5709da20';
-import { getLang, t } from './i18n.js?v=6f5709da20';
+import { DOORS } from './categories.js?v=b42b8db3a6';
+import { pick, esc } from './i18n.js?v=b42b8db3a6';
+import { icon } from './icons.js?v=b42b8db3a6';
+import { getLang, t } from './i18n.js?v=b42b8db3a6';
 
 function destinations() {
   const en = getLang() === 'en';
@@ -9,9 +9,9 @@ function destinations() {
     ['door/market','marketNav','bag',en ? 'Shop now' : 'ይግዙ'],
     ['shops','shopsTitle','shop',en ? 'Browse shops' : 'ያስሱ'],
     ['door/work','workNav','work',en ? 'Find jobs' : 'ሥራ ያግኙ'],
-    ['go','ridesNav','car',en ? 'Ride &amp; send' : 'በደህና ይጓዙ'],
+    ['go','ridesNav','car',globalThis.NEKIR_CONFIG?.rides === true ? (en ? 'Ride &amp; send' : 'በደህና ይጓዙ') : t('soonTag')],
     ['map','qMap','pin',en ? 'Discover' : 'ይፈልጉ'],
-    ['qatera','qateraNav','chat',en ? 'Get help' : 'እርዳታ ያግኙ']
+    ['qatera','qateraNav','truck',en ? 'Send goods' : 'ዕቃ ይላኩ']
   ];
 }
 
@@ -26,7 +26,7 @@ export function navigation() {
   const menu = (label,items) => `<details><summary>${label}</summary><div>${items}</div></details>`;
   const rides = menu(t('ridesNav'),link('go?kind=ride',t('qRide'))+link('go?kind=parcel',t('qSend')));
   const sections = DOORS.map(d=>link('door/'+d.id,pick(d))).join('')+
-    link('shops',t('shopsTitle'))+link('qatera',t('qateraNav'))+link('global',t('globalNav'))+
+    link('shops',t('shopsTitle'))+link('qatera',t('qateraNav'))+link('global',t('globalNav'))+link('estate',t('estateNav'))+link('sites',t('sitesNav'))+
     link('go?kind=ride',t('qRide'))+link('go?kind=parcel',t('qSend'))+link('map',t('qMap'))+link('myshop',t('openShop'))+link('prices',t('priceBoard'))+link('saved',t('saved'));
   const links = [...shortcuts.slice(0,3),shortcuts[5],['global','globalNav'],shortcuts[3],shortcuts[4]];
   return `<nav class="nk-nav" aria-label="${t('home')}">

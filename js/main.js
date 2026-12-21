@@ -1,29 +1,33 @@
-import { navigation } from './welcome.js?v=6f5709da20';
+import { navigation } from './welcome.js?v=b42b8db3a6';
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=6f5709da20';
-import { render } from './views.js?v=6f5709da20';
-import { t, setLang, getLang, birr } from './i18n.js?v=6f5709da20';
-import { mountMaps, setRoutePoint } from './map.js?v=6f5709da20';
-import { icon, MARK } from './icons.js?v=6f5709da20';
-import { dayTitle, dayBanner } from './day.js?v=6f5709da20';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=6f5709da20';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=6f5709da20';
-import { tierPrice } from './filters.js?v=6f5709da20';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=6f5709da20';
-import { loadGov, govAsPlaces } from './gov.js?v=6f5709da20';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=6f5709da20';
-import { catBySlug } from './categories.js?v=6f5709da20';
-import { isWorkCat, postRules, region } from './views.js?v=6f5709da20';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=6f5709da20';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=6f5709da20';
-import { specAttrs } from './post-fields.js?v=6f5709da20';
-import { mountPdf } from './pdf-reader.js?v=6f5709da20';
-import { bindShop, mountShop } from './shop.js?v=6f5709da20';
-import { bindQatera } from './qatera.js?v=6f5709da20';
-import { bindGlobal } from './global.js?v=6f5709da20';
-import { openFinder } from './finder.js?v=6f5709da20';
-import { sendReport, reasonText } from './report.js?v=6f5709da20';
-import { calm, turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=6f5709da20';
+import { createApi } from './api.js?v=b42b8db3a6';
+import { render } from './views.js?v=b42b8db3a6';
+import { t, setLang, getLang, birr } from './i18n.js?v=b42b8db3a6';
+import { mountMaps, setRoutePoint } from './map.js?v=b42b8db3a6';
+import { icon, MARK } from './icons.js?v=b42b8db3a6';
+import { dayTitle, dayBanner } from './day.js?v=b42b8db3a6';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=b42b8db3a6';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=b42b8db3a6';
+import { tierPrice } from './filters.js?v=b42b8db3a6';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=b42b8db3a6';
+import { loadGov, govAsPlaces } from './gov.js?v=b42b8db3a6';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=b42b8db3a6';
+import { catBySlug } from './categories.js?v=b42b8db3a6';
+import { isWorkCat, postRules, region } from './views.js?v=b42b8db3a6';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=b42b8db3a6';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=b42b8db3a6';
+import { specAttrs } from './post-fields.js?v=b42b8db3a6';
+import { mountPdf } from './pdf-reader.js?v=b42b8db3a6';
+import { bindShop, mountShop } from './shop.js?v=b42b8db3a6';
+import { bindQatera } from './qatera.js?v=b42b8db3a6';
+import { bindGlobal } from './global.js?v=b42b8db3a6';
+import { bindEstate } from './estate.js?v=b42b8db3a6';
+import { bindSites } from './sites.js?v=b42b8db3a6';
+import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=b42b8db3a6';
+import { note, use } from './taste.js?v=b42b8db3a6';
+import { openFinder } from './finder.js?v=b42b8db3a6';
+import { sendReport, reasonText } from './report.js?v=b42b8db3a6';
+import { calm, turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=b42b8db3a6';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -94,6 +98,7 @@ function showSharingBar() {
 // ---------- who is signed in: the header offers "create account" or the person's own things ----------
 async function showUser() {
   const me = await api.me().catch(() => null);
+  use(me?.id);                                             // whose interests are learned from now on
   document.body.dataset.user = me ? 'in' : 'out';
   document.body.dataset.admin = me?.admin ? '1' : '';
   $('#blocked-bar').hidden = !me?.blocked;
@@ -114,7 +119,7 @@ function applyTheme(theme) {
   const th = theme === 'mahlet' ? 'mahlet' : 'brana';
   document.documentElement.dataset.theme = th;
   $('meta[name="theme-color"]')?.setAttribute('content', th === 'mahlet' ? '#121212' : '#ffffff');
-  $('#theme-btn').innerHTML = icon(th === 'mahlet' ? 'sun' : 'moon');
+  $('#theme-btn').innerHTML = icon(th === 'mahlet' ? 'sun' : 'moon'); $('#theme-btn').setAttribute('aria-pressed', String(th === 'mahlet'));
 }
 function applyLang(l) {
   setLang(l);
@@ -122,6 +127,8 @@ function applyLang(l) {
 
   document.documentElement.lang = getLang();
   $('#lang-btn').textContent = getLang() === 'en' ? 'አማ' : 'EN';
+  $('#lang-btn').lang = getLang() === 'en' ? 'am' : 'en';
+  $('#lang-btn').setAttribute('aria-label', `${$('#lang-btn').textContent} · ${t('langOther')}`);      // the spoken name starts with what is shown (WCAG 2.5.3)
   for (const el of document.querySelectorAll('[data-t]')) el.textContent = t(el.dataset.t);
   for (const el of document.querySelectorAll('[data-label]')) { el.setAttribute('aria-label', t(el.dataset.label)); el.title = t(el.dataset.label); }
   $('#find-btn').setAttribute('aria-label', t('search'));
@@ -137,6 +144,8 @@ const closeMenus = except => {
   }
 };
 document.addEventListener('click', e => closeMenus(e.target.closest('summary')?.parentElement));
+// the skip link jumps past the strip and the menus to the page itself (a plain #view link would be taken as a route)
+document.addEventListener('click', e => { if (e.target.closest('[data-skip]')) { e.preventDefault(); const v = $('#view'); const h = v.querySelector('h1'); if (h) h.tabIndex = -1; (h || v).focus(); } });
 document.addEventListener('keydown', e => {
   if (e.key === 'Escape') {
     document.querySelector('#masthead details[open] summary')?.focus();
@@ -146,13 +155,14 @@ document.addEventListener('keydown', e => {
 
 function toast(msg, isError = false) {
   const el = $('#toast');
+  el.setAttribute('role', isError ? 'alert' : 'status');
   el.textContent = msg; el.className = 'toast' + (isError ? ' err' : '');
   clearTimeout(toast.timer); toast.timer = setTimeout(() => el.classList.add('hide'), isError ? 5000 : 2600);
 }
 const go = hash => { if (location.hash === hash) route(); else location.hash = hash; };
 
 // ---------- router ----------
-let navToken = 0, firstPage = true;
+let navToken = 0, firstPage = true, shownPath = '';
 let homePosition;
 
 function showHomePanel(button) {
@@ -185,7 +195,8 @@ async function route(soft = false) {
         if (selected) {
           homePosition = {
             panel: selected.getAttribute('aria-controls'),
-            left: view.querySelector('.home-latest .post-list')?.scrollLeft || 0,
+            left: view.querySelector('.home-latest:not(.for-you) .post-list')?.scrollLeft || 0,
+            mine: view.querySelector('.for-you .post-list')?.scrollLeft || 0,
           };
         }
         view.innerHTML = html; lastHtml = html;
@@ -193,14 +204,19 @@ async function route(soft = false) {
         if (document.body.dataset.route === 'home' && homePosition && (soft || place?.back)) {
           const button = view.querySelector(`.browse-switch [aria-controls="${homePosition.panel}"]`);
           if (button) showHomePanel(button);
-          const rail = view.querySelector('.home-latest .post-list');
+          const rail = view.querySelector('.home-latest:not(.for-you) .post-list');      // "For you" is chosen again each time, so it starts at its best
           if (rail) rail.scrollLeft = homePosition.left;
+          const own = soft && view.querySelector('.for-you .post-list');      // after "not interested" the row stays where it was
+          if (own) own.scrollLeft = homePosition.mine;
         }
         if (place) window.scrollTo(0, place.y);
       };
       if (soft) put(); else { await turn(view, html, put, { ...place, first }); if (token !== navToken) return; }
       const h1 = view.querySelector('h1')?.textContent?.trim();
       document.title = h1 && document.body.dataset.route !== 'home' ? `${h1} · Nekir` : 'Nekir';
+      // a new page takes the keyboard to its heading, so screen readers start there (the page is not read out as a live region any more)
+      if (!soft && !first && path !== shownPath && !view.contains(document.activeElement)) { const head = view.querySelector('h1') || view; if (head !== view) head.tabIndex = -1; head.focus({ preventScroll: true }); }
+      shownPath = path;
       for (const bar of view.querySelectorAll('.tabs')) { const on = bar.querySelector('[aria-current="true"]'); if (on) bar.scrollLeft = on.offsetLeft - bar.offsetLeft - 24; }      // the chosen tab is never off-screen
       mountAuth(view, authCtx);
       mountPdf(view);
@@ -209,15 +225,15 @@ async function route(soft = false) {
       for (const a of document.querySelectorAll('.nav a, .nk-links a')) {
         if (a.dataset.tab ? a.dataset.tab === tab : path === a.getAttribute('href').slice(1)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       }
-      if (!soft) settle(view, { first, back: place.back });
+      if (soft) watchPicks(view); else { settle(view, { first, back: place.back }); visitPage(view, { back: place.back }); }
     }
     const every = Number(view.querySelector('[data-refresh]')?.dataset.refresh);
     if (every) refreshTimer = setTimeout(() => { if (!document.hidden) route(true); else refreshTimer = setTimeout(() => route(true), every); }, every);
   } catch (e) {
     console.error(e);
     if (soft) return;
-    view.innerHTML = `<div class="empty"><p></p><p style="margin-top:12px"><button class="btn inline" data-action="retry">↻</button></p></div>`;
-    view.querySelector('p').textContent = t('errGeneric');
+    view.innerHTML = `<div class="empty"><p></p><p style="margin-top:12px"><button class="btn inline" data-action="retry">↻ <span></span></button></p></div>`;
+    view.querySelector('p').textContent = t('errGeneric'); view.querySelector('[data-action=retry] span').textContent = t('tryAgain');
   } finally { clearTimeout(waiting); if (token === navToken) delete document.body.dataset.loading; }
 }
 
@@ -267,6 +283,7 @@ const forms = {
     checkNewPost(f);
     const photos = checkPhotos(f.photos?.files);
     const id = await api.createPost(o);
+    if (!R.tender) note(o.direction === 'request' ? 'need' : 'sell', { category: o.category, title: o.title, price: o.price_min });      // who asks sees offers; who sells sees who is asking
     const upWarn = (await afterCreatePost(api, id, f)) ?? (await uploadPhotos(api, id, photos));
     if (upWarn) toast(upWarn, true); else toast(t((await api.getPost(id))?.status === 'live' ? 'done' : 'posted'));
     go(`#/post/${id}`);
@@ -276,6 +293,7 @@ const forms = {
     const thread = await api.respond({
       post: f.dataset.post, type: f.dataset.type, amount: num(f.amount?.value), quantity: num(f.quantity?.value),
       note: f.note.value.trim() || null, slot: f.slot?.value || null });
+    if (thisThing()?.id === f.dataset.post) note('offer', thisThing());
     toast(t('done'));
     setTimeout(() => go(`#/thread/${thread}`), api.isDemo ? 120 : 0);
   },
@@ -347,7 +365,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=6f5709da20')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=b42b8db3a6')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -476,7 +494,7 @@ function applyPostRules(f) {
 const actions = {
   find: async () => openFinder(api),
   'toggle-view': async () => { const list = document.documentElement.dataset.view !== 'list'; if (list) document.documentElement.dataset.view = 'list'; else delete document.documentElement.dataset.view; store.set('nekir_view', list ? 'list' : 'grid'); },
-  'to-offer': async () => { const f = $('form[data-form="respond"]'); f?.scrollIntoView({ behavior: 'smooth', block: 'center' }); f?.querySelector('input, textarea')?.focus({ preventScroll: true }); },
+  'to-offer': async () => { const f = $('form[data-form="respond"]'); f?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'center' }); f?.querySelector('input, textarea')?.focus({ preventScroll: true }); },
   accept: async id => { const deal = await api.acceptResponse(id); toast(t('done')); go(`#/deal/${deal}`); },
   decline: async id => { await api.declineResponse(id); route(); },
   confirm: async id => { await api.confirmReceipt(id); toast(t('done')); route(); },
@@ -496,7 +514,9 @@ const actions = {
   },
   fav: async (id, el) => {
     const on = await api.toggleFavorite(id);
+    if (thisThing()?.id === id) note(on ? 'save' : 'unsave', thisThing());
     el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on));
+    if (on) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }      // the heart pops when something is saved
     el.lastChild.textContent = ' ' + t(on ? 'saved2' : 'save');
     toast(t(on ? 'saved2' : 'done'));
   },
@@ -511,7 +531,7 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=6f5709da20')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=b42b8db3a6')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };
@@ -519,7 +539,10 @@ bindLearn(forms, actions, { get api() { return api; }, toast, go, route });   //
 bindPhotos(forms, actions, { get api() { return api; }, toast, route });   // photos on posts
 bindShop(forms, actions, { get api() { return api; }, toast, go, route, flyToCart });
 bindQatera(forms, actions, { get api() { return api; }, toast, go, route });   // Nekir Qatera: shared trucks between cities
+bindForYou(forms, actions, { toast, route });                  // what a person is probably looking for, first
 bindGlobal(forms, actions, { get api() { return api; }, toast, go, route, showUser });      // Global Sales by Nekir: ask for anything from abroad
+bindEstate(forms, actions, { get api() { return api; }, toast, go, route });   // Nekir Real Estate: build together on one person's land
+bindSites(forms, actions, { get api() { return api; }, toast, go, route, showUser });   // Websites by Nekir
 // accounts: Telegram profile, email sign-up / log-in, linking (auth.js)
 const authCtx = { get api() { return api; }, toast, go, route, t,
   setLang: l => { store.set('nekir_lang', l); applyLang(l); } };
@@ -529,16 +552,24 @@ for (const [k, fn] of Object.entries(authActions)) actions[k] = async (id, el) =
 async function guarded(el, fn) {
   if (el.dataset.busy) return;
   el.dataset.busy = '1';
-  const btn = el.matches('form') ? el.querySelector('[type="submit"]') : el;
-  if (btn) btn.disabled = true;
+  const form = el.matches('form') ? el : null;
+  const btn = form ? form.querySelector('[type="submit"]') : el;
+  if (btn) { btn.disabled = true; btn.setAttribute('aria-busy', 'true'); }
+  form?.querySelector(':scope .form-err')?.remove();
+  for (const bad of form?.querySelectorAll('[aria-invalid]') ?? []) bad.removeAttribute('aria-invalid');
   try { await fn(); }
   catch (e) {
     if (/^(sign in first|not signed in)$/.test(e?.message)) { go('#/signin?tab=login'); return; }      // done without an account: ask for one, then come back
     if (e?.message === 'this account is blocked') { toast(t('blockedShort'), true); await showUser(); return; }
     if (/get verified by (your|a) parish/i.test(e?.message)) { toast(t('getVerified'), true); return; }
-    console.error(e); toast(e?.message || t('errGeneric'), true);
+    console.error(e);
+    if (form?.isConnected) {      // the message stays by the button until the next try; the first empty or wrong field gets the keyboard
+      const p = document.createElement('p'); p.className = 'form-err'; p.setAttribute('role', 'alert'); p.textContent = e?.message || t('errGeneric');
+      if (btn) btn.before(p); else form.append(p);
+      const bad = form.querySelector(':invalid:not(fieldset)'); if (bad) { bad.setAttribute('aria-invalid', 'true'); bad.focus(); }
+    } else toast(e?.message || t('errGeneric'), true);
   }
-  finally { delete el.dataset.busy; if (btn) btn.disabled = false; }
+  finally { delete el.dataset.busy; if (btn) { btn.disabled = false; btn.removeAttribute('aria-busy'); } }
 }
 
 // ---------- start ----------
@@ -569,6 +600,8 @@ async function start() {
   api = await createApi();
   if (!api.qtHome) for (const a of document.querySelectorAll('a[href="#/qatera"]')) a.hidden = true;      // Qatera has no live database side yet (docs/qatera.md)
   if (!api.glHome) for (const a of document.querySelectorAll('a[href="#/global"]')) a.hidden = true;      // nor has Global Sales (docs/global.md)
+  if (!api.esHome) for (const a of document.querySelectorAll('a[href="#/estate"]')) a.hidden = true;      // nor Real Estate (docs/estate.md)
+  if (!api.swHome) for (const a of document.querySelectorAll('a[href="#/sites"]')) a.hidden = true;       // nor Websites (docs/sites.md)
   if (!initData) { const next = await authBoot(api); if (next) first = next; }
   if (initData && api.signInTelegram) {
     try { await api.signInTelegram(initData); } catch (e) { console.error(e); toast(e.message, true); }
@@ -579,12 +612,13 @@ async function start() {
   if (initData || first) history.replaceState(null, '', location.pathname + (first ?? '#/'));
 
   addEventListener('hashchange', () => route());
+  addEventListener('pagehide', () => leavePage());
   document.addEventListener('submit', e => {
     const f = e.target.closest('form[data-form]');
     if (!f) return;
     e.preventDefault();
     const fn = forms[f.dataset.form];
-    if (fn) guarded(f, () => fn(f));
+    if (fn) guarded(f, () => fn(f, e.submitter));       // the button pressed, for a form with two buttons
   });
   document.addEventListener('click', e => {
     const panelButton = e.target.closest('.browse-switch button');

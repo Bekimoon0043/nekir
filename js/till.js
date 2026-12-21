@@ -2,12 +2,12 @@
 //   - the shop's products are kept on the phone after the first load;
 //   - every sale first goes into a queue on the phone, then to the server;
 //   - each sale carries its own id, so sending it twice records it once.
-import { esc, birr } from './i18n.js?v=6f5709da20';
-import { icon } from './icons.js?v=6f5709da20';
-import { noPhoto, small } from './pics.js?v=6f5709da20';
-import { W, sayError } from './shop-text.js?v=6f5709da20';
-import { receipt } from './receipt.js?v=6f5709da20';
-import { tillTotals, pointsFor, phoneKey, uuid, isOut, r2, PAY } from './shop-core.js?v=6f5709da20';
+import { esc, birr } from './i18n.js?v=b42b8db3a6';
+import { icon } from './icons.js?v=b42b8db3a6';
+import { noPhoto, small } from './pics.js?v=b42b8db3a6';
+import { W, sayError } from './shop-text.js?v=b42b8db3a6';
+import { receipt } from './receipt.js?v=b42b8db3a6';
+import { tillTotals, pointsFor, phoneKey, uuid, isOut, r2, PAY } from './shop-core.js?v=b42b8db3a6';
 
 const CACHE = 'nekir_till_cache', QUEUE = 'nekir_till_queue';
 const mem = {};

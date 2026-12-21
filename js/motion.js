@@ -59,17 +59,17 @@ export function settle(view, { first = false, back = false } = {}) {
   doc.body.classList.toggle('first', first);
   // a photo that has not arrived yet waits unseen, then fades in
   if (!calm()) $$('img', view).forEach(img => { if (img.complete) return; img.classList.add('wait'); const done = () => img.classList.remove('wait'); img.addEventListener('load', done, { once: true }); img.addEventListener('error', done, { once: true }); });
-  if (!calm()) splitWords(view.querySelector('.hero h1'));
+  if (!calm()) splitWords(view.querySelector('.hero h1, .intro h1'));
   if (calm() || !globalThis.IntersectionObserver) return;
   $$('.bars', view).forEach(b => { b.classList.add('grow'); $$('i', b).forEach((i, n) => i.style.setProperty('--n', n)); });
   $$('.stat b', view).forEach(countUp);
   if (back) return;                                         // coming back: everything is where it was left
-  const below = $$(ARRIVE, view).filter(el => !el.closest('.browse-panel') && el.getBoundingClientRect().top > innerHeight * .92);
+  const below = $$(ARRIVE, view).filter(el => !el.closest('.browse-panel[hidden]') && el.getBoundingClientRect().top > innerHeight * .92);      // the open home tab arrives too; hidden tabs are left alone
   if (!below.length) return;
   watcher = new IntersectionObserver(es => {
     es.filter(e => e.isIntersecting).forEach((e, n) => {
       e.target.style.setProperty('--n', Math.min(n, 7)); e.target.classList.add('in'); watcher.unobserve(e.target);
-      setTimeout(() => e.target.classList.remove('rv', 'in'), 1300);      // hand the element back to its own hover styles
+      setTimeout(() => e.target.classList.remove('rv', 'in'), 1800);      // hand the element back to its own hover styles
     });
   }, { rootMargin: '0px 0px -6% 0px' });
   below.forEach(el => { el.classList.add('rv'); watcher.observe(el); });
@@ -113,4 +113,37 @@ export function startMotion() {
   // the light on a section tile follows the pointer
   doc.addEventListener('pointermove', e => { const d = e.pointerType === 'mouse' && e.target.closest?.('.door'); if (!d) return; const r = d.getBoundingClientRect(); d.style.setProperty('--mx', `${e.clientX - r.left}px`); d.style.setProperty('--my', `${e.clientY - r.top}px`); }, { passive: true });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
+  startHands();
 }
+
+// ---------- under a mouse (2026-12-21) ----------
+// Cards lean a little toward the pointer, and the main buttons are drawn a few pixels toward it, then spring back.
+// Mouse only: a finger has no hover, and on touch the cards keep their press feedback instead.
+const TILT = '#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view .es-card, #view .ws-pkg';
+const MAGNET = '#masthead .nk-pill, .intro button[type="submit"], .tc-link, .open-shop .btn.primary, .promo .btn.primary, .qt-band .btn';
+function startHands() {
+  if (!globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
+  let tilted = null, pulled = null, frame = 0, last = null;
+  const rest = el => { el.classList.remove('tilting'); el.style.removeProperty('--rx'); el.style.removeProperty('--ry'); el.style.removeProperty('--dx'); el.style.removeProperty('--dy'); };
+  const free = el => { el.style.removeProperty('--tx'); el.style.removeProperty('--ty'); };
+  doc.addEventListener('pointermove', e => {
+    if (e.pointerType !== 'mouse' || calm()) return;
+    last = e; if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0; const ev = last, card = ev.target.closest?.(TILT), btn = ev.target.closest?.(MAGNET);
+      if (tilted && tilted !== card) rest(tilted);
+      if (pulled && pulled !== btn) free(pulled);
+      tilted = card; pulled = btn;
+      if (card) {      // at most 5 degrees: enough to feel, never enough to make a price hard to read
+        const r = card.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
+        card.classList.add('tilting'); card.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`); card.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`); card.style.setProperty('--dx', `${(-x * 6).toFixed(1)}px`); card.style.setProperty('--dy', `${(-y * 6).toFixed(1)}px`);
+      }
+      if (btn) {      // a quarter of the way toward the pointer, at most 6px
+        const r = btn.getBoundingClientRect(), cap = v => Math.max(-6, Math.min(6, v));
+        btn.style.setProperty('--tx', `${cap((ev.clientX - r.left - r.width / 2) * .25).toFixed(1)}px`); btn.style.setProperty('--ty', `${cap((ev.clientY - r.top - r.height / 2) * .25).toFixed(1)}px`);
+      }
+    });
+  }, { passive: true });
+  doc.documentElement.addEventListener('pointerleave', () => { if (tilted) rest(tilted); if (pulled) free(pulled); tilted = pulled = null; });
+}
+

@@ -1,9 +1,9 @@
 // The search panel: opens from the home page, the header, "/" or Ctrl+K. It is never blank: before typing it shows
 // recent searches and popular sections; while typing it shows matching posts and shop products straight away.
-import { esc, birr, getLang, pick, t } from './i18n.js?v=6f5709da20';
-import { icon } from './icons.js?v=6f5709da20';
-import { catPhoto, emptyIcon, noPhoto, photo, small } from './pics.js?v=6f5709da20';
-import { catBySlug, CATEGORIES } from './categories.js?v=6f5709da20';
+import { esc, birr, getLang, pick, t } from './i18n.js?v=b42b8db3a6';
+import { icon } from './icons.js?v=b42b8db3a6';
+import { catPhoto, emptyIcon, noPhoto, photo, small } from './pics.js?v=b42b8db3a6';
+import { catBySlug, CATEGORIES } from './categories.js?v=b42b8db3a6';
 
 const S = {
   cats: ['ክፍሎች', 'Sections'], recent: ['የቅርብ ፍለጋዎች', 'Recent searches'], popular: ['ታዋቂ ክፍሎች', 'Popular'], posts: ['ልጥፎች', 'Posts'], goods: ['ከሱቆች', 'From the shops'],
@@ -39,16 +39,21 @@ export function openFinder(api) {
   if (box?.open) return;
   box?.remove();
   box = document.createElement('dialog'); box.id = 'finder'; box.className = 'finder'; box.setAttribute('aria-label', t('search'));
-  box.innerHTML = `<div class="finder-in"><form data-form="search" role="search">${icon('search')}<input name="q" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('search'))}"><button class="finder-x" type="button" aria-label="${esc(F('close'))}">×</button></form><div class="finder-body" aria-live="polite">${startHtml()}</div></div>`;
+  box.innerHTML = `<div class="finder-in"><form data-form="search" role="search">${icon('search')}<input name="q" type="search" maxlength="80" autocomplete="off" enterkeyhint="search" placeholder="${esc(t('searchPh'))}" aria-label="${esc(t('search'))}"><button class="finder-x" type="button" aria-label="${esc(F('close'))}">×</button></form><div class="finder-body">${startHtml()}</div></div>`;
   document.body.append(box);
   const input = box.querySelector('input'), body = box.querySelector('.finder-body');
+  const said = document.createElement('p'); said.className = 'vh'; said.setAttribute('role', 'status'); box.querySelector('.finder-in').append(said);
   let timer, n = 0;
   input.addEventListener('input', () => {
     clearTimeout(timer); const q = input.value.trim(), mine = ++n;
     if (q.length < 2) { body.innerHTML = startHtml(); return; }
     timer = setTimeout(async () => {
-      const [posts, goods] = await Promise.all([api.listPosts({ q, limit: 5 }).catch(() => []), api.shopProducts ? api.shopProducts({ q, limit: 4 }).catch(() => []) : []]);
-      if (mine === n) body.innerHTML = hitsHtml(q, posts.slice(0, 5), goods.slice(0, 4));
+      let failed = false; const none = () => { failed = true; return []; };
+      const [posts, goods] = await Promise.all([api.listPosts({ q, limit: 5 }).catch(none), api.shopProducts ? api.shopProducts({ q, limit: 4 }).catch(none) : []]);
+      if (mine !== n) return;
+      if (failed && !posts.length && !goods.length) { body.innerHTML = `<div class="empty"><p>${esc(t('errGeneric'))}</p></div>`; said.textContent = t('errGeneric'); return; }      // a lost connection is not "nothing found"
+      body.innerHTML = hitsHtml(q, posts.slice(0, 5), goods.slice(0, 4));
+      said.textContent = `${body.querySelectorAll('.finder-hit').length} ${t('resultsN')}`;
     }, 180);
   });
   box.addEventListener('keydown', e => {
@@ -58,6 +63,7 @@ export function openFinder(api) {
     e.preventDefault();
     const at = all.findIndex(x => x.classList.contains('on')), next = all[(at + (e.key === 'ArrowDown' ? 1 : all.length - (at < 0 ? 0 : 1))) % all.length];
     all.forEach(x => x.classList.remove('on')); next.classList.add('on'); next.scrollIntoView({ block: 'nearest' });
+    said.textContent = next.textContent.replace(/\s+/g, ' ').trim();      // screen readers hear the chosen result
   });
   box.addEventListener('submit', () => { remember(input.value); box.close(); });
   box.addEventListener('click', e => { if (e.target === box || e.target.closest('.finder-x')) box.close(); else if (e.target.closest('a')) { if (e.target.closest('.finder-hit, .finder-body > .btn')) remember(input.value); box.close(); } });

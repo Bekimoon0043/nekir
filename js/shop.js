@@ -1,17 +1,19 @@
 // Shops: storefronts, one cart for many shops, orders, and the owner's side (reports, products, codes,
 // customers, staff, cash). The counter till is in till.js; the rules are in shop-core.js.
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang } from './i18n.js?v=6f5709da20';
-import { icon } from './icons.js?v=6f5709da20';
-import { emptyIcon, noPhoto, small } from './pics.js?v=6f5709da20';
-import { CATEGORIES, catBySlug } from './categories.js?v=6f5709da20';
-import { toEthiopian, formatEth } from './calendar.js?v=6f5709da20';
-import { shrink, checkPhotos } from './photos.js?v=6f5709da20';
-import { W, sayError } from './shop-text.js?v=6f5709da20';
-import { tillScreen, bindTill } from './till.js?v=6f5709da20';
-import { receipt } from './receipt.js?v=6f5709da20';
-import { reportBox } from './report.js?v=6f5709da20';
-import * as core from './shop-core.js?v=6f5709da20';
+import { esc, birr, when, pick, getLang } from './i18n.js?v=b42b8db3a6';
+import { icon } from './icons.js?v=b42b8db3a6';
+import { emptyIcon, noPhoto, small } from './pics.js?v=b42b8db3a6';
+import { CATEGORIES, catBySlug } from './categories.js?v=b42b8db3a6';
+import { toEthiopian, formatEth } from './calendar.js?v=b42b8db3a6';
+import { shrink, checkPhotos } from './photos.js?v=b42b8db3a6';
+import { W, sayError } from './shop-text.js?v=b42b8db3a6';
+import { tillScreen, bindTill } from './till.js?v=b42b8db3a6';
+import { receipt } from './receipt.js?v=b42b8db3a6';
+import { reportBox } from './report.js?v=b42b8db3a6';
+import * as core from './shop-core.js?v=b42b8db3a6';
+import { aboutGoods } from './foryou.js?v=b42b8db3a6';
+import { note } from './taste.js?v=b42b8db3a6';
 
 // ---------- the cart lives on the phone ----------
 const CART = 'nekir_cart';
@@ -100,7 +102,7 @@ async function itemScreen(api, id) {
   if (!p) return `<div class="stack">${back('#/shops')}${empty(W('noProducts'))}</div>`;
   const s = await api.shopView(p.shop), n = getCart().lines.find(l => l.id === p.id)?.qty ?? 0, more = (s?.products ?? []).filter(x => x.id !== p.id).slice(0, 6);
   return `<div class="stack-lg" ${tint(s)}>${back('#/shop/' + esc(p.shop), p.shop_name)}
-    <div class="item-page"><div class="item-pic" data-morph-hero="${esc(p.id)}">${tile(p, 'large')}</div><div class="stack"><h1>${esc(p.name)}</h1><p class="big-price">${price(p)}</p>
+    <div class="item-page" ${s?.mine ? '' : aboutGoods(p)}><div class="item-pic" data-morph-hero="${esc(p.id)}">${tile(p, 'large')}</div><div class="stack"><h1>${esc(p.name)}</h1><p class="big-price">${price(p)}</p>
       ${core.isOut(p) ? `<p><span class="badge danger">${esc(W('out'))}</span></p>` : `${p.stock != null && p.stock <= 5 ? `<p class="small warn-text">${p.stock} ${esc(W('left'))}</p>` : ''}
         <button class="btn primary" type="button" data-action="cart-add" data-id="${esc(p.id)}">${icon('bag')} ${esc(W('addToCart'))}${n ? ` (${n})` : ''}</button>${n ? `<a class="btn" href="#/cart">${esc(W('cart'))} →</a>` : ''}`}
       ${p.description ? `<p style="white-space:pre-line">${esc(p.description)}</p>` : ''}<a class="card flat scard" href="#/shop/${esc(p.shop)}"><span class="sign" aria-hidden="true">${esc([...p.shop_name][0])}</span><span class="grow"><b>${esc(p.shop_name)}</b><span class="small muted">${esc([s?.area, s?.city].filter(Boolean).join(' · '))}</span></span></a></div></div>
@@ -389,6 +391,7 @@ export const shopActions = {
     const [p] = await api.shopProducts({ ids: [id] });
     if (!p || core.isOut(p)) throw new Error(W('out'));
     const c = getCart(), had = core.cartCount(c.lines); c.lines = core.cartAdd(c.lines, p); setCart(c);
+    note('cart', { id: p.id, category: p.category, title: p.name, price: p.price, direction: 'offer' });      // it is in the cart now: no need to suggest it, but more of its kind may help
     const more = core.cartCount(c.lines) > had; if (more) flyToCart?.(el);
     toast(more ? W('added') : `${W('onlyLeft')} ${p.stock}`);
     const n = c.lines.find(l => l.id === id)?.qty; if (el.classList.contains('padd')) el.innerHTML = `<b>${n}</b>`; else route();
