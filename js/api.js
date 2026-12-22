@@ -1,14 +1,18 @@
 // Data layer. With no Supabase settings in config.js the app runs on sample data (demo.js);
 // otherwise it talks to Supabase. Both expose the same functions, so the screens do not care which.
 // NOTE: the Supabase half has been written against the schema but not yet run against a live project.
-import { demo } from './demo.js?v=4a5985a56f';
-import { CATEGORIES, catBySlug } from './categories.js?v=4a5985a56f';
-import { applyFilters } from './filters.js?v=4a5985a56f';
-import { extendApi } from './learn-api.js?v=4a5985a56f';
-import { extendShopApi } from './shop-api.js?v=4a5985a56f';
-import { extendAdminApi } from './admin-api.js?v=4a5985a56f';
-import { extendDemo as extendAuthDemo } from './auth-demo.js?v=4a5985a56f';
-import { extendApi as extendAuthApi } from './auth-api.js?v=4a5985a56f';
+import { demo } from './demo.js?v=c2c4555402';
+import { CATEGORIES, catBySlug } from './categories.js?v=c2c4555402';
+import { applyFilters } from './filters.js?v=c2c4555402';
+import { extendApi } from './learn-api.js?v=c2c4555402';
+import { extendShopApi } from './shop-api.js?v=c2c4555402';
+import { extendQateraApi } from './qatera-api.js?v=c2c4555402';
+import { extendGlobalApi } from './global-api.js?v=c2c4555402';
+import { extendEstateApi } from './estate-api.js?v=c2c4555402';
+import { extendSitesApi } from './sites-api.js?v=c2c4555402';
+import { extendAdminApi } from './admin-api.js?v=c2c4555402';
+import { extendDemo as extendAuthDemo } from './auth-demo.js?v=c2c4555402';
+import { extendApi as extendAuthApi } from './auth-api.js?v=c2c4555402';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
@@ -52,19 +56,21 @@ function supabaseApi(sb) {
   async function shapeDeal(d, me) {
     const role = d.payer_id === me ? 'payer' : 'provider';
     const otherId = role === 'payer' ? d.provider_id : d.payer_id;
-    const [who, code, mine, dispute, node, shop] = await Promise.all([
+    const [who, code, mine, dispute, node, shop, hold] = await Promise.all([
       people([otherId]),
       role === 'payer' ? sb.from('handover_codes').select('code').eq('deal_id', d.id).maybeSingle().then(must) : null,
       sb.from('reviews').select('deal_id').eq('deal_id', d.id).eq('author_id', me).maybeSingle().then(must),
       sb.from('disputes').select('status, outcome, reason, refund_amount, resolution_note').eq('deal_id', d.id).maybeSingle().then(must),
       d.pickup_node_id ? sb.from('pickup_nodes').select('label_am, label_en').eq('id', d.pickup_node_id).maybeSingle().then(must) : null,
       sb.from('posts').select('pages(delivers)').eq('id', d.post_id).maybeSingle().then(must),
+      d.status === 'paid' && d.payment_mode === 'protected' ? sb.from('escrow_holds').select('auto_release_at').eq('deal_id', d.id).maybeSingle().then(must) : null,
     ]);
     return { id: d.id, title: d.terms?.title ?? '', post_id: d.post_id, kind: d.kind, amount: d.amount == null ? null : Number(d.amount),
       platform_fee: Number(d.platform_fee ?? 0), quantity: d.quantity, payment_mode: d.payment_mode, status: d.status, role,
       other: who[otherId] ?? unknown(otherId), code: code?.code ?? null,
       pickup: node ? { am: node.label_am, en: node.label_en ?? node.label_am } : null,
-      created_at: d.created_at, reviewed: !!mine, dispute, nekir_delivery: !!shop?.pages?.delivers };
+      created_at: d.created_at, reviewed: !!mine, dispute, nekir_delivery: !!shop?.pages?.delivers,
+      release_at: hold?.auto_release_at ?? null, cancel_reason: d.terms?.cancel_reason ?? null, cancelled_by_me: d.terms?.cancelled_by === me };
   }
 
   async function exchange(body) {
@@ -77,7 +83,8 @@ function supabaseApi(sb) {
     return true;
   }
 
-  return extendAdminApi(extendShopApi(extendAuthApi(extendApi({
+  // Qatera, Global Sales, Real Estate and Websites: 0024-0027 (written and tested on PGlite, not yet run live)
+  return extendSitesApi(extendEstateApi(extendGlobalApi(extendQateraApi(extendAdminApi(extendShopApi(extendAuthApi(extendApi({
     isDemo: false,
     botUsername: cfg.botUsername ?? '',
     parishes,
@@ -179,6 +186,8 @@ function supabaseApi(sb) {
       must(await sb.from('favorites').insert({ owner_id: me, post_id: id })); return true;
     },
     markClosed: (id, reason) => rpc('mark_closed', { p_post: id, p_reason: reason }),
+    editPost: (id, o) => rpc('edit_post', { p_post: id, p: o }),           // 0017_owner_edit.sql
+    renewPost: id => rpc('renew_post', { p_post: id }),
 
     async respond({ post, thread = null, type = 'message', amount = null, quantity = null, note = null, slot = null }) {
       const rid = await rpc('respond', { p_post: post, p_type: type, p_thread: thread, p_amount: amount, p_quantity: quantity, p_note: note, p_slot: slot,
@@ -197,7 +206,7 @@ function supabaseApi(sb) {
         const mine = rs.filter(r => r.thread_id === th.id), last = mine[0];
         const o = th.author_id === me ? th.responder_id : th.author_id;
         return { id: th.id, post_id: th.post_id, post_title: th.posts?.title ?? '', other: who[o] ?? unknown(o), last_at: th.last_at,
-                 last_text: last ? (last.note || (last.amount != null ? String(Number(last.amount)) : '')) : '', last_type: last?.type ?? 'message',
+                 last_text: last ? (last.note || (last.amount != null ? String(Number(last.amount)) : '')) : '', last_type: last?.type ?? 'message', last_mine: last ? last.sender_id === me : false,
                  open_cards: mine.filter(r => r.type !== 'message' && r.sender_id !== me && r.status === 'sent').length };
       });
     },
@@ -242,6 +251,7 @@ function supabaseApi(sb) {
       return data;                                   // { mode: 'direct' } or { mode: 'hosted', checkout_url }
     },
     confirmReceipt: id => rpc('confirm_receipt', { p_deal: id }),
+    cancelDeal: (id, reason) => rpc('cancel_deal', { p_deal: id, p_reason: reason || null }),
     handover: (id, code) => rpc('handover', { p_deal: id, p_code: code }),
     openDispute: (id, reason) => rpc('open_dispute', { p_deal: id, p_reason: reason }),
     review: (id, rating, comment) => rpc('leave_review', { p_deal: id, p_rating: rating, p_comment: comment || null }),
@@ -337,7 +347,7 @@ function supabaseApi(sb) {
 
     requestVerification: ({ parish, level, idType, idLast4 }) =>
       rpc('request_verification', { p_parish: parish, p_level: level, p_id_type: level === 'member' ? null : idType, p_id_last4: level === 'member' ? null : idLast4 }),
-  }, { sb, rpc, must, uid }), { sb, rpc, must, uid, exchange }), { sb, rpc, uid }), { sb, rpc, parishesChanged: () => { parishCache = null; } });
+  }, { sb, rpc, must, uid }), { sb, rpc, must, uid, exchange }), { sb, rpc, uid }), { sb, rpc, parishesChanged: () => { parishCache = null; } }), { sb, rpc, uid }), { sb, rpc, uid }), { sb, rpc, uid }), { sb, rpc, uid });
 }
 
 export { catBySlug };

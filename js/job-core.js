@@ -1,7 +1,7 @@
 // Job posts: what a job says about itself, the checks on it, and the texts the Telegram bot sends
 // (the channel post, the full details, an application). Pure data and strings, so the web app, the bot
 // (tools/bot-jobs.mjs) and the tests all use this one file.
-import { toEthiopian, MONTHS_AM } from './calendar.js?v=4a5985a56f';
+import { toEthiopian, MONTHS_AM } from './calendar.js?v=c2c4555402';
 
 export const JOB_TYPES = ['full_time', 'part_time', 'contract', 'freelance', 'internship', 'temporary'];
 export const WORKPLACES = ['onsite', 'remote', 'hybrid'];

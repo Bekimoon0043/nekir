@@ -1,38 +1,41 @@
-import { welcome, accent, REGIONS } from './welcome.js?v=4a5985a56f';
+import { welcome, accent, REGIONS } from './welcome.js?v=c2c4555402';
 export { REGIONS };
-import { dayInfo } from './calendar.js?v=4a5985a56f';
+import { dayInfo } from './calendar.js?v=c2c4555402';
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=4a5985a56f';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=4a5985a56f';
-import { DOOR_PHOTO, CAT_PHOTO, catArt, catIcon, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=4a5985a56f';
-import { icon } from './icons.js?v=4a5985a56f';
-import { loadPlaces } from './places-store.js?v=4a5985a56f';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=4a5985a56f';
-import { SECTORS } from './taxonomy-sectors.js?v=4a5985a56f';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=4a5985a56f';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=4a5985a56f';
-import { dayScreen, todayCard } from './day.js?v=4a5985a56f';
-import { qateraRoute, qateraBand } from './qatera.js?v=4a5985a56f';
-import { Q as qT } from './qatera-text.js?v=4a5985a56f';
-import { globalRoute, globalBand } from './global.js?v=4a5985a56f';
-import { G as gT } from './global-text.js?v=4a5985a56f';
-import { estateRoute, estateBand } from './estate.js?v=4a5985a56f';
-import { R as esT } from './estate-text.js?v=4a5985a56f';
-import { sitesRoute, sitesBand } from './sites.js?v=4a5985a56f';
-import { W as swT } from './sites-text.js?v=4a5985a56f';
-import { coverImg, gallery, photoField } from './photos.js?v=4a5985a56f';
-import { startHtml } from './finder.js?v=4a5985a56f';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=4a5985a56f';
-import { servicesBento } from './bento.js?v=4a5985a56f';
-import { footer } from './footer.js?v=4a5985a56f';
-import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, Y as fyT } from './foryou.js?v=4a5985a56f';
-import { mine as myTaste, topCats } from './taste.js?v=4a5985a56f';
-import { W as shopT } from './shop-text.js?v=4a5985a56f';
-import { reportBox, reasonText } from './report.js?v=4a5985a56f';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=4a5985a56f';
-import { isOpen, sectionOf, closedPage } from './site.js?v=4a5985a56f';
-import { jobExtraFields, jobSection, jobBodyTitle, applyForm, tgScreen } from './jobs.js?v=4a5985a56f';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=c2c4555402';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=c2c4555402';
+import { DOOR_PHOTO, CAT_PHOTO, catArt, catIcon, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=c2c4555402';
+import { icon } from './icons.js?v=c2c4555402';
+import { loadPlaces } from './places-store.js?v=c2c4555402';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=c2c4555402';
+import { SECTORS } from './taxonomy-sectors.js?v=c2c4555402';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras, myLearning } from './learn.js?v=c2c4555402';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=c2c4555402';
+import { dayScreen, todayCard } from './day.js?v=c2c4555402';
+import { qateraRoute, qateraBand } from './qatera.js?v=c2c4555402';
+import { Q as qT } from './qatera-text.js?v=c2c4555402';
+import { globalRoute, globalBand } from './global.js?v=c2c4555402';
+import { G as gT } from './global-text.js?v=c2c4555402';
+import { estateRoute, estateBand } from './estate.js?v=c2c4555402';
+import { R as esT } from './estate-text.js?v=c2c4555402';
+import { sitesRoute, sitesBand } from './sites.js?v=c2c4555402';
+import { W as swT } from './sites-text.js?v=c2c4555402';
+import { coverImg, gallery, photoField } from './photos.js?v=c2c4555402';
+import { startHtml } from './finder.js?v=c2c4555402';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=c2c4555402';
+import { servicesBento } from './bento.js?v=c2c4555402';
+import { footer } from './footer.js?v=c2c4555402';
+import { dateText } from './job-core.js?v=c2c4555402';
+import { markSeen, saveButton, savedSearchList, withNews } from './searches.js?v=c2c4555402';
+import { privacyScreen } from './privacy.js?v=c2c4555402';
+import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, recentFor, recentRail, Y as fyT } from './foryou.js?v=c2c4555402';
+import { mine as myTaste, topCats } from './taste.js?v=c2c4555402';
+import { W as shopT } from './shop-text.js?v=c2c4555402';
+import { reportBox, reasonText } from './report.js?v=c2c4555402';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=c2c4555402';
+import { isOpen, sectionOf, closedPage } from './site.js?v=c2c4555402';
+import { jobExtraFields, jobSection, jobBodyTitle, applyForm, tgScreen } from './jobs.js?v=c2c4555402';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -44,6 +47,8 @@ const dirBadge = p => `<span class="badge ${catBySlug[p.category]?.pack === 'ten
 const stars = n => (n ? `<span class="stars" role="img" aria-label="${esc(n)} / 5">★</span> ${esc(Number(n).toFixed(1))}` : '');
 const perOf = p => (PAY_PERIODS.includes(p.attrs?.pay_period) ? t('per_' + p.attrs.pay_period) : p.unit);
 const priceOf = p => (p.price_min != null ? `<span class="price">${esc(birr(p.price_min))}${perOf(p) ? ' / ' + esc(perOf(p)) : ''}</span>` : '');
+// a lower price than before: the old one, struck, so a buyer sees the drop at a glance
+const wasPrice = p => (p.attrs?.was_price > p.price_min ? `<span class="badge ok">${esc(t('priceDown'))}</span><s class="was small muted">${esc(birr(p.attrs.was_price))}</s>` : '');
 // full-time / remote / senior … on a job post
 const jobBadges = p => [
   JOB_TYPES.includes(p.attrs?.job_type) ? `<span class="badge">${esc(t('jt_' + p.attrs.job_type))}</span>` : '',
@@ -58,7 +63,9 @@ const emptyCta = (href, label) => `<p class="empty-cta"><a class="btn primary in
 const backLink = (href = '#/') => `<a class="back small muted" href="${href}">← ${esc(t('back'))}</a>`;
 
 // the picture of a post: its first photo, or the line icon of its section
-export const picture = (p, cls = '') => `<span class="pic ${cls}" data-tone="${esc(catBySlug[p.category]?.door ?? 'market')}">${coverImg(p) || noPhoto(p.category)}</span>`;
+// a post with several photos says how many, in the corner of its picture
+const photoCount = p => (p.photos?.length > 1 ? `<span class="pic-count"><span aria-hidden="true">${icon('camera')}</span>${p.photos.length}<span class="sr-only"> ${getLang() === 'en' ? 'photos' : 'ፎቶዎች'}</span></span>` : '');
+export const picture = (p, cls = '') => `<span class="pic ${cls}" data-tone="${esc(catBySlug[p.category]?.door ?? 'market')}">${coverImg(p) || noPhoto(p.category)}${coverImg(p) ? photoCount(p) : ''}</span>`;
 // a headline with one word set apart: "… your parish *knows*"
 
 const arrowDisc = icon('arrow');
@@ -72,7 +79,7 @@ export function postCard(p) {
     <div class="post-main">
     <div class="row between head"><a class="title grow card-link" href="#/post/${esc(p.id)}">${esc(p.title)}</a>${priceOf(p)}</div>
     <div class="meta">
-      ${dirBadge(p)}
+      ${dirBadge(p)}${wasPrice(p)}
       ${p.boosted ? `<span class="badge">${esc(t('boosted'))}</span>` : ''}
       ${p.sealed ? `<span class="badge warn">${esc(t('sealed'))}</span>` : ''}
       ${cat?.pack === 'tender' && p.closes_at ? `<span class="badge ${new Date(p.closes_at) > new Date() ? 'ok' : 'danger'}">${esc(t(new Date(p.closes_at) > new Date() ? 'tenderCloses' : 'tenderClosed'))} ${esc(dateTime(p.closes_at))}</span>` : ''}
@@ -100,7 +107,7 @@ function meMenu(m) {
   const tile = ([href, a, label]) => `<a href="${esc(href)}"><span class="me-i">${icon(a)}</span><b>${esc(label)}</b>${icon('chev')}</a>`;
   const group = (k, list) => `<section class="me-group" aria-labelledby="me-${k}"><h2 id="me-${k}">${esc(L(k))}</h2><nav class="me-tiles" aria-labelledby="me-${k}">${list.map(tile).join('')}</nav></section>`;
   return `<div class="me-menu">${m.admin ? `<a class="me-admin" href="#/admin">${icon('shield')}<b>${esc(t('admin'))}</b>${icon('chev')}</a>` : ''}
-    ${group('buy', [['#/myshop', 'shop', shopT('myShop')], ['#/orders', 'box', shopT('myOrders')], ['#/deals', 'deals', t('deals')], ['#/saved', 'heart', t('savedItems')], ['#/page/' + m.id, 'user', t('myPage')], ...(ridesOn() ? [['#/drive', 'steer', t('driverMode')]] : [])])}
+    ${group('buy', [['#/myshop', 'shop', shopT('myShop')], ['#/orders', 'box', shopT('myOrders')], ['#/deals', 'deals', t('deals')], ['#/saved', 'heart', t('savedItems')], ['#/learning', 'book', getLang() === 'en' ? 'My learning' : 'የእኔ ትምህርት'], ['#/page/' + m.id, 'user', t('myPage')], ...(ridesOn() ? [['#/drive', 'steer', t('driverMode')]] : [])])}
     ${group('nekir', [['#/qatera', 'truck', qT('name')], ['#/global', 'globe', gT('name')], ['#/estate', 'home', esT('name')], ['#/sites', 'laptop', swT('name')]])}
     ${group('acct', [['#/account', 'shield', authT('account')], ...(m.level && m.level !== 'organisation' ? [['#/verify', 'star', `${t('level')} ↑`]] : [])])}</div>`;
 }
@@ -118,8 +125,9 @@ export const region = () => { try { const v = globalThis.localStorage?.getItem('
 export async function home(api, now = new Date()) {
   const city = region(), inCity = city ? `&city=${encodeURIComponent(city)}` : '';
   const who = api.me();
-  const [newest, prices, me, picks] = await Promise.all([api.listPosts({ limit: 22, filters: city ? readFilters({ city }) : null }), api.prices(), who,
-    who.then(m => picksFor(api, m, { city, now })).catch(e => { console.error(e); return []; })]);      // suggestions never keep the home page from opening
+  const [newest, prices, me, picks, recent] = await Promise.all([api.listPosts({ limit: 22, filters: city ? readFilters({ city }) : null }), api.prices(), who,
+    who.then(m => picksFor(api, m, { city, now })).catch(e => { console.error(e); return []; }),
+    who.then(m => recentFor(api, m)).catch(e => { console.error(e); return []; })]);      // suggestions never keep the home page from opening
   // what is already in "For you" is not repeated right under it
   const above = new Set(enough(picks) ? picks.map(x => x.it.id) : []), latest = newest.filter(p => !above.has(p.id)).slice(0, 10);
   const en = getLang() === 'en';
@@ -138,6 +146,7 @@ export async function home(api, now = new Date()) {
     </div>
     <div class="browse-panel" id="panel-latest">
     ${forYouRail(picks, postCard)}
+    ${recentRail(recent, postCard)}
     <section class="home-latest">
       <div class="section-head"><h2>${en ? 'Latest listings' : 'አዳዲስ ማስታወቂያዎች'}</h2><a href="#/door/market${inCity ? '?' + esc(inCity.slice(1)) : ''}">${esc(t('seeAll'))} ${icon('arrow')}</a><button class="view-btn" type="button" data-action="toggle-view" aria-label="${esc(t('viewToggle'))}" title="${esc(t('viewToggle'))}">${icon('list')}${icon('grid')}</button>
         ${latest.length > 1 ? `<div class="rail-controls"><button type="button" data-slide="-1" aria-label="${en ? 'Previous listings' : 'ያለፉት'}">${icon('chev')}</button><button type="button" data-slide="1" aria-label="${en ? 'Next listings' : 'ቀጣይ'}">${icon('chev')}</button></div>` : ''}</div>
@@ -210,6 +219,11 @@ function filterBar(f, base, work = false) {
         ${n ? `<a class="btn ghost inline" href="${esc(base)}">${esc(t('clear'))}</a>` : ''}</div>
     </form></details>`;
 }
+// Long lists come 40 at a time; "Show more" asks for the next 40 and keeps the place on the page (main.js 'show-more').
+const PAGE = 40, MAX_SHOWN = 400;
+const shownCount = q => Math.min(MAX_SHOWN, Math.max(PAGE, Math.round(Number(q.n) / PAGE) * PAGE || PAGE));
+const moreButton = href => `<div class="more-wrap"><button type="button" class="btn more-btn" data-action="show-more" data-href="${esc(href)}">${esc(getLang() === 'en' ? 'Show more' : 'ተጨማሪ አሳይ')}</button></div>`;
+
 export async function door(api, doorId, q) {
   const d = DOORS.find(x => x.id === doorId);
   if (!d) return notFound();
@@ -218,12 +232,14 @@ export async function door(api, doorId, q) {
   const cats = CATEGORIES.filter(c => c.door === doorId && c.enabled && (learn ? c.parent === 'courses' : !c.parent));
   const cat = catBySlug[q.cat]?.door === doorId ? q.cat : '';
   const f = readFilters(q);
-  const posts = (await api.listPosts({ door: doorId, direction: dir || undefined, category: cat || undefined, filters: hasFilters(f) ? f : null }))
+  const n = shownCount(q);
+  const got = (await api.listPosts({ door: doorId, direction: dir || undefined, category: cat || undefined, filters: hasFilters(f) ? f : null, limit: n + 1 }))
     .filter(p => catBySlug[p.category]?.enabled !== false);
+  const more = got.length > n && n < MAX_SHOWN, posts = got.slice(0, n);
   const link = (o, keep = true) => { const s = new URLSearchParams({ ...(dir && { dir }), ...(cat && { cat }), ...(keep ? keepFilters(q) : {}), ...o }); [...s].forEach(([k, v]) => v === '' && s.delete(k)); const qs = s.toString(); return `#/door/${doorId}${qs ? '?' + qs : ''}`; };
   return `<div class="stack" ${aboutDoor(cat)}>
     ${backLink()}
-    <header class="door-head"><img src="img/${DOOR_PHOTO[d.id]}.webp" alt=""><div><h1>${esc(pick(d))}</h1><p class="muted">${esc(getLang() === 'en' ? d.hint_en : d.hint_am)}<span class="count"> · ${esc(posts.length)} ${esc(t('adsCount'))}</span></p></div></header>
+    <header class="door-head"><img src="img/${DOOR_PHOTO[d.id]}.webp" alt=""><div><h1>${esc(pick(d))}</h1><p class="muted">${esc(getLang() === 'en' ? d.hint_en : d.hint_am)}<span class="count"> · ${esc(posts.length)}${more ? '+' : ''} ${esc(t('adsCount'))}</span></p></div></header>
     ${learn ? soonCard() : ''}
     ${learn ? `<h2 class="rubric">${esc(t('otherCourses'))}</h2>` : ''}
     ${doorId === 'tender' ? `<p class="muted small">${esc(t('tenderIntro'))}</p>` : ''}
@@ -239,13 +255,16 @@ export async function door(api, doorId, q) {
     ${doorId === 'market' && !cat && !dir && !hasFilters(f) ? await productStrip(api) : ''}
     ${filterBar(f, link({}, false), doorId === 'work')}
     ${postList(posts, empty(t('nothing'), `<p style="margin-top:14px"><a class="btn primary inline" href="#/new?dir=request${cat ? '&cat=' + cat : ''}">${esc(t('iNeed'))}</a></p>`), ['market', 'supply', 'places', 'tender'].includes(doorId))}
+    ${more ? moreButton(link({ n: n + PAGE })) : ''}
   </div>`;
 }
 
 export async function search(api, q) {
   const term = (q.q ?? '').trim().slice(0, 80);
   const f = readFilters(q);
-  const posts = term ? await api.listPosts({ q: term, filters: hasFilters(f) ? f : null }) : [];
+  const n = shownCount(q), got = term ? await api.listPosts({ q: term, filters: hasFilters(f) ? f : null, limit: n + 1 }) : [];
+  const more = got.length > n && n < MAX_SHOWN, posts = got.slice(0, n);
+  if (term) markSeen(term, keepFilters(q));                // a saved search opened: what is here now is not new any more
   const inShops = term ? await productStrip(api, term) : '';
   return `<div class="stack" ${aboutSearch(term, posts)}>
     ${backLink()}
@@ -254,11 +273,12 @@ export async function search(api, q) {
       <button class="btn primary inline" type="submit">${esc(t('search'))}</button>
     </form>
     ${inShops}
-    ${term ? filterBar(f, `#/search?q=${encodeURIComponent(term)}`) : `<div class="search-start">${startHtml()}</div>`}
+    ${term ? `${filterBar(f, `#/search?q=${encodeURIComponent(term)}`)}<div class="save-search-row">${saveButton(term, keepFilters(q))}</div>` : `<div class="search-start">${startHtml()}</div>`}
     ${postList(posts, term
       // an empty search becomes a request with one tap
       ? empty(t('askForIt'), `<p style="margin-top:14px"><a class="btn primary inline" href="#/new?dir=request&title=${encodeURIComponent(term)}">${esc(t('postAsNeed'))}</a></p>`)
       : '')}
+    ${more ? moreButton(`#/search?${new URLSearchParams({ q: term, ...keepFilters(q), n: n + PAGE })}`) : ''}
   </div>`;
 }
 
@@ -301,6 +321,34 @@ function compareQuotes(threads) {
     </tbody></table></div></div>`;
 }
 
+// the author's own tools: correct the post, and bring it back to the top once a day
+const RENEW_AFTER = 86400e3;
+function ownerTools(p) {
+  if (!['live', 'pending_review'].includes(p.status)) return '';
+  const wait = RENEW_AFTER - (Date.now() - new Date(p.created_at));
+  return `<div class="card flat stack owner-tools">
+    <div class="row wrap"><a class="btn inline" href="#/edit/${esc(p.id)}">${icon('tool')} ${esc(t('editPost'))}</a>
+      ${p.status === 'live' ? (wait <= 0 ? `<button class="btn inline" type="button" data-action="renew-post" data-id="${esc(p.id)}">${icon('arrow')} ${esc(t('renewPost'))}</button>`
+        : `<span class="small muted">${esc(t('renewLater'))} ${esc(Math.ceil(wait / 3600e3))} ${esc(t('hoursWord'))}</span>`) : ''}</div>
+    <p class="small muted">${esc(t('renewHint'))}${p.attrs?.renewed ? ` · ${esc(t('renewedTimes'))}: ${esc(p.attrs.renewed)}` : ''}</p>
+  </div>`;
+}
+export async function editPost(api, id) {
+  const [p, me] = await Promise.all([api.getPost(id), api.me()]);
+  if (!me) return signIn(api);
+  if (!p || !p.mine || !['live', 'pending_review'].includes(p.status)) return notFound();
+  return `<form class="stack-lg" data-form="edit-post" data-post="${esc(p.id)}">
+    <div class="stack">${backLink(`#/post/${esc(p.id)}`)}<h1>${esc(t('editPost'))}</h1><p class="muted small">${esc(pick(catBySlug[p.category]))}</p></div>
+    <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required value="${esc(p.title)}"></label>
+    <label>${esc(t('details'))}<textarea name="body" maxlength="2000" rows="6">${esc(p.body ?? '')}</textarea></label>
+    <div class="seg">
+      <label>${esc(t('price'))}<input name="price_min" type="number" min="0" step="any" inputmode="decimal" value="${p.price_min ?? ''}"></label>
+      <label>${esc(t('city'))}<input name="city" type="text" maxlength="60" value="${esc(p.city ?? '')}"></label>
+    </div>
+    <p class="small muted">${esc(t('priceDownHint'))}</p>
+    <button class="btn primary" type="submit">${esc(t('saveChanges'))}</button>
+  </form>`;
+}
 const closeForm = p => `<details class="card flat"><summary>${esc(t('markSold'))}</summary>
   <form class="stack" style="margin-top:12px" data-form="close-post" data-post="${esc(p.id)}">
     <select name="reason" aria-label="${esc(t('markSold'))}">${['sold_here', 'sold_elsewhere', 'filled', 'not_available'].map(r => `<option value="${r}">${esc(t('reason_' + r))}</option>`).join('')}</select>
@@ -326,7 +374,7 @@ export async function post(api, id) {
 
   let action;
   if (p.mine) {
-    action = onDutyBlock(p, api.sharing) + (p.status === 'live' ? closeForm(p) : '') + compareQuotes(p.threads ?? [])
+    action = onDutyBlock(p, api.sharing) + ownerTools(p) + (p.status === 'live' ? closeForm(p) : '') + compareQuotes(p.threads ?? [])
       + `<section class="stack"><h2 class="rubric">${esc(t('responses'))}</h2>${p.threads?.length ? p.threads.map(th => `
       <a class="card post" href="#/thread/${esc(th.id)}">
         <div class="row between"><span class="title">${esc(th.other.name)}</span>${th.card?.amount != null ? `<span class="price">${esc(birr(th.card.amount))}</span>` : ''}</div>
@@ -360,7 +408,7 @@ export async function post(api, id) {
           ${p.mode === 'rent' ? `<span class="badge">${esc(t('mode_rent'))}</span>` : ''}</div>
         <h1>${esc(p.title)}</h1>
         ${reviewNote(p, api)}
-        <div class="row between big-price">${priceOf(p)}${p.negotiable && p.price_min != null ? `<span class="small muted">${esc(t('negotiable'))}</span>` : ''}</div>
+        <div class="row between big-price"><span class="row wrap">${priceOf(p)}${wasPrice(p)}</span>${p.negotiable && p.price_min != null ? `<span class="small muted">${esc(t('negotiable'))}</span>` : ''}</div>
         ${typical}
         <div class="row wrap small muted">
           ${p.city ? `<span>${esc(p.city)}</span>` : ''}
@@ -375,7 +423,7 @@ export async function post(api, id) {
         </div>
         <a class="card flat row seller" href="#/page/${esc(p.author.id)}"><span class="avatar" aria-hidden="true">${esc([...String(p.author.name ?? '?')][0])}</span>
           <div class="grow"><b>${esc(p.author.name)}</b>
-            <div class="small muted">${p.author.level ? esc(t('verifiedBy')) : ''}</div></div>
+            <div class="small muted">${p.author.level ? esc(t('verifiedBy')) : ''}${p.author.parish ? ` · ${esc(pick(p.author.parish))}` : ''}</div></div>
           ${verifiedBadge(p.author)}${p.author.rating ? `<span class="small">${stars(p.author.rating)}</span>` : ''}
         </a>
       </aside>
@@ -523,14 +571,28 @@ export async function newPost(api, q) {
 }
 
 // ---------- inbox / thread ----------
+// When each conversation was last opened on this device, so the inbox can mark what is new (2026-12-22).
+// Kept in this browser only; at most 200 conversations are remembered.
+const READ_KEY = 'nekir_read_threads';
+const readTimes = () => { try { return JSON.parse(globalThis.localStorage?.getItem(READ_KEY) ?? '{}') || {}; } catch { return {}; } };
+function markRead(id) {
+  try {
+    const all = { ...readTimes(), [id]: new Date().toISOString() };
+    const keep = Object.entries(all).sort((a, b) => b[1].localeCompare(a[1])).slice(0, 200);
+    globalThis.localStorage?.setItem(READ_KEY, JSON.stringify(Object.fromEntries(keep)));
+  } catch { /* private mode: nothing kept */ }
+}
+export const isUnread = (th, read = readTimes()) => !th.last_mine && !!th.last_at && (!read[th.id] || th.last_at > read[th.id]);
+
 export async function inbox(api) {
   if (!(await api.me())) return signIn(api);
   const [threads, notices] = await Promise.all([api.listThreads(), api.myNotices?.().catch(() => []) ?? []]);
   const en = getLang() === 'en', fromNekir = en ? 'From Nekir' : 'ከNekir';      // an admin's notices (#/admin/notices) come first
   const noticeHtml = (notices ?? []).filter(n => n.am || n.en).map(n => `<div class="notice-card">${icon('horn')}<div class="grow"><b>${esc(fromNekir)} · ${esc(when(n.created_at))}</b><p>${esc(en ? n.en || n.am : n.am || n.en)}</p></div></div>`).join('');
-  return `<div class="stack"><h1>${esc(t('inbox'))}</h1>${noticeHtml ? `<section class="notice-list" aria-label="${esc(fromNekir)}">${noticeHtml}</section>` : ''}${threads.length ? threads.map(th => `
-    <a class="card post" href="#/thread/${esc(th.id)}">
-      <div class="row between"><span class="title ellipsis grow">${esc(th.other.name)}</span>
+  const read = readTimes(), unread = threads.filter(th => isUnread(th, read)).length, newWord = en ? 'New' : 'አዲስ';
+  return `<div class="stack"><h1>${esc(t('inbox'))}${unread ? ` <span class="badge request" aria-label="${esc(en ? `${unread} unread` : `${unread} ያልተነበቡ`)}">${unread}</span>` : ''}</h1>${noticeHtml ? `<section class="notice-list" aria-label="${esc(fromNekir)}">${noticeHtml}</section>` : ''}${threads.length ? threads.map(th => `
+    <a class="card post${isUnread(th, read) ? ' unread' : ''}" href="#/thread/${esc(th.id)}">
+      <div class="row between"><span class="title ellipsis grow">${isUnread(th, read) ? `<span class="dot-new" title="${esc(newWord)}"></span><span class="sr-only">${esc(newWord)}: </span>` : ''}${esc(th.other.name)}</span>
         ${th.open_cards ? `<span class="badge request">${esc(th.open_cards)}</span>` : ''}<span class="small muted">${esc(when(th.last_at))}</span></div>
       <div class="meta"><span class="ellipsis">${esc(th.post_title)}</span></div>
       <div class="small muted ellipsis">${th.last_type !== 'message' ? esc(t('card_' + th.last_type)) + ' · ' : ''}${esc(/^\d+(\.\d+)?$/.test(String(th.last_text ?? '')) && th.last_type !== 'message' ? birr(Number(th.last_text)) : th.last_text)}</div>
@@ -541,6 +603,7 @@ export async function thread(api, id) {
   if (!(await api.me())) return signIn(api);
   const th = await api.getThread(id);
   if (!th) return notFound();
+  markRead(th.id);
   const bubble = r => {
     if (r.type === 'message') {
       return `<div class="bubble ${r.mine ? 'mine' : ''}"><div style="white-space:pre-wrap">${esc(r.note)}</div><div class="when">${esc(when(r.created_at))}</div></div>`;
@@ -570,6 +633,7 @@ export async function thread(api, id) {
       <label>${esc(t('message'))}<textarea name="note" maxlength="1000"></textarea></label>
       <button class="btn primary" type="submit">${esc(t('send'))}</button>
     </form>
+    ${reportBox('person', th.other.id)}
   </div>`;
 }
 
@@ -586,6 +650,20 @@ export async function deals(api) {
       <div class="meta">${statusBadge(d.status)}<span>${esc(t(d.role === 'payer' ? 'youPay' : 'youReceive'))}</span><span>· ${esc(d.other.name)}</span><span>· ${esc(when(d.created_at))}</span></div>
     </a>`).join('') : empty(t('noDeals'), emptyCta('#/door/market', t('browse')), 'deals')}</div></div>`;
 }
+
+// the day protected money is released, as a date to read: the Ethiopian date first in Amharic (job-core.js)
+const releaseText = (iso, key) => {
+  const at = new Date(iso), days = Math.max(0, Math.ceil((at - Date.now()) / 86400e3)), en = getLang() === 'en';
+  const ymd = `${at.getFullYear()}-${String(at.getMonth() + 1).padStart(2, '0')}-${String(at.getDate()).padStart(2, '0')}`;
+  return t(key).replace('%d', dateText(ymd, en ? 'en' : 'am')).replace('%n', days);
+};
+const CANCEL_REASONS = ['changed_mind', 'found_elsewhere', 'no_reply', 'price', 'not_available', 'other'];
+// before anything is paid either side can step back; what accepting took is given back (cancel_deal, 0018)
+const cancelBox = d => `<details class="card flat deal-cancel"><summary>${esc(t('cancelDeal'))}</summary>
+    <form class="stack" data-form="cancel-deal" data-deal="${esc(d.id)}">
+      <p class="small muted">${esc(t('cancelDealHint'))}</p>
+      <label>${esc(t('cancelWhy'))}<select name="reason"><option value="">—</option>${CANCEL_REASONS.map(r => `<option value="${r}">${esc(t('cr_' + r))}</option>`).join('')}</select></label>
+      <button class="btn danger" type="submit">${esc(t('cancelSure'))}</button></form></details>`;
 
 export async function deal(api, id) {
   if (!(await api.me())) return signIn(api);
@@ -618,6 +696,7 @@ export async function deal(api, id) {
       <p class="small muted">${esc(t('handoverCode'))}</p><div class="code">${esc(d.code ?? '······')}</div>
       ${d.pickup ? `<p class="small muted">${esc(t('pickup'))}: ${esc(pick(d.pickup))}</p>` : ''}
       <button class="btn primary" data-action="confirm" data-id="${esc(d.id)}">${esc(t('iReceived'))}</button>
+      ${d.release_at ? `<p class="small muted release-note">${esc(releaseText(d.release_at, 'releaseBuyer'))}</p>` : ''}
       <details><summary class="small muted">${esc(t('problem'))}</summary>
         <form class="stack" style="margin-top:10px" data-form="dispute" data-deal="${esc(d.id)}">
           <p class="small muted">${esc(t('disputeHint'))}</p>
@@ -629,7 +708,7 @@ export async function deal(api, id) {
       <p class="small muted">${esc(t('st_paid'))}</p>
       <label>${esc(t('enterCode'))}<input name="code" type="text" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="off"></label>
       <button class="btn primary" type="submit">${esc(t('confirmHandover'))}</button>
-      <p class="small muted">${esc(t('payoutNote'))}</p></form>`;
+      <p class="small muted">${esc(t('payoutNote'))}</p>${d.release_at ? `<p class="small muted release-note">${esc(releaseText(d.release_at, 'releaseSeller'))}</p>` : ''}</form>`;
   } else if (d.payment_mode !== 'protected' && d.status === 'agreed') {
     body = `<div class="card stack">
       <h2>${esc(t(d.payment_mode === 'direct' ? 'direct' : 'noPayment'))}</h2>
@@ -643,6 +722,8 @@ export async function deal(api, id) {
             `<label><input type="radio" name="rating" value="${n}" ${n === 5 ? 'checked' : ''}><span>${n}★</span></label>`).join('')}</div>
           <label>${esc(t('comment'))}<textarea name="comment" maxlength="500"></textarea></label>
           <button class="btn primary" type="submit">${esc(t('send'))}</button></form>`;
+  } else if (d.status === 'cancelled') {
+    body = `<div class="card flat stack"><b>${esc(t('dealCancelled'))}</b><p class="small muted">${esc(t(d.cancelled_by_me ? 'cancelledByMe' : 'cancelledByThem'))}${d.cancel_reason ? ` · ${esc(CANCEL_REASONS.includes(d.cancel_reason) ? t('cr_' + d.cancel_reason) : d.cancel_reason)}` : ''}</p></div>`;
   } else if (d.status === 'disputed') {
     body = `<div class="card flat stack"><p>${esc(t('st_disputed'))}</p><p class="small muted">${esc(d.dispute?.reason === 'account_blocked' ? reasonText(d.dispute.reason) : t('disputeHint'))}</p></div>`;
   }
@@ -654,35 +735,76 @@ export async function deal(api, id) {
       <div class="row between"><a class="muted" href="#/page/${esc(d.other.id)}">${esc(d.other.name)} →</a>${d.amount != null ? `<span class="price">${esc(birr(d.amount))}</span>` : ''}</div>
     </div>
     ${steps}${d.dispute?.outcome ? `<div class="card flat stack"><b>${esc(t('disputeDone'))}: ${esc(t('do_' + d.dispute.outcome))}${d.dispute.refund_amount ? ` (${esc(birr(d.dispute.refund_amount))})` : ''}</b>${d.dispute.resolution_note ? `<p>${esc(d.dispute.resolution_note)}</p>` : ''}</div>` : ''}${body}
+    ${d.status === 'agreed' ? cancelBox(d) : ''}
     ${deliveryButton(d)}
     ${trackingBlock(d, api.sharing)}
   </div>`;
 }
 
 // ---------- price board ----------
+// the latest price against the middle price of the last 7 days: up, down, or about the same (within 1%)
+export function trendOf(r) {
+  const a = Number(r.latest_price), m = Number(r.median_7d);
+  if (!(a > 0 && m > 0)) return null;
+  const pct = Math.round(((a - m) / m) * 1000) / 10;
+  return { pct, dir: pct >= 1 ? 'up' : pct <= -1 ? 'down' : 'flat' };
+}
+const trendTag = r => {
+  const tr = trendOf(r); if (!tr) return '';
+  const en = getLang() === 'en', word = { up: en ? 'up' : 'ጨምሯል', down: en ? 'down' : 'ቀንሷል', flat: en ? 'about the same' : 'ተመሳሳይ' }[tr.dir];
+  const mark = { up: '▲', down: '▼', flat: '≈' }[tr.dir];
+  return `<span class="trend ${tr.dir}" title="${esc(en ? 'Against the 7-day middle price' : 'ከ7 ቀን መካከለኛ ዋጋ ጋር ሲነጻጸር')}"><span aria-hidden="true">${mark}</span> ${tr.dir === 'flat' ? '' : esc(Math.abs(tr.pct) + '%')}<span class="sr-only"> ${esc(word)}</span></span>`;
+};
 function priceTable(rows, compact = false) {
   if (!rows.length) return empty(t('nothing'));
   return `<div class="table-wrap"><table>
     <thead><tr><th>${esc(t('item'))}</th><th class="num">${esc(t('latestPrice'))}</th>${compact ? '' : `<th class="num">${esc(t('median7'))}</th>`}</tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${esc(r.item)}<div class="small muted">${[r.unit, compact ? '' : r.market].filter(Boolean).map(esc).join(' · ')}</div></td>
-      <td class="num price">${esc(birr(r.latest_price))}</td>
+    <tbody>${rows.map(r => `<tr><td>${compact ? esc(r.item) : `<a href="#/search?q=${esc(encodeURIComponent(String(r.item).replace(/\s*\(.*\)\s*/g, ' ').trim()))}">${esc(r.item)}</a>`}<div class="small muted">${[r.unit, compact ? '' : r.market].filter(Boolean).map(esc).join(' · ')}</div></td>
+      <td class="num price">${esc(birr(r.latest_price))}${compact ? '' : `<div>${trendTag(r)}</div>`}</td>
       ${compact ? '' : `<td class="num muted">${esc(birr(r.median_7d))}</td>`}</tr>`).join('')}</tbody></table></div>`;
 }
 export async function prices(api) {
   const rows = await api.prices();
   const groups = [...new Set(rows.map(r => r.category))];
-  return `<div class="stack-lg">${backLink()}<h1>${esc(t('priceBoard'))}</h1>
+  const latest = rows.map(r => r.observed_on).filter(Boolean).sort().pop(), en = getLang() === 'en';
+  return `<div class="stack-lg">${backLink()}<div class="stack"><h1>${esc(t('priceBoard'))}</h1>
+    ${latest ? `<p class="small muted">${esc(en ? 'Updated' : 'የተዘመነው')} ${esc(dateText(latest, en ? 'en' : 'am'))} · ${esc(en ? '▲ ▼ against the middle price of the last 7 days. Tap an item to find sellers.' : '▲ ▼ ካለፉት 7 ቀናት መካከለኛ ዋጋ ጋር ሲነጻጸር። ሻጮችን ለማግኘት ዕቃውን ይንኩ።')}</p>` : ''}</div>
     ${groups.map(g => `<section class="stack"><h2>${esc(pick(catBySlug[g]))}</h2><div class="card flat">${priceTable(rows.filter(r => r.category === g))}</div></section>`).join('') || empty(t('nothing'))}
   </div>`;
 }
 
 export async function savedScreen(api) {
   if (!(await api.me())) return signIn(api);
-  const list = await api.favorites();
-  return `<div class="stack">${backLink('#/me')}<h1>${esc(t('savedItems'))}</h1>${postList(list, empty(t('noSaved'), emptyCta('#/door/market', t('browse')), 'heart'))}</div>`;
+  const [list, searches] = await Promise.all([api.favorites(), withNews(api, readFilters)]);
+  return `<div class="stack">${backLink('#/me')}<h1>${esc(t('savedItems'))}</h1>${savedSearchList(searches)}${postList(list, empty(t('noSaved'), emptyCta('#/door/market', t('browse')), 'heart'))}</div>`;
 }
 
 // ---------- me / page / verify / sign in ----------
+// What a new person still has to do before others trust them and they can do everything: shown until all is done.
+export function setupSteps(m, posts = []) {
+  const a = m.account ?? {};
+  return [
+    { k: 'name', done: !!(m.name && String(m.name).trim().length >= 2), href: '#/account' },
+    { k: 'city', done: !!a.city, href: '#/account' },
+    { k: 'telegram', done: !!a.telegramLinked, href: '#/account' },
+    { k: 'verify', done: !!m.level, href: '#/verify' },
+    { k: 'post', done: posts.length > 0, href: '#/new' },
+  ];
+}
+const STEP = { name: ['ስምዎን ያስገቡ', 'Add your name'], city: ['ከተማዎን ያስገቡ', 'Add your city'], telegram: ['ቴሌግራምን ያገናኙ', 'Link Telegram'],
+  verify: ['በደብርዎ ይረጋገጡ', 'Get verified by your parish'], post: ['የመጀመሪያ ማስታወቂያዎን ይለጥፉ', 'Post your first ad'] };
+function setupCard(m, posts) {
+  const steps = setupSteps(m, posts), done = steps.filter(x => x.done).length, en = getLang() === 'en';
+  if (done === steps.length) return '';
+  return `<section class="card stack setup-card" aria-labelledby="setup-h">
+    <div class="row between"><h2 id="setup-h" class="rubric">${esc(en ? 'Finish setting up' : 'ማዋቀሩን ይጨርሱ')}</h2><span class="small muted">${done} / ${steps.length}</span></div>
+    <div class="setup-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${steps.length}" aria-valuenow="${done}"><span style="width:${Math.round(done / steps.length * 100)}%"></span></div>
+    <ul class="setup-steps">${steps.map(x => `<li class="${x.done ? 'done' : ''}">${x.done
+      ? `<span aria-hidden="true">✓</span><span>${esc(STEP[x.k][en ? 1 : 0])}</span><span class="sr-only"> (${en ? 'done' : 'ተጠናቋል'})</span>`
+      : `<a href="${esc(x.href)}"><span aria-hidden="true">○</span><span>${esc(STEP[x.k][en ? 1 : 0])}</span>${icon('chev')}</a>`}</li>`).join('')}</ul>
+  </section>`;
+}
+
 export async function me(api) {
   const m = await api.me();
   if (!m) return signIn(api);
@@ -695,6 +817,7 @@ export async function me(api) {
         : `${m.refused ? `<p class="warn-text">${esc(t('refusedWhy'))} ${esc(m.refused === true ? '' : reasonText(m.refused))}</p>` : ''}<p class="muted">${esc(t('notVerifiedWhy'))}</p>
            <a class="btn primary" href="#/verify">${esc(t('getVerified'))}</a>`}
     </div>
+    ${setupCard(m, mine)}
     ${meMenu(m)}
     <section class="stack"><h2 class="rubric">${esc(t('myPosts'))}</h2>${postList(mine, empty(t('nothing'), emptyCta('#/new', t('newPost')), 'plus'))}</section>
     <div class="row wrap">
@@ -702,33 +825,70 @@ export async function me(api) {
   </div>`;
 }
 
+// "Member since Meskerem 2017" style, in the European calendar for English
+const sinceText = iso => { const d = new Date(iso); return Number.isNaN(+d) ? '' : d.toLocaleDateString(getLang() === 'en' ? 'en-GB' : 'am-ET', { month: 'long', year: 'numeric' }); };
+const replyText = h => (h == null ? '' : h <= 1 ? t('replyHour') : h <= 3 ? t('replyHours') : t('replyDay'));
+// facts that help someone decide to trust a person: parish, how long they have been here, how fast they answer
+export const trustFacts = p => [
+  p.parish ? `<span>${icon('shield')} ${esc(pick(p.parish))}</span>` : '',
+  p.joined ? `<span>${esc(t('memberSince'))} ${esc(sinceText(p.joined))}</span>` : '',
+  p.reply_h != null ? `<span>${esc(replyText(p.reply_h))}</span>` : '',
+].filter(Boolean).join('');
+function starBars(list) {
+  if (list.length < 2) return '';
+  const n = [5, 4, 3, 2, 1].map(s => [s, list.filter(r => Number(r.rating) === s).length]);
+  return `<div class="star-bars" aria-label="${esc(t('reviews'))}">${n.map(([s, c]) => `<div><span>${s} ★</span><i><b style="width:${Math.round(c / list.length * 100)}%"></b></i><span class="small muted">${c}</span></div>`).join('')}</div>`;
+}
 export async function page(api, id) {
-  const [p, me] = await Promise.all([api.getPage(id), api.me()]);
+  const [p, me, shops] = await Promise.all([api.getPage(id), api.me(), api.shops?.().catch(() => []) ?? []]);
   if (!p) return notFound();
+  const shop = (shops ?? []).find(s => s.owner_id === p.id);
+  const posts = p.posts ?? [], live = posts.filter(x => x.status === 'live'), offers = live.filter(x => x.direction === 'offer'), asks = live.filter(x => x.direction === 'request');
+  const closed = posts.filter(x => x.status === 'closed'), list = p.reviewList ?? [];
+  const block = (title, items) => (items.length ? `<section class="stack"><h2 class="rubric">${esc(title)} <span class="muted small">(${items.length})</span></h2>${postList(items, '')}</section>` : '');
   return `<div class="stack-lg">
     ${backLink()}
-    <div class="card stack">
-      <div class="row between"><h1>${esc(p.name)}</h1>${verifiedBadge(p)}</div>
+    <div class="card stack seller-head">
+      <div class="row between"><div class="row"><span class="avatar big" aria-hidden="true">${esc([...String(p.name ?? '?')][0])}</span><h1>${esc(p.name)}</h1></div>${verifiedBadge(p)}</div>
       ${p.level ? `<p class="small muted">${esc(t('verifiedBy'))}</p>` : ''}
       <div class="row wrap small">${p.rating ? `<span>${stars(p.rating)} (${esc(p.reviews)})</span>` : ''}<span class="muted">${esc(t('dealsDone'))}: ${esc(p.deals ?? 0)}</span></div>
+      <div class="row wrap small muted trust-facts">${trustFacts(p)}</div>
+      ${shop ? `<a class="btn inline" href="#/shop/${esc(shop.handle)}">${icon('shop')} ${esc(t('seeShop'))}: ${esc(shop.name)}</a>` : ''}
     </div>
-    <section class="stack"><h2 class="rubric">${esc(t('offers'))} / ${esc(t('requests'))}</h2>${postList(p.posts ?? [], empty(t('nothing')))}</section>
-    <section class="stack"><h2 class="rubric">${esc(t('reviews'))}</h2>${(p.reviewList ?? []).length ? p.reviewList.map(r =>
-      `<div class="card flat"><div class="row between"><span class="stars">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}</span><span class="small muted">${esc(when(r.at))}</span></div>
-        ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}</div>`).join('') : empty(t('nothing'))}</section>
+    ${block(t('offers'), offers)}${block(t('requests'), asks)}
+    ${!offers.length && !asks.length ? `<section class="stack"><h2 class="rubric">${esc(t('offers'))} / ${esc(t('requests'))}</h2>${empty(t('nothing'))}</section>` : ''}
+    <section class="stack"><h2 class="rubric">${esc(t('reviews'))}${list.length ? ` <span class="muted small">(${list.length})</span>` : ''}</h2>${starBars(list)}${list.length ? list.map(r =>
+      `<div class="card flat stack-s"><div class="row between"><span class="stars" role="img" aria-label="${esc(Number(r.rating) || 0)} / 5">${'★'.repeat(Math.max(0, Math.min(5, Number(r.rating) || 0)))}</span><span class="small muted">${esc(when(r.at))}</span></div>
+        ${r.comment ? `<p>${esc(r.comment)}</p>` : ''}
+        <p class="small muted">${esc([r.by, t(r.role === 'payer' ? 'asBuyer' : 'asSeller'), r.title].filter(Boolean).join(' · '))}</p></div>`).join('') : empty(t('nothing'))}</section>
+    ${block(t('closedPosts'), closed)}
     ${me?.id === p.id ? '' : reportBox('person', p.id)}
   </div>`;
 }
 
+const LEVELS = ['member', 'seller', 'organisation'];
+// what each level may do, so people choose knowingly (the rules are in demo.js createPost and the database)
+const levelGuide = (current, upgradeTo) => `<ol class="level-guide">${LEVELS.map(l => `<li class="${l === current ? 'is-now' : ''}${l === upgradeTo ? ' is-asked' : ''}">
+    <b>${esc(t('lvl_' + l))}</b><span class="small muted">${esc(t('lvlCan_' + l))}</span>
+    ${l === current ? `<span class="badge verified">✓ ${esc(t('lvlYours'))}</span>` : l === upgradeTo ? `<span class="badge warn">${esc(t('lvlWaiting'))}</span>` : ''}</li>`).join('')}</ol>`;
 export async function verify(api) {
   const m = await api.me();
   if (!m) return signIn(api);
+  const head = `<div class="stack">${backLink('#/me')}<h1>${esc(t('getVerified'))}</h1><p class="muted">${esc(t('verifyIntro'))}</p></div>`;
+  // one request at a time: while it waits there is nothing to fill in
+  if (m.pendingVerification) {
+    return `<div class="stack-lg">${head}<div class="card flat stack"><b>${esc(t(m.upgradeTo ? 'upgradeWaiting' : 'pendingAdmin'))}</b>${demoAdmin(api)}</div>${levelGuide(m.level, m.upgradeTo)}</div>`;
+  }
+  const higher = LEVELS.filter(l => !m.level || LEVELS.indexOf(l) > LEVELS.indexOf(m.level));
+  if (!higher.length) return `<div class="stack-lg">${head}<div class="card flat"><b>${esc(t('lvlTop'))}</b></div>${levelGuide(m.level)}</div>`;
   const parishes = await api.parishes();
   return `<form class="stack-lg" data-form="verify">
-    <div class="stack">${backLink('#/me')}<h1>${esc(t('getVerified'))}</h1><p class="muted">${esc(t('verifyIntro'))}</p></div>
-    <label>${esc(t('parish'))}<select name="parish" required>${parishes.map(p => `<option value="${esc(p.id)}">${esc(pick(p))}</option>`).join('')}</select></label>
-    <label>${esc(t('level'))}<select name="level">
-      <option value="member">${esc(t('lvl_member'))}</option><option value="seller">${esc(t('lvl_seller'))}</option><option value="organisation">${esc(t('lvl_organisation'))}</option></select></label>
+    ${head}
+    ${m.upgradeRefused ? `<p class="warn-text">${esc(t('upgradeRefused'))}${m.upgradeRefused === true ? '' : ' ' + esc(reasonText(m.upgradeRefused))}</p>` : ''}
+    ${levelGuide(m.level)}
+    <label>${esc(t('parish'))}<select name="parish" required>${parishes.map(p => `<option value="${esc(p.id)}" ${m.parish?.id === p.id ? 'selected' : ''}>${esc(pick(p))}</option>`).join('')}</select></label>
+    <label>${esc(t(m.level ? 'levelUp' : 'level'))}<select name="level">
+      ${higher.map(l => `<option value="${l}">${esc(t('lvl_' + l))}</option>`).join('')}</select></label>
     <div class="seg">
       <label>${esc(t('idType'))}<select name="idType"><option value="fayda">Fayda</option><option value="kebele">Kebele</option><option value="passport">Passport</option><option value="tin">TIN</option></select></label>
       <label>${esc(t('idLast4'))}<input name="idLast4" type="text" maxlength="4" autocomplete="off"></label>
@@ -777,14 +937,32 @@ export const vehiclePopup = v => `<div class="popup stack"><b>${esc(v.title ?? v
   <div class="small muted">${esc(v.display_name ?? '')}${v.speed_kmh != null ? ` · ${esc(Math.round(v.speed_kmh))} km/h` : ''} · ${esc(when(v.updated_at))}</div>
   ${v.post_id ? `<a class="btn inline" href="#/post/${esc(v.post_id)}">${esc(t('open'))} →</a>` : ''}</div>`;
 
+// straight-line distance in km between two points, for "near me" on the map
+export function kmBetween(a, b) {
+  const r = x => (x * Math.PI) / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 6371 * 2 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+// "near=9.012,38.761" from the address; only a point inside Ethiopia's box is taken
+export function readNear(v) {
+  const [lat, lng] = String(v ?? '').split(',').map(Number);
+  return Number.isFinite(lat) && Number.isFinite(lng) && lat > 3 && lat < 15.5 && lng > 32.5 && lng < 48.5 ? { lat, lng } : null;
+}
+const kmText = km => (km < 0.975 ? `${Math.max(50, Math.round(km * 1000 / 50) * 50)} m` : `${km < 10 ? km.toFixed(1) : Math.round(km)} km`);
+
 export async function mapScreen(api, q) {
   const layers = (q.layers ?? 'places,vehicles,churches,gov').split(',').filter(x => ['places', 'vehicles', 'churches', 'gov'].includes(x));
-  const cat = catBySlug[q.cat] ? q.cat : '';
-  const [places, m] = await Promise.all([api.mapPlaces({ category: cat || null }), api.me()]);
+  const cat = catBySlug[q.cat] ? q.cat : '', near = readNear(q.near), en = getLang() === 'en';
+  const [found, all, m] = await Promise.all([api.mapPlaces({ category: cat || null }), api.mapPlaces({}), api.me()]);
+  const places = near ? found.map(p => ({ ...p, km: kmBetween(near, p) })).sort((a, b) => a.km - b.km) : found;
+  const keep = o => { const qs = new URLSearchParams({ ...(q.layers && { layers: q.layers }), ...(cat && { cat }), ...(near && { near: `${near.lat},${near.lng}` }), ...o }); [...qs].forEach(([k, v]) => v === '' && qs.delete(k)); return `#/map?${qs}`; };
+  // the sections that have places on the map, most places first
+  const counts = all.reduce((c, p) => { const k = catBySlug[p.category]?.parent && catBySlug[catBySlug[p.category].parent] ? catBySlug[p.category].parent : p.category; c[k] = (c[k] ?? 0) + 1; return c; }, {});
+  const chips = Object.entries(counts).filter(([k]) => catBySlug[k]).sort((a, b) => b[1] - a[1]).slice(0, 12);
   const toggle = name => {
     const on = layers.includes(name);
     const next = on ? layers.filter(x => x !== name) : [...layers, name];
-    const qs = new URLSearchParams({ ...(next.length ? { layers: next.join(',') } : { layers: 'none' }), ...(cat && { cat }) });
+    const qs = new URLSearchParams({ ...(next.length ? { layers: next.join(',') } : { layers: 'none' }), ...(cat && { cat }), ...(near && { near: `${near.lat},${near.lng}` }) });
     return `<a class="tab" aria-current="${on}" href="#/map?${qs}">${esc(t('layer' + name[0].toUpperCase() + name.slice(1)))}</a>`;
   };
   const mine = m ? places.find(p => p.owner_id === m.id) : null;
@@ -793,12 +971,15 @@ export async function mapScreen(api, q) {
       ${m ? `<a class="btn primary inline" href="#/place/edit">${esc(t(mine ? 'editPlace' : 'addPlace'))}</a>` : ''}</div>
     <p class="small muted">${esc(t('mapIntro'))}</p>
     ${placeField('fly', 'mapq', t('findPlace'))}
-    <div class="tabs">${toggle('places')}${toggle('vehicles')}${toggle('churches')}${toggle('gov')}</div>
-    <div class="map" data-map="browse" data-layers="${esc(layers.join(','))}" data-category="${esc(cat)}"></div>
+    <div class="row wrap map-tools"><div class="tabs">${toggle('places')}${toggle('vehicles')}${toggle('churches')}${toggle('gov')}</div>
+      ${near ? `<a class="btn ghost inline" href="${esc(keep({ near: '' }))}">${esc(en ? 'Not near me' : 'ቅርበት አጥፋ')} ×</a>` : `<button type="button" class="btn inline" data-action="map-near" data-href="${esc(keep({}))}">${icon('pin')}${esc(en ? 'Near me' : 'በአቅራቢያዬ')}</button>`}</div>
+    ${chips.length > 1 ? `<div class="tabs cat-chips" aria-label="${esc(t('sections'))}"><a class="tab" aria-current="${!cat}" href="${esc(keep({ cat: '' }))}">${icon('grid')}${esc(t('all'))}</a>${chips.map(([k, n]) => `<a class="tab" aria-current="${cat === k}" href="${esc(keep({ cat: k }))}">${icon(catIcon(k))}${esc(pick(catBySlug[k]))} <span class="muted">${n}</span></a>`).join('')}</div>` : ''}
+    <div class="map" data-map="browse" data-layers="${esc(layers.join(','))}" data-category="${esc(cat)}"${near ? ` data-lat="${near.lat}" data-lng="${near.lng}"` : ''}></div>
+    ${near ? `<p class="small muted">${esc(en ? 'Nearest first, in a straight line from where you are.' : 'ቅርብ ያሉት መጀመሪያ፣ ካሉበት ቦታ በቀጥታ መስመር።')}</p>` : ''}
     <section class="stack">${places.length ? places.map(p => `
       <div class="card flat row">
         <div class="grow"><b>${esc(p.name)}</b>
-          <div class="small muted">${esc(pick(catBySlug[p.category]))}${p.address ? ' · ' + esc(p.address) : ''}</div></div>
+          <div class="small muted">${esc(pick(catBySlug[p.category]))}${p.address ? ' · ' + esc(p.address) : ''}${p.km != null ? ` · <b>${esc(kmText(p.km))}</b>` : ''}</div></div>
         ${p.phone ? `<a class="btn inline" href="tel:${esc(telLink(p.phone))}" aria-label="${esc(t('call'))}">☎</a>` : ''}
         ${p.telegram ? `<a class="btn inline" href="https://t.me/${esc(p.telegram)}" target="_blank" rel="noopener" aria-label="${esc(t('telegram'))}">✈</a>` : ''}
       </div>`).join('') : empty(t('nothing'))}</section>
@@ -1115,6 +1296,7 @@ export async function render(path, q, api) {
     case 'search':  return { html: await search(api, q), tab: 'home' };
     case 'post':    return { html: await post(api, arg), tab: 'home' };
     case 'new':     return { html: await newPost(api, q), tab: 'new' };
+    case 'edit':    return { html: await editPost(api, arg), tab: 'me' };
     case 'inbox':   return { html: await inbox(api), tab: 'inbox' };
     case 'thread':  return { html: await thread(api, arg), tab: 'inbox' };
     case 'deals':   return { html: await deals(api), tab: 'deals' };
@@ -1131,13 +1313,15 @@ export async function render(path, q, api) {
     case 'lessons': return { html: await lessonEditor(api, arg), tab: 'home' };
     case 'foryou':  return { html: await forYouScreen(api, postCard, region()), tab: 'home' };
     case 'saved':   return { html: await savedScreen(api), tab: 'saved' };
+    case 'privacy': return { html: privacyScreen(), tab: 'me' };      // terms and privacy (privacy.js)
+    case 'learning': return { html: await myLearning(api), tab: 'me' };      // courses and books in progress (learn.js)
     case 'page':    return { html: await page(api, arg), tab: 'me' };
     case 'verify':  return { html: await verify(api), tab: 'me' };
     case 'admin': {                                         // for anyone else there is no such page
       const m = await api.me();
-      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=4a5985a56f')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
+      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=c2c4555402')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
     }
-    case 'credits': return { html: (await import('./credits.js?v=4a5985a56f')).creditsScreen(), tab: 'home' };
+    case 'credits': return { html: (await import('./credits.js?v=c2c4555402')).creditsScreen(), tab: 'home' };
     case 'tg':      return { html: tgScreen(arg, q) ?? notFound(), tab: 'home' };      // the forms the Telegram bot opens (jobs.js)
     case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };

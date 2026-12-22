@@ -80,23 +80,143 @@ export function nextSteps(o) {
 }
 export const canCancel = (o, byShop) => (byShop ? ['new', 'accepted', 'ready', 'out'].includes(o.status) : o.status === 'new');
 
-// ---------- cart: one list, many shops ----------
+// ---------- variants: sizes or colours, each with its own stock and, if it differs, its own price ----------
+// p.variants = [{ id, name, stock (null = not counted), price (null = the product's price) }]
+export const MAX_VARIANTS = 30;
+const blankish = v => v == null || String(v).trim() === '';
+export function cleanVariants(rows = []) {
+  const list = [], seen = new Set();
+  for (const r of rows) {
+    const name = String(r?.name ?? '').trim().replace(/\s+/g, ' ');
+    if (!name && blankish(r?.stock) && blankish(r?.price)) continue;          // an empty row on the form
+    if (name.length < 1 || name.length > 40) return { problem: 'vName' };
+    if (seen.has(name.toLowerCase())) return { problem: 'vSame' };
+    const stock = blankish(r.stock) ? null : Number(r.stock), price = blankish(r.price) ? null : Number(r.price);
+    if (stock != null && !(Number.isInteger(stock) && stock >= 0)) return { problem: 'vStock' };
+    if (price != null && !(Number.isFinite(price) && price >= 0)) return { problem: 'vPrice' };
+    seen.add(name.toLowerCase());
+    list.push({ id: r.id && /^[\w-]{1,40}$/.test(r.id) ? r.id : 'v' + uuid().slice(0, 8), name, stock, price });
+  }
+  if (list.length > MAX_VARIANTS) return { problem: 'vMany' };
+  return { list, problem: null };
+}
+export const hasVariants = p => !!p?.variants?.length;
+export const variantOf = (p, v) => (v && p?.variants?.find(x => x.id === v)) || null;
+export const priceOf = (p, v) => { const x = variantOf(p, v); return x && x.price != null ? x.price : p.price; };
+export const stockOf = (p, v) => { const x = variantOf(p, v); return x ? x.stock : p.stock; };
+// the product's stock is the sum of its variants (not counted if any variant is not counted)
+export const totalStock = vs => (vs.some(x => x.stock == null) ? null : vs.reduce((n, x) => n + x.stock, 0));
+export const lineKey = l => (l.v ? `${l.id}~${l.v}` : String(l.id));
+export const splitKey = k => { const [id, v = null] = String(k).split('~'); return { id, v }; };
+
+// ---------- cart: one list, many shops; a line is one product in one size or colour ----------
 export const cartGroups = cart => {
   const by = new Map();
   for (const l of cart) { if (!by.has(l.shop)) by.set(l.shop, []); by.get(l.shop).push(l); }
   return [...by].map(([shop, lines]) => ({ shop, lines }));
 };
-export function cartAdd(cart, p, qty = 1) {
-  const has = cart.find(l => l.id === p.id), max = p.stock == null ? 999 : Math.max(0, p.stock);
+export function cartAdd(cart, p, qty = 1, v = null) {
+  const same = l => l.id === p.id && (l.v ?? null) === (v ?? null);
+  const has = cart.find(same), st = stockOf(p, v), max = st == null ? 999 : Math.max(0, st);
   const want = Math.min((has?.qty ?? 0) + qty, max);
-  if (want <= 0) return cart.filter(l => l.id !== p.id);
-  return has ? cart.map(l => (l.id === p.id ? { ...l, qty: want } : l)) : [...cart, { id: p.id, shop: p.shop, qty: want }];
+  if (want <= 0) return cart.filter(l => !same(l));
+  return has ? cart.map(l => (same(l) ? { ...l, qty: want } : l)) : [...cart, { id: p.id, ...(v ? { v } : {}), shop: p.shop, qty: want }];
 }
 export const cartCount = cart => cart.reduce((n, l) => n + l.qty, 0);
+// "Buy again": what of an old order can go back into the cart today, at today's stock
+export function againLines(order, products) {
+  const add = []; let missing = 0;
+  for (const i of order.items ?? []) {
+    const p = products.find(x => x.id === i.product_id), v = i.variant_id ?? null;
+    if (!p || (v && !variantOf(p, v)) || (!v && hasVariants(p))) { missing++; continue; }
+    const st = stockOf(p, v), qty = st == null ? i.qty : Math.min(i.qty, st);
+    if (qty <= 0) { missing++; continue; }
+    add.push({ p, v, qty });
+  }
+  return { add, missing };
+}
 
 // ---------- stock ----------
 export const isOut = p => p.stock != null && p.stock <= 0;
 export const isLow = p => p.stock != null && p.stock <= (p.low_at ?? 0);
+// a hand change to the stock, always with a reason: a count sets it, damage or loss takes some away
+export const ADJUST = ['counted', 'damaged', 'lost'];
+export function stockAfter(stock, reason, n) {
+  if (!ADJUST.includes(reason)) return { problem: 'adjReason' };
+  if (!(Number.isInteger(n) && n >= 0)) return { problem: 'adjNumber' };
+  if (reason === 'counted') return { stock: n, delta: n - (stock ?? 0) };
+  if (n < 1) return { problem: 'adjNumber' };
+  if (stock == null) return { problem: 'adjNotCounted' };
+  if (n > stock) return { problem: 'adjTooMany' };
+  return { stock: stock - n, delta: -n };
+}
+
+// ---------- opening hours (Addis Ababa time) ----------
+// hours = { days: [0..6] (0 = Sunday), open: 'HH:MM', close: 'HH:MM' }, or null when the shop did not say
+const hm = s => { const m = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(String(s ?? '')); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+export function cleanHours(h) {
+  const days = [...new Set((h?.days ?? []).map(Number))].filter(d => Number.isInteger(d) && d >= 0 && d <= 6).sort();
+  if (!days.length && !h?.open && !h?.close) return { hours: null, problem: null };
+  const o = hm(h?.open), c = hm(h?.close);
+  if (o == null || c == null || c <= o) return { problem: 'hoursBad' };
+  if (!days.length) return { problem: 'hoursDays' };
+  return { hours: { days, open: h.open, close: h.close }, problem: null };
+}
+// { open: true, closes } or { open: false, opens, inDays (0 today, 1 tomorrow, …), day }; null when no hours
+export function openState(hours, now = Date.now()) {
+  if (!hours?.days?.length) return null;
+  const t = new Date(now + 3 * 3600e3), day = t.getUTCDay(), min = t.getUTCHours() * 60 + t.getUTCMinutes(), o = hm(hours.open), c = hm(hours.close);
+  if (o == null || c == null) return null;
+  if (hours.days.includes(day) && min >= o && min < c) return { open: true, closes: hours.close };
+  if (hours.days.includes(day) && min < o) return { open: false, opens: hours.open, inDays: 0, day };
+  for (let i = 1; i <= 7; i++) { const d = (day + i) % 7; if (hours.days.includes(d)) return { open: false, opens: hours.open, inDays: i, day: d }; }
+  return null;
+}
+// 08:30 is 2:30 in the morning by the Ethiopian clock, which starts at six
+export function ethClock(hhmm) {
+  const m = hm(hhmm); if (m == null) return null;
+  const h = Math.floor(m / 60), part = h < 6 ? 'night' : h < 12 ? 'morning' : h < 18 ? 'afternoon' : 'evening';
+  return { h: ((h + 6) % 12) || 12, m: String(m % 60).padStart(2, '0'), part, h12: (h % 12) || 12, am: h < 12 };
+}
+
+// ---------- reviews ----------
+export function reviewProblem(stars, text) {
+  if (!(Number.isInteger(stars) && stars >= 1 && stars <= 5)) return 'rvStars';
+  if (String(text ?? '').trim().length > 500) return 'rvLong';
+  return null;
+}
+export const ratingOf = rs => (rs?.length ? { avg: Math.round(rs.reduce((s, r) => s + r.stars, 0) / rs.length * 10) / 10, count: rs.length } : null);
+export const canReview = o => o.channel === 'online' && o.status === 'done';
+
+// ---------- payments: one method, or split across two ----------
+export const paysOf = o => (o.payments?.length ? o.payments : [{ method: o.pay_method, amount: Number(o.total) }]);
+export function splitProblem(total, payments) {
+  if (payments.length !== 2) return 'spTwo';
+  const [a, b] = payments;
+  if (!PAY.includes(a.method) || !PAY.includes(b.method) || a.method === b.method) return 'spSame';
+  if (!(a.amount > 0 && b.amount > 0)) return 'spSum';
+  return Math.abs(r2(a.amount + b.amount) - r2(total)) > 0.001 ? 'spSum' : null;
+}
+
+// ---------- returns ----------
+export const returnedQty = (o, i) => (o.returns ?? []).reduce((n, r) => n + r.items.filter(x => x.i === i).reduce((m, x) => m + x.qty, 0), 0);
+export const refundedOf = o => r2((o.returns ?? []).reduce((s, r) => s + Number(r.amount), 0));
+export const netOf = o => r2(Number(o.total) - refundedOf(o));
+// picks = [{ i: line number, qty }]. Each line gives back what was really paid for it: its share after the discount and points.
+export function refundFor(o, picks) {
+  if (o.status !== 'done') return { problem: 'rtNotDone' };
+  const goods = Number(o.total) - Number(o.delivery_fee || 0), ratio = o.subtotal > 0 ? Math.max(0, goods) / o.subtotal : 0;
+  const items = []; let amount = 0;
+  for (const { i, qty } of picks) {
+    if (!qty) continue;
+    const it = o.items[i];
+    if (!it || !Number.isInteger(qty) || qty < 0) return { problem: 'rtBad' };
+    if (qty > it.qty - returnedQty(o, i)) return { problem: 'rtTooMany' };
+    const a = r2(it.price * qty * ratio); items.push({ i, qty, amount: a }); amount += a;
+  }
+  if (!items.length) return { problem: 'rtNone' };
+  return { items, amount: Math.min(r2(amount), netOf(o)), problem: null };
+}
 
 // ---------- reports ----------
 // Days are Addis Ababa days (UTC+3), whatever the phone's clock zone says.
@@ -107,20 +227,26 @@ export function shopStats(orders, products, days = 7, now = Date.now()) {
   const before = new Set(Array.from({ length: days }, (_, i) => dayKey(now - (2 * days - 1 - i) * 864e5)));
   const inNow = new Set(keys), at = o => dayKey(o.done_at ?? o.created_at);
   const sold = orders.filter(counts), cur = sold.filter(o => inNow.has(at(o))), prev = sold.filter(o => before.has(at(o)));
-  const sum = list => r2(list.reduce((s, o) => s + Number(o.total), 0));
+  const sum = list => r2(list.reduce((s, o) => s + netOf(o), 0));            // what was given back no longer counts
   const sales = sum(cur), prevSales = sum(prev);
   const best = new Map(); let cost = 0, costKnown = true;
-  for (const o of cur) for (const i of o.items) {
-    const b = best.get(i.product_id ?? i.name) ?? { id: i.product_id, name: i.name, qty: 0, sales: 0 };
-    b.qty += i.qty; b.sales = r2(b.sales + i.qty * i.price); best.set(i.product_id ?? i.name, b);
-    if (i.cost == null) costKnown = false; else cost += i.cost * i.qty;
-  }
+  for (const o of cur) o.items.forEach((i, n) => {
+    const q = i.qty - returnedQty(o, n), key = i.product_id ?? i.name;
+    const b = best.get(key) ?? { id: i.product_id, name: i.name, qty: 0, sales: 0 };
+    b.qty += q; b.sales = r2(b.sales + q * i.price); best.set(key, b);
+    if (i.cost == null) costKnown = false; else cost += i.cost * q;
+  });
   const by = key => Object.fromEntries([...new Set(cur.map(o => o[key]))].map(k => [k, sum(cur.filter(o => o[key] === k))]));
-  const goods = r2(cur.reduce((s, o) => s + Number(o.total) - Number(o.delivery_fee || 0), 0));
+  const methods = {};
+  for (const o of cur) {
+    for (const p of paysOf(o)) methods[p.method] = r2((methods[p.method] ?? 0) + Number(p.amount));
+    for (const r of o.returns ?? []) methods[r.method] = r2((methods[r.method] ?? 0) - Number(r.amount));
+  }
+  const goods = r2(cur.reduce((s, o) => s + netOf(o) - Number(o.delivery_fee || 0), 0));
   return { days: keys.map(k => ({ day: k, sales: sum(cur.filter(o => at(o) === k)), orders: cur.filter(o => at(o) === k).length })),
     sales, orders: cur.length, average: cur.length ? r2(sales / cur.length) : 0,
     change: prevSales ? Math.round((sales - prevSales) / prevSales * 100) : null,
-    channels: by('channel'), methods: by('pay_method'),
+    channels: by('channel'), methods: Object.fromEntries(Object.entries(methods).filter(([, v]) => v > 0)),
     best: [...best.values()].sort((a, b) => b.sales - a.sales).slice(0, 5),
     profit: cur.length && costKnown ? r2(goods - cost) : null,
     open: orders.filter(o => o.channel === 'online' && !['done', 'cancelled'].includes(o.status)).length,
@@ -134,9 +260,48 @@ export function daysLeft(product, orders, now = Date.now()) {
     .reduce((n, o) => n + o.items.filter(i => i.product_id === product.id).reduce((m, i) => m + i.qty, 0), 0);
   return sold ? Math.max(0, Math.floor(product.stock / (sold / 14))) : null;
 }
-// Cash that should be in the box since the last count.
-export const expectedCash = (orders, since) => r2(orders.filter(o => o.pay_method === 'cash' && o.paid && counts(o)
-  && (!since || new Date(o.done_at ?? o.created_at) > new Date(since))).reduce((s, o) => s + Number(o.total), 0));
+// Cash that should be in the box since the last count: cash taken in, less cash given back.
+const cashIn = o => paysOf(o).filter(p => p.method === 'cash').reduce((s, p) => s + Number(p.amount), 0);
+export function expectedCash(orders, since, until = Infinity) {
+  const inside = at => { const t = new Date(at).getTime(); return (!since || t > new Date(since).getTime()) && t <= until; };
+  let sum = 0;
+  for (const o of orders) {
+    if (o.paid && counts(o) && inside(o.done_at ?? o.created_at)) sum += cashIn(o);
+    for (const r of o.returns ?? []) if (r.method === 'cash' && inside(r.at)) sum -= Number(r.amount);
+  }
+  return r2(sum);
+}
+// The start of today in Addis Ababa.
+export const dayStart = (now = Date.now()) => new Date(Date.parse(dayKey(now) + 'T00:00:00+03:00')).toISOString();
+// The shift report ("Z report"): what was sold since the last close, by cashier and by way of paying, and the cash due.
+export function shiftReport(orders, since, until = Date.now(), labels = {}) {
+  const inside = at => { const t = new Date(at).getTime(); return (!since || t > new Date(since).getTime()) && t <= until; };
+  const sold = orders.filter(o => counts(o) && o.paid && inside(o.done_at ?? o.created_at));
+  const byCashier = {}, byMethod = {}; let sales = 0, refunds = 0, nRefunds = 0;
+  const add = (m, k, v) => { m[k] = r2((m[k] ?? 0) + v); };
+  for (const o of sold) {
+    sales += Number(o.total);
+    add(byCashier, o.cashier_name || (o.channel === 'online' ? labels.online ?? 'online' : labels.unknown ?? '—'), Number(o.total));
+    for (const p of paysOf(o)) add(byMethod, p.method, Number(p.amount));
+  }
+  for (const o of orders) for (const r of o.returns ?? []) if (inside(r.at)) {
+    refunds += Number(r.amount); nRefunds++;
+    add(byMethod, r.method, -Number(r.amount)); add(byCashier, r.by || o.cashier_name || labels.unknown || '—', -Number(r.amount));
+  }
+  return { from: since, to: new Date(until).toISOString(), count: sold.length, sales: r2(sales), refunds: r2(refunds), nRefunds, net: r2(sales - refunds), byCashier, byMethod, expected: expectedCash(orders, since, until) };
+}
+
+// ---------- the owner's sales file (CSV, opens in Excel or Google Sheets) ----------
+// A cell that starts with = + - @ would run as a formula in a spreadsheet, so it is kept as text.
+const cell = v => { let s = v == null ? '' : String(v); if (/^[=+\-@\t\r]/.test(s)) s = "'" + s; return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+const addisTime = iso => new Date(new Date(iso).getTime() + 3 * 3600e3).toISOString().slice(0, 16).replace('T', ' ');
+export function salesCsv(orders, { head, label = k => k } = {}) {
+  const cols = head ?? ['number', 'date', 'channel', 'status', 'cashier', 'buyer', 'items', 'subtotal', 'discount', 'delivery', 'total', 'refunded', 'net', 'paid with'];
+  const rows = [...orders].sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).map(o => [o.number, addisTime(o.done_at ?? o.created_at), label('ch_' + o.channel), label('st_' + o.status), o.cashier_name ?? '', o.buyer_name ?? '',
+    o.items.map(i => `${i.qty}× ${i.name}`).join('; '), o.subtotal, o.discount, o.delivery_fee || 0, o.total, refundedOf(o), o.status === 'cancelled' ? 0 : netOf(o),
+    paysOf(o).map(p => `${label('pm_' + p.method)} ${p.amount}`).join('; ')]);
+  return [cols, ...rows].map(r => r.map(cell).join(',')).join('\r\n') + '\r\n';
+}
 
 // ---------- the shop helper ----------
 // Understands short sentences in Amharic or English about products, stock, prices and sales. It is a set

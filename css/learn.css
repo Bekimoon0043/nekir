@@ -76,7 +76,7 @@ a.lesson-row:hover { border-color: var(--rubric); }
 }
 
 /* ---------- the in-app PDF reader (pdf-reader.js) ---------- */
-.pdf-reader { display: grid; grid-template-rows: auto 1fr; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
+.pdf-reader { display: grid; grid-template-rows: auto auto auto 1fr; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--surface-2); }
 .pdf-bar { display: flex; align-items: center; gap: 6px; padding: 6px 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
 .pdf-bar button { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-size: 1.15rem; line-height: 1; cursor: pointer; }
 .pdf-bar button:hover { border-color: var(--muted); }
@@ -90,3 +90,92 @@ a.lesson-row:hover { border-color: var(--rubric); }
 .pdf-reader:fullscreen .pdf-pages, .pdf-reader.pdf-max .pdf-pages { height: auto; }
 @media (min-width: 960px) { .pdf-page { width: calc(min(100%, 820px) * var(--pdf-zoom, 1)); } }
 .pdf-reader { scroll-margin-top: 76px; }
+
+/* ---------- my learning (#/lesson/mine) ---------- */
+.learn-mine h1 { overflow-wrap: anywhere; }
+.learn-kicker { margin: 0; font-size: .8rem; font-weight: 650; color: var(--muted); }
+.learn-continue h2 { overflow-wrap: anywhere; }
+.learn-continue .btn { justify-self: start; }
+.learn-mine-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.learn-mine-title { font-weight: 650; color: var(--text); overflow-wrap: anywhere; }
+.learn-mine-course .btn.inline { justify-self: start; }
+.learn-done-line { color: var(--gold); margin: 0; }
+.learn-mine-link { justify-self: start; color: var(--accent-text); font-weight: 600; }
+
+/* ---------- quizzes ---------- */
+.lesson-form:has(select[name="kind"] option[value="quiz"]:checked) .f-video,
+.lesson-form:has(select[name="kind"] option[value="quiz"]:checked) .f-pdf,
+.lesson-form:not(:has(select[name="kind"] option[value="quiz"]:checked)) .f-quiz { display: none; }
+.f-quiz textarea { font-family: inherit; line-height: 1.6; }
+.learn-quiz-q { margin: 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius, 12px); background: var(--surface); display: grid; gap: 8px; min-width: 0; }
+.learn-quiz-q legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font-weight: 650; overflow-wrap: anywhere; }
+.learn-quiz-q legend + * { clear: both; }
+@media (pointer: coarse) { .learn-opt { min-height: 44px; } }
+.learn-quiz-q.again { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+.learn-opt { min-height: 40px; align-items: center; padding: 6px 8px; border-radius: 10px; border: 1px solid transparent; }
+.learn-opt:hover { border-color: var(--line); }
+.learn-opt > span { overflow-wrap: anywhere; }
+.learn-quiz-result { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); display: grid; gap: 4px; }
+.learn-quiz-result.pass { border-color: color-mix(in srgb, var(--green) 50%, var(--line)); color: var(--text); }
+.learn-quiz-result.fail { border-color: color-mix(in srgb, var(--warn) 55%, var(--line)); }
+.learn-quiz-result p { margin: 0; }
+
+/* ---------- reviews and questions ---------- */
+.learn-stars { color: var(--gold); letter-spacing: 1px; white-space: nowrap; }
+.learn-avg { display: inline-flex; gap: 6px; align-items: center; flex-wrap: wrap; font-size: .92rem; }
+.learn-review-list, .learn-q-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.learn-review-list > li, .learn-q-list > li { display: grid; gap: 4px; padding: 12px 0; border-top: 1px solid var(--line); min-width: 0; }
+.learn-review-list > li:first-child, .learn-q-list > li:first-child { border-top: 0; padding-top: 0; }
+.learn-review-list p, .learn-q-list p { margin: 0; overflow-wrap: anywhere; }
+.star-pick { margin: 0; padding: 0; border: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.star-pick legend { padding: 0; margin-bottom: 6px; width: 100%; }
+.star-opt { position: relative; }
+.star-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.star-opt > span[aria-hidden] { display: inline-flex; align-items: center; justify-content: center; min-width: 52px; min-height: 44px; padding: 0 10px;
+  border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font-weight: 650; cursor: pointer; }
+.star-opt input:checked + span { border-color: var(--pine); background: var(--pine); color: var(--bg); }
+.star-opt input:focus-visible + span { outline: 2px solid var(--pine); outline-offset: 2px; }
+.learn-a { margin-left: 12px; padding-left: 12px; border-left: 3px solid var(--line); display: grid; gap: 2px; }
+.learn-a-who { font-weight: 650; color: var(--accent-text); }
+.learn-a-form { margin-top: 4px; }
+.learn-a-form .btn { justify-self: start; }
+
+/* reader tools (pdf-reader.js): contents, bookmarks, search, page colour */
+.pdf-tools { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 8px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.pdf-tools button, .pdf-small, .pdf-wide, .pdf-mode-b { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+.pdf-tools button { flex: 1 1 auto; }
+.pdf-tools button[aria-expanded="true"], .pdf-mode-b[aria-pressed="true"], .pdf-wide[aria-pressed="true"] { border-color: var(--pine); color: var(--accent-text); box-shadow: inset 0 0 0 1px var(--pine); }
+.pdf-tools button:hover, .pdf-small:hover, .pdf-wide:hover, .pdf-mode-b:hover { border-color: var(--muted); }
+.pdf-panel { max-height: min(42vh, 360px); overflow: auto; padding: 10px; display: grid; gap: 8px; align-content: start; background: var(--surface); border-bottom: 1px solid var(--line); overscroll-behavior: contain; }
+.pdf-panel[hidden] { display: none; }
+.pdf-hint { margin: 0; color: var(--muted); font-size: .9rem; }
+.pdf-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.pdf-list > li { padding-left: calc(var(--lvl, 0) * 14px); }
+.pdf-link { display: flex; width: 100%; gap: 10px; align-items: center; justify-content: space-between; min-height: 40px; padding: 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: .92rem; text-align: left; cursor: pointer; }
+.pdf-link:hover, .pdf-link:focus-visible { background: var(--surface-2); }
+.pdf-link > span:first-child { min-width: 0; overflow-wrap: anywhere; }
+.pdf-link mark { background: color-mix(in srgb, var(--gold-bright) 40%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+.pdf-pg { flex: none; color: var(--muted); font-size: .84rem; font-variant-numeric: tabular-nums; }
+.pdf-mark { display: flex; gap: 6px; align-items: center; }
+.pdf-mark .pdf-link { flex: 1; }
+.pdf-wide { justify-self: start; }
+.pdf-find { display: flex; gap: 6px; }
+.pdf-find input { flex: 1; min-width: 0; min-height: 40px; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; }
+.pdf-modes { display: flex; flex-wrap: wrap; gap: 6px; }
+/* page colour: the pages themselves are tinted, the app around them is not */
+.pdf-reader[data-mode="sepia"] .pdf-page { background: #f4ecd8; }
+.pdf-reader[data-mode="sepia"] .pdf-page canvas { filter: sepia(.55) contrast(.96) brightness(.98); }
+.pdf-reader[data-mode="night"] .pdf-pages { background: #1d1b19; }
+.pdf-reader[data-mode="night"] .pdf-page { background: #121110; }
+.pdf-reader[data-mode="night"] .pdf-page canvas { filter: invert(.9) hue-rotate(180deg); }
+@media (pointer: coarse) {
+  .pdf-tools button, .pdf-small, .pdf-wide, .pdf-mode-b, .pdf-link { min-height: 44px; }
+  .pdf-find input { font-size: 16px; min-height: 44px; }
+}
+
+/* report, hide or delete one review or question: kept small under the item */
+.learn-mod { margin-top: 2px; }
+.learn-mod > summary { cursor: pointer; width: max-content; min-height: 32px; display: inline-flex; align-items: center; }
+.learn-mod-body { gap: 8px; align-items: flex-end; margin-top: 6px; }
+.learn-flag { gap: 8px; align-items: flex-end; }
+.learn-flag label { min-width: 12rem; }

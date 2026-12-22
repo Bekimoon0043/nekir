@@ -1,5 +1,5 @@
 // Words for Global Sales by Nekir: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=4a5985a56f';
+import { getLang } from './i18n.js?v=c2c4555402';
 const S = {
   name: ['ነኪር ዓለም አቀፍ ሽያጭ', 'Global Sales by Nekir'], nav: ['ዓለም አቀፍ', 'Global'], back: ['ዓለም አቀፍ ሽያጭ', 'Global Sales'],
   title: ['ከዓለም ዙሪያ የሚፈልጉትን ማንኛውንም ነገር ይጠይቁ፤ ነኪር ያመጣልዎታል', 'Ask for anything from anywhere in the world. Nekir brings it to you'],
@@ -67,6 +67,23 @@ const S = {
   bidRule: ['ገዢው ለነኪር ይከፍላል፤ ነኪር እቃው ሲረከብ ይከፍልዎታል። ሲመረጡ ነኪር ከዋጋዎ የሚይዘው፦', 'The buyer pays Nekir, and Nekir pays you when the goods are handed over. When you win, Nekir keeps from your price:'],
   youGet: ['የሚደርስዎት', 'You receive'], notOpen: ['ይህ ጥያቄ ለጨረታ ክፍት አይደለም።', 'This request is not open for bids.'], ownReq: ['ይህ የእርስዎ ጥያቄ ነው።', 'This is your own request.'], openMine: ['ጥያቄዬን ክፈት', 'Open my request'],
   sellerOnly: ['ዋጋ ማቅረብ የሚችሉት በNekir የተረጋገጡ ሻጮች ብቻ ናቸው።', 'Only sellers verified with Nekir can bid.'], getVerified: ['ሻጭ ሆነው ይረጋገጡ', 'Get verified as a seller'], signIn: ['ዋጋ ለማቅረብ ይግቡ', 'Sign in to bid'],
+  // photos
+  photosL: ['ፎቶዎች (እስከ 4፣ ካለ)', 'Photos (up to 4, optional)'], photosHint: ['የእቃውን፣ የሞዴሉን ወይም የመለያውን ፎቶ ቢያያይዙ ዋጋው ትክክል ይሆናል።', 'A photo of the item, its model plate or its label helps get the right price.'],
+  addPhoto: ['ፎቶ አያይዝ', 'Attach photos'], photosOf: ['የተያያዙ ፎቶዎች', 'Photos'], photoN: ['ፎቶ', 'Photo'], msgPhotoHint: ['እስከ 3 ፎቶ', 'Up to 3 photos'],
+  // reputation and rating
+  reviewsN: ['አስተያየቶች', 'reviews'], dealsN: ['ስምምነቶች', 'deals'], newSeller: ['አዲስ ሻጭ፤ ገና አልተገመገመም', 'New seller, not rated yet'], buyerSaid: ['አንድ ገዢ፦', 'A buyer wrote:'],
+  rateTitle: ['እንዴት ነበር? ያመጣልዎትን ይገምግሙ', 'How was it? Rate who brought it'], rateHint: ['የሰጡት ደረጃ ሌሎች ገዢዎች ሻጭ ሲመርጡ ይረዳቸዋል።', 'Your rating helps other buyers choose a seller.'],
+  reviewL: ['ጥቂት ቃላት (ካለ)', 'A few words (optional)'], reviewPh: ['በሰዓቱ ደረሰ? እንደተገለጸው ነበር?', 'Did it come on time? Was it as described?'], rateGo: ['ደረጃውን ላክ', 'Send the rating'], rated: ['እናመሰግናለን፤ ደረጃዎ ተመዝግቧል', 'Thank you. Your rating is saved'],
+  yourRating: ['የሰጡት ደረጃ', 'Your rating'], buyerRated: ['የገዢው ደረጃ', 'The buyer\'s rating'], rateNow: ['ደረጃ ይስጡ', 'Rate it'], starsOf: ['ከ5 ኮከብ', 'out of 5 stars'],
+  // shipment
+  shipTitle: ['የጭነቱ መረጃ', 'Shipment'], carrier: ['አጓጓዥ', 'Carrier'], tracking: ['የመከታተያ ቁጥር', 'Tracking number'], eta: ['የሚደርስበት ቀን (ግምት)', 'Expected'],
+  shipHint: ['ገዢው ይህን መረጃ በሂደቱ ላይ ያያል።', 'The buyer sees this on the progress.'], shipUpdate: ['የጭነቱን መረጃ አስተካክል', 'Update the shipment'], saved: ['ተቀምጧል', 'Saved'],
+  // how long an offer stands
+  validL: ['ዋጋው የሚቆየው (ቀን)', 'Offer stands for (days)'], validTill: ['እስከ', 'Valid until'], o_expired: ['ጊዜው አልፏል', 'Expired'],
+  expiredNote: ['የዚህ ዋጋ ጊዜ አልፏል፤ መቀበል አይቻልም። አዲስ ዋጋ በቻት ይጠይቁ።', 'This offer has expired and cannot be accepted. Ask for a new price in the chat.'],
+  expiredMine: ['ያቀረቡት ዋጋ ጊዜው አልፏል። እንደገና ቢያቀርቡ ይታደሳል።', 'Your bid has expired. Bid again to renew it.'],
+  // ask again
+  again: ['እንደገና ጠይቅ', 'Ask again'], similar: ['ተመሳሳይ ነገር ጠይቅ', 'Ask for something similar'], filledFrom: ['ከዚህ ጥያቄ ተሞልቷል፦', 'Filled in from'], changeWhat: ['የሚቀየረውን ይቀይሩ።', 'Change what you need.'],
   adminBids: ['አስተዳዳሪ እንደ ነኪር ከጥያቄው ገጽ ዋጋ ይልካል።', 'An admin sends Nekir\'s price from the request page.'], openReq: ['ጥያቄውን ክፈት', 'Open the request'], won: ['ተመርጠዋል — ነኪር ይደውልልዎታል', 'You won: Nekir will call you'],
 };
 export const G = k => (S[k] ? S[k][getLang() === 'en' ? 1 : 0] : k);
@@ -85,6 +102,11 @@ const E = {
   'fill in the item price, the shipping and the customs': 'የእቃውን ዋጋ፣ ማጓጓዣውን እና ጉምሩኩን ይሙሉ', 'the price is too high': 'ዋጋው በጣም ከፍተኛ ነው', 'the price must be at least 100 birr': 'ዋጋው ቢያንስ 100 ብር መሆን አለበት',
   'this request has enough offers': 'ለዚህ ጥያቄ በቂ ዋጋ ቀርቧል', 'three Nekir offers at most; remove one first': 'ቢበዛ ሦስት የነኪር ዋጋ፤ መጀመሪያ አንዱን ያስወግዱ', 'there is no advance to record': 'የሚመዘገብ ቅድሚያ ክፍያ የለም',
   'record the advance first': 'መጀመሪያ ቅድሚያ ክፍያውን ይመዝግቡ', 'there is no next step': 'ቀጣይ ደረጃ የለም',
+  'at most 4 photos on a request': 'በአንድ ጥያቄ ላይ ቢበዛ 4 ፎቶ', 'at most 3 photos in one message': 'በአንድ መልእክት ቢበዛ 3 ፎቶ', 'the chat has too many photos; call Nekir': 'ቻቱ በፎቶ ሞልቷል፤ ለነኪር ይደውሉ',
+  'that photo could not be read': 'ፎቶው ሊነበብ አልቻለም', 'this phone has no room for more photos': 'በዚህ ስልክ ላይ ለተጨማሪ ፎቶ ቦታ የለም', 'an offer stands for 1 to 30 days': 'ዋጋው ከ1 እስከ 30 ቀን ይቆያል',
+  'write who carries it': 'አጓጓዡን ይጻፉ', 'the tracking number is not right': 'የመከታተያ ቁጥሩ ትክክል አይደለም', 'give the expected date, within 180 days': 'የሚደርስበትን ቀን ይስጡ (በ180 ቀን ውስጥ)',
+  'it is not on the way': 'እቃው በጉዞ ላይ አይደለም', 'choose from 1 to 5 stars': 'ከ1 እስከ 5 ኮከብ ይምረጡ', 'the review is too long (300 letters at most)': 'አስተያየቱ በጣም ረጅም ነው (ቢበዛ 300 ፊደል)',
+  'rate it after you have received it': 'ከተረከቡ በኋላ ደረጃ ይስጡ', 'you have already rated this': 'አስቀድመው ደረጃ ሰጥተዋል', 'this offer has expired; ask for a new price in the chat': 'የዚህ ዋጋ ጊዜ አልፏል፤ አዲስ ዋጋ በቻት ይጠይቁ',
 };
 export const sayGError = msg => (getLang() === 'en' ? msg : E[msg] ?? msg);
 export const gErrors = E;

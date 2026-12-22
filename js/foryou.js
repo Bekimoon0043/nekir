@@ -1,12 +1,12 @@
 // "For you": the things a person is probably looking for, on the home page before they ask, and on a page of their own
 // where they see what it is based on, take things back, or switch it off. The rules are in taste.js (docs/for-you.md).
-import { esc, birr, getLang, pick, t } from './i18n.js?v=4a5985a56f';
-import { icon } from './icons.js?v=4a5985a56f';
-import { catBySlug, DOORS } from './categories.js?v=4a5985a56f';
-import { catArt, emptyIcon, noPhoto, small } from './pics.js?v=4a5985a56f';
-import { dayInfo, nextFeast } from './calendar.js?v=4a5985a56f';
-import { readFilters } from './filters.js?v=4a5985a56f';
-import { choose, clear, interests, mine, note, setOff, topCats, topWords, unlearn, use } from './taste.js?v=4a5985a56f';
+import { esc, birr, getLang, pick, t } from './i18n.js?v=c2c4555402';
+import { icon } from './icons.js?v=c2c4555402';
+import { catBySlug, DOORS } from './categories.js?v=c2c4555402';
+import { catArt, emptyIcon, noPhoto, small } from './pics.js?v=c2c4555402';
+import { dayInfo, nextFeast } from './calendar.js?v=c2c4555402';
+import { readFilters } from './filters.js?v=c2c4555402';
+import { choose, clear, clearRecent, interests, mine, note, recentIds, setOff, topCats, topWords, unlearn, use } from './taste.js?v=c2c4555402';
 
 // Amharic first, English second. The Amharic needs a native review before launch.
 const S = {
@@ -20,6 +20,7 @@ const S = {
   clear: ['ሁሉንም አጽዳ', 'Clear all'], cleared: ['ጸድቷል', 'Cleared'], off: ['ይህን አጥፋ', 'Turn this off'], on: ['አብራ', 'Turn it on'], isOff: ['“ለእርስዎ” ጠፍቷል። ምንም አይመዘገብም።', '“For you” is off. Nothing is being remembered.'],
   none: ['ጥቂት ነገሮችን ይክፈቱ ወይም ይፈልጉ፤ የሚፈልጉት ዓይነት እዚህ ይመጣል።', 'Open or search for a few things, and more of that kind will come here.'], prev: ['ያለፉት', 'Previous'], next: ['ቀጣይ', 'Next'],
   link: ['ለእርስዎ የሚታዩትን ይቆጣጠሩ', 'Manage what is shown to you'],
+  recent: ['በቅርቡ የተመለከቷቸው', 'Recently viewed'], recentClear: ['ዝርዝሩን አጽዳ', 'Clear this list'], recentCleared: ['ዝርዝሩ ጸድቷል', 'List cleared'],
 };
 export const Y = (k, v) => S[k][getLang() === 'en' ? 1 : 0].replace('%s', v ?? '');
 
@@ -60,6 +61,20 @@ export const forYouRail = (picks, postCard) => (enough(picks) ? `<section class=
       <div class="section-head"><h2 id="fy-h">${esc(Y('title'))}</h2><span class="fy-lead">${esc(Y('lead'))}</span><a href="#/foryou">${esc(t('seeAll'))} ${icon('arrow')}</a>
         <div class="rail-controls"><button type="button" data-slide="-1" aria-label="${esc(Y('prev'))}">${icon('chev')}</button><button type="button" data-slide="1" aria-label="${esc(Y('next'))}">${icon('chev')}</button></div></div>
       <div class="stack post-list grid">${picks.map(x => card(x, postCard)).join('')}</div></section>` : '');
+
+// "Recently viewed": the posts this person opened on this device, newest first, still open and not their own.
+// Kept only in this browser like the rest of taste.js; "Clear this list" empties the row without forgetting interests.
+export async function recentFor(api, me, n = 8) {
+  use(me?.id);
+  const ids = recentIds(mine(), n + 4);
+  if (ids.length < 2) return [];
+  const got = await Promise.all(ids.map(id => Promise.resolve(api.getPost(id)).catch(() => null)));
+  return got.filter(p => p && p.status === 'live' && !p.mine).slice(0, n);
+}
+export const recentRail = (posts, postCard) => (posts.length >= 2 ? `<section class="home-latest recent-rail" aria-labelledby="rv-h">
+      <div class="section-head"><h2 id="rv-h">${esc(Y('recent'))}</h2><button type="button" class="recent-clear" data-action="recent-clear">${esc(Y('recentClear'))}</button>
+        <div class="rail-controls"><button type="button" data-slide="-1" aria-label="${esc(Y('prev'))}">${icon('chev')}</button><button type="button" data-slide="1" aria-label="${esc(Y('next'))}">${icon('chev')}</button></div></div>
+      <div class="stack post-list grid">${posts.map(p => postCard(p)).join('')}</div></section>` : '');
 
 // With nothing learned yet, a person can say what they like in a few taps instead of being sent away (2026-12-22).
 // A tap counts as much as opening that section once ("browse" in taste.js), so it is learned like any other visit.
@@ -122,6 +137,7 @@ export function bindForYou(_forms, actions, ctx) {
   actions['fy-forget'] = async (_id, el) => { unlearn(el.dataset.type, el.dataset.key); await ctx.route(true); };
   actions['fy-clear'] = async () => { clear(); ctx.toast(Y('cleared')); await ctx.route(true); };
   actions['fy-off'] = async () => { setOff(true); await ctx.route(true); };
+  actions['recent-clear'] = async () => { clearRecent(); ctx.toast(Y('recentCleared')); await ctx.route(true); };
   actions['fy-on'] = async () => { setOff(false); await ctx.route(true); };
   actions['fy-seed'] = async (_id, el) => {
     note('browse', { category: el.dataset.cat });

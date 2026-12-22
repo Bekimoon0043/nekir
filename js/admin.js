@@ -2,18 +2,18 @@
 // settle disputes, change the rules. Loaded only when an admin opens it. Hiding the page is not the protection:
 // every function it calls checks the admin right again (supabase/migrations/0015_admin.sql).
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { agentQueue } from './qatera.js?v=4a5985a56f';
-import { globalQueue } from './global.js?v=4a5985a56f';
-import { estateQueue } from './estate.js?v=4a5985a56f';
-import { sitesQueue } from './sites.js?v=4a5985a56f';
-import { Q as qT } from './qatera-text.js?v=4a5985a56f';
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=4a5985a56f';
-import { icon } from './icons.js?v=4a5985a56f';
-import { emptyIcon, noPhoto, small } from './pics.js?v=4a5985a56f';
-import { catBySlug, CATEGORIES, DOORS } from './categories.js?v=4a5985a56f';
-import { cleanSite, applySite, bannerHtml, SECTIONS, sectionName, WORD_KEYS, TONES, baseCategory } from './site.js?v=4a5985a56f';
-import { shipped } from './i18n.js?v=4a5985a56f';
-import { reasonText, reasonOptions } from './report.js?v=4a5985a56f';
+import { agentQueue } from './qatera.js?v=c2c4555402';
+import { globalQueue } from './global.js?v=c2c4555402';
+import { estateQueue } from './estate.js?v=c2c4555402';
+import { sitesQueue } from './sites.js?v=c2c4555402';
+import { Q as qT } from './qatera-text.js?v=c2c4555402';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=c2c4555402';
+import { icon } from './icons.js?v=c2c4555402';
+import { emptyIcon, noPhoto, small } from './pics.js?v=c2c4555402';
+import { catBySlug, CATEGORIES, DOORS } from './categories.js?v=c2c4555402';
+import { cleanSite, applySite, bannerHtml, SECTIONS, sectionName, WORD_KEYS, TONES, baseCategory } from './site.js?v=c2c4555402';
+import { shipped } from './i18n.js?v=c2c4555402';
+import { reasonText, reasonOptions } from './report.js?v=c2c4555402';
 
 const S = {
   admin: ['አስተዳዳሪ', 'Admin'], home: ['አጠቃላይ', 'Overview'], approve: ['ማጽደቅ', 'Approvals'], people: ['ሰዎች', 'People'], posts: ['ልጥፎች', 'Posts'], shops: ['ሱቆች', 'Shops'],
@@ -23,6 +23,7 @@ const S = {
   numbers: ['በቁጥር', 'In numbers'], n_people: ['ሰዎች', 'People'], n_posts: ['በገበያ ላይ ያሉ ልጥፎች', 'Posts live'], n_shops: ['ክፍት ሱቆች', 'Shops'], n_held: ['በጥበቃ ያለ ገንዘብ', 'Money held'],
   n_deals: ['ስምምነቶች፣ 30 ቀን', 'Deals, 30 days'], n_value: ['የተጠናቀቀ ሽያጭ፣ 30 ቀን', 'Completed sales, 30 days'], n_fees: ['የNekir ክፍያ፣ 30 ቀን', 'Nekir fees, 30 days'], n_blocked: ['የታገዱ', 'Blocked'],
   newWeek: ['አዲስ በዚህ ሳምንት', 'new this week'], recent: ['የቅርብ ውሳኔዎች', 'Latest decisions'], seeAll: ['ሁሉንም', 'See all'],
+  upFrom: ['አሁን', 'now'],
   yes: ['አጽድቅ', 'Approve'], no: ['አትቀበል', 'Refuse'], why: ['ምክንያት', 'Reason'], more: ['ተጨማሪ ማብራሪያ (ግዴታ አይደለም)', 'More (optional)'], asks: ['የጠየቀው ደረጃ', 'Asks for'], idShown: ['መታወቂያ', 'ID'], business: ['ድርጅት', 'Business'],
   checkFirst: ['ከማጽደቅዎ በፊት ሰውየውን/ሴትዮዋን ወይም ደብሩን አግኝተው ያረጋግጡ። መታወቂያው እዚህ አይታይም፤ የመጨረሻ 4 ቁጥሮች ብቻ።', 'Check with the person or the parish before you approve. Nekir never holds the ID itself, only its last 4 characters.'],
   firstOk: ['አንድ አረጋጋጭ አጽድቋል', 'One verifier already said yes'], ownRequest: ['ይህ የእርስዎ ጥያቄ ነው፤ ሌላ ሰው ይወስናል።', 'This is your own request; someone else decides.'],
@@ -40,6 +41,9 @@ const S = {
   v_pending: ['በመጠባበቅ ላይ', 'Waiting'], v_approved: ['ጸድቋል', 'Approved'], v_rejected: ['አልጸደቀም', 'Refused'], v_revoked: ['ተነስቷል', 'Taken away'], v_expired: ['ጊዜው አልፏል', 'Expired'],
   shopClose: ['ሱቁን ዝጋ', 'Close shop'], shopOpen: ['ሱቁን ክፈት', 'Reopen'], closedByAdmin: ['በአስተዳዳሪ ተዘግቷል', 'Closed by an admin'], closedByOwner: ['በባለቤቱ ተዘግቷል', 'Closed by its owner'], items: ['እቃዎች', 'items'], orders30: ['ሽያጮች፣ 30 ቀን', 'sales in 30 days'],
   open: ['ያልታዩ', 'Open'], past: ['ያለፉ', 'Past'], noReports: ['ምንም ጥቆማ የለም', 'No reports'], noDisputes: ['ምንም ክርክር የለም', 'No disputes'], by: ['የጠቆመው', 'Reported by'], k_post: ['ልጥፍ', 'Post'], k_person: ['ሰው', 'Person'], k_shop: ['ሱቅ', 'Shop'], k_copyright: ['የቅጂ መብት', 'Copyright'],
+  courseTalk: ['የትምህርት አስተያየቶችና ጥያቄዎች', 'Course reviews and questions'], k_review: ['አስተያየት', 'Review'], k_question: ['ጥያቄ', 'Question'], reportsN: ['ሪፖርቶች', 'reports'],
+  hiddenNow: ['አሁን ተደብቋል', 'Hidden for now'], keepIt: ['ይቆይ', 'Keep it'], removeIt: ['አንሳ', 'Remove it'], writtenBy: ['የጻፈው', 'Written by'],
+  fr_rude: ['ስድብ', 'Rude'], fr_spam: ['ማስታወቂያ', 'Advertising'], fr_false: ['ሐሰት', 'False'], fr_other: ['ሌላ', 'Other'],
   rightPost: ['ልጥፉን አውርድ', 'Take the post down'], rightShop: ['ሱቁን ዝጋ', 'Close the shop'], rightPerson: ['ትክክል ነው', 'It is right'], rightFile: ['ፋይሉን አግድ', 'Block the file'], wrong: ['ችግር የለም', 'No problem'], seePerson: ['ሰውየውን/ሴትዮዋን ክፈት', 'Open the person'], upheld: ['ትክክል ነበር', 'Was right'], dismissed: ['ችግር አልነበረም', 'No problem found'],
   buyer: ['ገዢ', 'Buyer'], seller: ['ሻጭ', 'Seller'], held: ['በጥበቃ ያለ', 'Held'], opened: ['ክርክሩን የከፈተው', 'opened the dispute'], decide: ['ወስን', 'Decide'], o_release_to_seller: ['ለሻጩ ይለቀቅ', 'Pay the seller'], o_refund_buyer: ['ለገዢው ይመለስ', 'Refund the buyer'], o_split: ['ይካፈል', 'Split'], o_no_action: ['ለሻጩ ተለቋል', 'Paid to the seller'],
   refundPart: ['ለገዢው የሚመለስ (ብር)', 'Back to the buyer (ETB)'], noteBoth: ['ማብራሪያ', 'Note'], talkFirst: ['ከመወሰንዎ በፊት ከሁለቱም ጋር ይነጋገሩ። ውሳኔው አይቀለበስም።', 'Talk to both sides first. A decision cannot be undone.'],
@@ -156,7 +160,7 @@ async function approve(api) {
   const d = await api.adminQueue(), qt = await agentQueue(api);
   if (!d.people.length && !d.posts.length && !qt.n) return empty(W('allDone'));
   const person = v => `<article class="adm-item">${initial(v.person.name)}<div class="grow stack-s"><div><a class="title" href="${esc(personHref(v.person.id))}">${esc(v.person.name)}</a></div>
-      <p>${esc(W('asks'))}: <b>${esc(t('level_' + v.level))}</b> · ${esc(pick(v.parish))}</p>
+      <p>${esc(W('asks'))}: <b>${esc(t('level_' + v.level))}</b>${v.upgrade_from ? ` <span class="small muted">(${esc(W('upFrom'))} ${esc(t('level_' + v.upgrade_from))})</span>` : ''} · ${esc(pick(v.parish))}</p>
       <p class="small muted">${esc([v.business_name && `${W('business')}: ${v.business_name}`, v.id_last4 && `${W('idShown')}: ${ID[v.id_type] ?? ''} …${v.id_last4}`, v.person.email, v.person.telegram && '@' + v.person.telegram, when(v.created_at)].filter(Boolean).join(' · '))}</p>
       ${v.first_ok ? `<p class="small"><span class="badge ok">${esc(W('firstOk'))}</span></p>` : ''}</div>
     <div class="adm-acts">${v.mine ? `<p class="small muted">${esc(W('ownRequest'))}</p>` : button('person-ok', v.id, W('yes'), 'primary') + withReason('person-no', v.id, W('no'), NO_PERSON)}</div></article>`;
@@ -218,9 +222,21 @@ async function reports(api, q) {
   const open = !q.past, list = await api.adminReports(open);
   const href = r => (r.post_id ? `#/post/${r.post_id}` : r.shop ? `#/shop/${r.shop}` : personHref(r.person_id));
   const yes = { post: 'rightPost', shop: 'rightShop', person: 'rightPerson', copyright: 'rightFile' };
-  return `${openPast('reports', open)}${list.length ? `<div class="adm-list">${list.map(r => `<article class="adm-item"><div class="grow stack-s"><div><span class="badge">${esc(W('k_' + r.kind))}</span> <a class="title" href="${esc(href(r))}">${esc(r.title)}</a></div>
+  return `${openPast('reports', open)}${open ? await courseTalk(api) : ''}${list.length ? `<div class="adm-list">${list.map(r => `<article class="adm-item"><div class="grow stack-s"><div><span class="badge">${esc(W('k_' + r.kind))}</span> <a class="title" href="${esc(href(r))}">${esc(r.title)}</a></div>
       <p><b>${esc(reasonText(r.reason))}</b>${r.note ? ` — ${esc(r.note)}` : ''}</p><p class="small muted">${esc(W('by'))} ${esc(r.reporter)} · ${esc(when(r.created_at))}${r.kind === 'person' ? '' : ` · <a class="link" href="${esc(personHref(r.person_id))}">${esc(r.person)}</a>`}</p></div>
       <div class="adm-acts">${open ? `${r.kind === 'person' ? `<a class="btn inline primary" href="${esc(personHref(r.person_id))}">${esc(W('seePerson'))}</a>` : ''}${button('report-yes', r.id, W(yes[r.kind]), r.kind === 'person' ? '' : 'danger')}${button('report-no', r.id, W('wrong'))}` : `<span class="badge ${r.status === 'upheld' ? 'danger' : ''}">${esc(W(r.status))}</span>`}</div></article>`).join('')}</div>` : empty(W('noReports'))}`;
+}
+
+// reported course reviews and questions (Learn); three reports hide one until an admin keeps or removes it
+async function courseTalk(api) {
+  if (typeof api.adminCourseFlags !== 'function') return '';
+  const list = await api.adminCourseFlags().catch(() => []);
+  if (!list.length) return '';
+  return `<section class="stack"><h2>${esc(W('courseTalk'))}</h2><div class="adm-list">${list.map(x => `<article class="adm-item"><div class="grow stack-s">
+      <div><span class="badge">${esc(W('k_' + x.kind))}</span>${x.hidden ? ` <span class="badge warn">${esc(W('hiddenNow'))}</span>` : ''} <a class="title" href="#/post/${esc(x.post_id)}">${esc(x.course)}</a></div>
+      <blockquote class="adm-quote">${esc(x.text)}</blockquote>
+      <p class="small muted">${esc(W('writtenBy'))} ${esc(x.writer)} · ${x.reports} ${esc(W('reportsN'))}: ${esc(Object.entries(x.reasons ?? {}).map(([r, n]) => `${W('fr_' + r)} ${n}`).join(', '))} · ${esc(when(x.last))}</p></div>
+      <div class="adm-acts">${button('course-remove', `${x.kind}:${x.id}`, W('removeIt'), 'danger')}${button('course-keep', `${x.kind}:${x.id}`, W('keepIt'))}</div></article>`).join('')}</div></section>`;
 }
 
 async function disputes(api, q) {
@@ -333,6 +349,8 @@ const DO = {
   'courier-on': (api, id) => api.setCourier(id, true), 'courier-off': (api, id) => api.setCourier(id, false), 'verifier-on': (api, id) => api.adminSetVerifier(id, true), 'verifier-off': (api, id) => api.adminSetVerifier(id, false),
   'admin-on': (api, id) => api.adminSetAdmin(id, true), 'admin-off': (api, id) => api.adminSetAdmin(id, false),
   'shop-off': (api, id, f) => api.adminShop(id, true, reasonOf(f)), 'shop-on': (api, id) => api.adminShop(id, false),
+  'course-keep': (api, id) => api.decideCourseItem(id.split(':')[0], id.slice(id.indexOf(':') + 1), true),
+  'course-remove': (api, id) => api.decideCourseItem(id.split(':')[0], id.slice(id.indexOf(':') + 1), false),
   'report-yes': (api, id) => api.adminDecideReport(id, true), 'report-no': (api, id) => api.adminDecideReport(id, false),
   dispute: (api, id, f) => api.resolveDispute(id, f.outcome.value, f.refund.value === '' ? null : Number(f.refund.value), f.note.value.trim()),
   settings: (api, _id, f) => api.saveSettings({ auto_approve_posts: !f.check.checked, protected_fee_pct: Number(f.protected_fee_pct.value), protected_limit_etb: Number(f.protected_limit_etb.value), auto_release_days: Number(f.auto_release_days.value) }),

@@ -4,7 +4,7 @@
 //
 // Each account sits in its own person in demo.js (demo.takeSeat), so what one person posts, saves or sells is theirs.
 // Nobody is signed in on the first visit: browsing is open, and doing something needs an account.
-import { checkSignUp, checkEmail, checkPassword, checkName, A } from './auth.js?v=4a5985a56f';
+import { checkSignUp, checkEmail, checkPassword, checkName, A } from './auth.js?v=c2c4555402';
 
 const ACCOUNTS = 'nekir_demo_accounts_v1', WORLD = 'nekir_demo_world_v1';
 const fail = msg => { throw new Error(msg); };
@@ -41,7 +41,7 @@ async function passwordOk(a, password) {
 }
 
 // doing any of these needs an account, and changes something worth keeping
-const DOING = ['createPost', 'addPhoto', 'removePhoto', 'toggleFavorite', 'markClosed', 'respond', 'acceptResponse', 'declineResponse', 'pay', 'confirmReceipt', 'handover',
+const DOING = ['createPost', 'addPhoto', 'removePhoto', 'toggleFavorite', 'markClosed', 'editPost', 'renewPost', 'respond', 'acceptResponse', 'declineResponse', 'pay', 'cancelDeal', 'confirmReceipt', 'handover',
   'openDispute', 'review', 'requestVerification', 'savePlace', 'addVehicle', 'goOnline', 'requestTrip', 'cancelTrip', 'rateTrip', 'enrol', 'markDone', 'reportFile', 'attachFile',
   'addLesson', 'editLesson', 'deleteLesson', 'reorderLessons', 'report'];
 
@@ -122,6 +122,15 @@ export function extendDemo(demo, { storage = browserStorage() } = {}) {
       sit(a); return true;
     },
     async logOut() { sit(null); return true; },
+    // the sample people stay, so everyone can try them; an account someone made here can go
+    async deleteMyAccount() {
+      const a = signedIn();
+      if (a.sample) fail(A('delSample'));
+      await demo.forgetMe();
+      accounts.splice(accounts.indexOf(a), 1);
+      sit(null); saveAccounts(); saveWorld();
+      return true;
+    },
     async signOut() { sit(null); return true; },
     async resetPassword(email) { const e = checkEmail(email); if (e) fail(e); fail(A('noMail')); },
     async updatePassword(pw) {

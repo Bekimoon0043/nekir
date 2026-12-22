@@ -14,9 +14,9 @@
 //   completeProfile({name,city,locale})   updateProfile({display_name?,city?,locale?,use_telegram_name?})
 //   linkTelegram({code})   linkTelegramWidget(user)   addEmailLogin(email, password)   authReady()
 //   me() -> {..., account: {avatar, username, telegramLinked, methods[], email, pendingEmail, city, locale, nameSource, needsProfile}}
-import { esc, getLang } from './i18n.js?v=4a5985a56f';
-import { icon } from './icons.js?v=4a5985a56f';
-import { Y } from './foryou.js?v=4a5985a56f';
+import { esc, getLang } from './i18n.js?v=c2c4555402';
+import { icon } from './icons.js?v=c2c4555402';
+import { Y } from './foryou.js?v=c2c4555402';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {
@@ -102,9 +102,35 @@ const S = {
   err_email:     ['ትክክለኛ ኢሜይል ያስገቡ።', 'Enter a valid email address.'],
   err_password:  ['የይለፍ ቃሉ ቢያንስ 8 ፊደል መሆን አለበት።', 'The password must be at least 8 characters.'],
   err_terms:     ['ለመቀጠል ደንቦቹን ይቀበሉ።', 'Accept the terms to continue.'],
+  // your information: a copy to keep, and deleting the account (2026-12-22)
+  yourData:      ['የእርስዎ መረጃ', 'Your information'],
+  yourDataHint:  ['Nekir ስለእርስዎ የያዘውን (ማስታወቂያዎች፣ ስምምነቶች፣ መልእክቶች፣ የተቀመጡ) እና በዚህ መሣሪያ የተቀመጠውን በአንድ ፋይል ያውርዱ።', 'Download what Nekir holds about you (posts, deals, conversations, saved items) and what this device keeps, in one file.'],
+  download:      ['መረጃዬን አውርድ', 'Download my data'],
+  downloaded:    ['ፋይሉ ወርዷል', 'The file was downloaded'],
+  howWeUse:      ['መረጃዎን እንዴት እንደምንይዝ', 'How we handle your information'],
+  delAccount:    ['መለያዬን ሰርዝ', 'Delete my account'],
+  delHint:       ['ስምዎ፣ የቴሌግራም ግንኙነትዎ፣ ስልክዎ እና ከተማዎ ይሰረዛሉ፤ ማስታወቂያዎችዎ ይወርዳሉ፤ ሱቅዎ ይዘጋል፤ ባጅዎ ይሰረዛል። የተጠናቀቁ ስምምነቶች እና ክፍያዎች ለሌላኛው ወገን እንደ መዝገብ «የተሰረዘ መለያ» በሚል ይቀራሉ። ይህ አይመለስም።', 'Your name, Telegram link, phone and city are wiped; your posts come down, your shop closes and your badge goes. Finished deals and payments stay as records for the other side, under “Deleted account”. This cannot be undone.'],
+  delOpen:       ['ክፍት ስምምነት ወይም የሱቅ ትዕዛዝ ካለ መጀመሪያ ይጨርሱት ወይም ይሰርዙት።', 'If you have an open deal or shop order, finish or cancel it first.'],
+  delSure:       ['ይህ እንደማይመለስ ተረድቻለሁ', 'I understand this cannot be undone'],
+  delGo:         ['መለያዬን ለዘለቄታው ሰርዝ', 'Delete my account for good'],
+  delDone:       ['መለያዎ ተሰርዟል', 'Your account was deleted'],
+  delSample:     ['የናሙና መለያዎች አይሰረዙም፤ ሁሉም እንዲሞክራቸው ይቀራሉ።', 'The sample accounts cannot be deleted; they stay for everyone to try.'],
+  readTerms:     ['ደንቦቹን እና የግል መረጃ አያያዝን ያንብቡ', 'Read the terms and privacy notice'],
   err_code:      ['ባለ 6 አሃዝ ኮድ ያስገቡ።', 'Enter the 6-digit code.'],
   err_login:     ['ኢሜይል ወይም የይለፍ ቃል ትክክል አይደለም።', 'Wrong email or password.'],
 };
+// why an account cannot be deleted yet (0020, 0030), in the reader's language
+const DEL_WHY = {
+  'finish or cancel your open deals first': 'መጀመሪያ ክፍት ስምምነቶችዎን ይጨርሱ ወይም ይሰርዙ',
+  "finish your shop's open orders first": 'መጀመሪያ የሱቅዎን ክፍት ትዕዛዞች ይጨርሱ',
+  'wait until your parcels are collected': 'የላኳቸው እቃዎች እስኪረከቡ ይጠብቁ',
+  'ask Nekir to close your Qatera depot first': 'መጀመሪያ የቃጤራ ወኪልነትዎን እንዲዘጋ ነኪርን ይጠይቁ',
+  'finish your Global Sales orders first': 'መጀመሪያ የዓለም አቀፍ ሽያጭ ትዕዛዞችዎን ይጨርሱ',
+  'ask Nekir to close your website first': 'መጀመሪያ ድረ-ገጽዎን እንዲዘጋ ነኪርን ይጠይቁ',
+  'your land is in a home project; ask Nekir first': 'መሬትዎ በቤት ፕሮጀክት ውስጥ ነው፤ መጀመሪያ ነኪርን ይጠይቁ',
+  'you are in a home project; leave it or ask Nekir first': 'በቤት ፕሮጀክት ውስጥ ነዎት፤ መጀመሪያ ይውጡ ወይም ነኪርን ይጠይቁ',
+};
+export const delWhy = m => (getLang() === 'en' ? m : DEL_WHY[m] ?? m);
 export const A = k => (S[k] ? S[k][getLang() === 'en' ? 1 : 0] : k);
 
 // ---------- rules shared by the screens, the demo and the Supabase layer ----------
@@ -209,7 +235,7 @@ export async function signInScreen(api, q = {}) {
         <label>${esc(A('name'))}<input name="name" type="text" autocomplete="name" required minlength="2" maxlength="80"></label>
         ${emailField()}${newPasswordField()}
         <input type="hidden" name="locale" value="${getLang() === 'en' ? 'en' : 'am'}">
-        <label class="check"><input type="checkbox" name="terms" required> <span class="small">${esc(A('terms'))}</span></label>
+        <label class="check"><input type="checkbox" name="terms" required> <span class="small">${esc(A('terms'))} <a href="#/privacy" target="_blank" rel="noopener">${esc(A('readTerms'))}</a></span></label>
         ${api.isDemo ? `<p class="small muted note">${esc(A('demoNote'))}</p>` : ''}
         <button class="btn primary" type="submit">${esc(A('signUp'))}</button>
       </form>${other}
@@ -314,9 +340,45 @@ export async function accountScreen(api) {
         </form>`}
     </section>
 
+    <section class="card stack">
+      <h2 class="rubric">${esc(A('yourData'))}</h2>
+      <p class="small muted">${esc(A('yourDataHint'))}</p>
+      <button class="btn" type="button" data-action="my-data">${esc(A('download'))}</button>
+      <a class="small" href="#/privacy">${esc(A('howWeUse'))} →</a>
+      <details class="del-account"><summary>${esc(A('delAccount'))}</summary>
+        <form class="stack" data-form="delete-account" novalidate>
+          <p class="small">${esc(A('delHint'))}</p><p class="small muted">${esc(A('delOpen'))}</p>
+          <label class="check"><input type="checkbox" name="sure" required> <span>${esc(A('delSure'))}</span></label>
+          <button class="btn danger" type="submit">${esc(A('delGo'))}</button>
+        </form></details>
+    </section>
+
     <a class="btn" href="#/foryou">${esc(Y('link'))}</a>
     <button class="btn ghost" data-action="auth-logout">${esc(A('signOut'))}</button>
   </div>`;
+}
+
+// One file with what Nekir holds about the signed-in person and what this browser keeps for them.
+// Passwords and other people's private details are never in it.
+export async function myDataFile(api, now = new Date()) {
+  const me = await api.me(); if (!me) throw new Error('sign in first');
+  const quiet = p => Promise.resolve(p).catch(() => []);
+  const [posts, deals, threads, saved] = await Promise.all([quiet(api.listPosts({ authorId: me.id, limit: 500 })), quiet(api.listDeals()), quiet(api.listThreads()), quiet(api.favorites())]);
+  const kept = {};
+  for (const k of [`nekir_taste_v1:${me.id}`, 'nekir_saved_searches', 'nekir_read_threads', 'nekir_post_draft']) {
+    try { const v = globalThis.localStorage?.getItem(k); if (v != null) kept[k.replace(/:.*/, '')] = JSON.parse(v); } catch { /* not kept */ }
+  }
+  const acc = me.account ?? {};
+  return {
+    made_at: now.toISOString(), about: 'Nekir: what is kept about you. Keep this file private.',
+    account: { id: me.id, name: me.name, level: me.level ?? null, parish: me.parish?.name ?? me.parish ?? null, email: acc.email ?? null,
+               telegram: acc.telegramLinked ? { username: acc.username ?? null } : null, city: acc.city ?? null, locale: acc.locale ?? null },
+    posts: posts.map(p => ({ id: p.id, title: p.title, body: p.body ?? null, direction: p.direction, category: p.category, price: p.price_min ?? null, city: p.city ?? null, status: p.status, created_at: p.created_at })),
+    deals: deals.map(d => ({ id: d.id, title: d.title, role: d.role, with: d.other?.name ?? null, amount: d.amount, status: d.status, created_at: d.created_at })),
+    conversations: threads.map(th => ({ id: th.id, about: th.post_title, with: th.other?.name ?? null, last_at: th.last_at })),
+    saved_items: saved.map(p => ({ id: p.id, title: p.title })),
+    on_this_device: kept,
+  };
 }
 
 // router entries: views.render() can hand these names to authRoutes
@@ -380,6 +442,11 @@ export const authForms = {
     ctx.setLang?.(o.locale);
     ctx.toast(A('saved')); ctx.go(takeNext() ?? '#/me');
   },
+  'delete-account': async (f, ctx) => {
+    if (!checked(f, 'sure')) throw new Error(A('delSure'));
+    try { await ctx.api.deleteMyAccount(); } catch (e) { throw new Error(delWhy(e?.message ?? '')); }
+    ctx.toast(A('delDone')); ctx.go('#/');
+  },
   'auth-profile': async (f, ctx) => {
     const o = { display_name: val(f, 'name'), city: val(f, 'city'), locale: val(f, 'locale') === 'en' ? 'en' : 'am' };
     if (checked(f, 'use_telegram_name')) { delete o.display_name; o.use_telegram_name = true; } else must(checkName(o.display_name));
@@ -405,6 +472,12 @@ export const authForms = {
 const DEMO_TG = { id: 5550001, first_name: 'Demo', last_name: 'Telegram', username: 'nekir_demo' };
 export const authActions = {
   'auth-logout': async (_id, _el, ctx) => { await ctx.api.logOut(); ctx.go('#/signin'); },
+  'my-data': async (_id, _el, ctx) => {
+    const data = await myDataFile(ctx.api), blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `nekir-my-data-${data.made_at.slice(0, 10)}.json` });
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    ctx.toast(A('downloaded'));
+  },
   'auth-eye': async (_id, el) => { const i = el.parentElement.querySelector('input'), on = i.type === 'password'; i.type = on ? 'text' : 'password'; el.setAttribute('aria-pressed', String(on)); i.focus(); },
   'auth-sample': async (email, _el, ctx) => { await ctx.api.logIn(email, ctx.api.samplePassword); await afterSignIn(ctx); },
   'auth-demo-telegram': async (_id, _el, ctx) => { await ctx.api.signInWidget({ ...(globalThis.Telegram?.WebApp?.initDataUnsafe?.user ?? DEMO_TG), auth_date: Math.floor(Date.now() / 1000), hash: 'demo' }); await afterSignIn(ctx); },

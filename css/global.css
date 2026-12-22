@@ -11,6 +11,26 @@
 .gl-chat .bubble { max-width: 88%; } .gl-chat form .btn { justify-self: end; } .gl-best { text-align: center; }
 .gl-desk .tab, .gl .tabs .tab { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; flex: none; }
 .gl-band { margin-top: -4px; }
+
+/* photos on a request and in the chat (2026-12-22) */
+.gl-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 8px; }
+.gl-pics img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); display: block; }
+.gl-chat .bubble .gl-pics { grid-template-columns: repeat(auto-fill, minmax(84px, 120px)); margin-top: 6px; }
+.gl-say-acts { gap: 8px 12px; flex-wrap: wrap; align-items: center; } .gl-say-acts .photo-previews { flex-basis: 100%; } .gl-say-acts > .btn.primary { margin-left: auto; }
+.gl-attach { position: relative; min-height: 44px; cursor: pointer; display: inline-flex; flex-direction: row; align-items: center; gap: 6px; white-space: nowrap; } .gl-attach input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.gl form label.gl-attach { display: inline-flex; grid-auto-flow: column; flex-direction: row; align-items: center; gap: 6px; }
+.gl-attach:focus-within { outline: 2px solid var(--pine, var(--primary)); outline-offset: 2px; }
+/* a seller's standing, an offer past its date, the shipment, the buyer's rating */
+.gl-rep { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; color: var(--text); } .gl-rep .stars { letter-spacing: 0; }
+.gl-said { font-style: italic; overflow-wrap: anywhere; }
+.gl-offer.expired { opacity: .72; border-style: dashed; }
+.gl-ship > b, .gl-rate > b { display: inline-flex; align-items: center; gap: 8px; } .gl-ship svg.i { width: 18px; height: 18px; color: var(--accent-text); }
+.gl-track { font-variant-numeric: tabular-nums; letter-spacing: .02em; overflow-wrap: anywhere; }
+.qt-line .gl-track { font-weight: 650; }
+.gl-dim { opacity: .28; }
+.gl-rated .stars { font-size: 1.15rem; }
+.gl-again-acts { gap: 8px; flex-wrap: wrap; }
+.gl-rate .star-pick span { width: 44px; height: 44px; }
 @media (min-width: 960px) {
   body[data-route="global"] #view > .qt:not(.qt-narrow) { max-width: none; } .gl-desk > .stack { max-width: 900px; }
   .gl-steps small { font-size: .82rem; }

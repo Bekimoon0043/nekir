@@ -1,36 +1,38 @@
-import { navigation } from './welcome.js?v=4a5985a56f';
+import { navigation } from './welcome.js?v=c2c4555402';
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=4a5985a56f';
-import { render } from './views.js?v=4a5985a56f';
-import { t, setLang, getLang, birr } from './i18n.js?v=4a5985a56f';
-import { mountMaps, setRoutePoint } from './map.js?v=4a5985a56f';
-import { icon, MARK } from './icons.js?v=4a5985a56f';
-import { dayTitle, dayBanner } from './day.js?v=4a5985a56f';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=4a5985a56f';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=4a5985a56f';
-import { tierPrice } from './filters.js?v=4a5985a56f';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=4a5985a56f';
-import { loadGov, govAsPlaces } from './gov.js?v=4a5985a56f';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=4a5985a56f';
-import { catBySlug } from './categories.js?v=4a5985a56f';
-import { isWorkCat, postRules, region } from './views.js?v=4a5985a56f';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=4a5985a56f';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=4a5985a56f';
-import { specAttrs } from './post-fields.js?v=4a5985a56f';
-import { mountPdf } from './pdf-reader.js?v=4a5985a56f';
-import { bindShop, mountShop } from './shop.js?v=4a5985a56f';
-import { bindQatera } from './qatera.js?v=4a5985a56f';
-import { bindGlobal } from './global.js?v=4a5985a56f';
-import { bindEstate } from './estate.js?v=4a5985a56f';
-import { bindSites } from './sites.js?v=4a5985a56f';
-import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=4a5985a56f';
-import { note, use } from './taste.js?v=4a5985a56f';
-import { openFinder } from './finder.js?v=4a5985a56f';
-import { startZoom } from './zoom.js?v=4a5985a56f';
-import { jobAttrs, jobForms, jobActions, jobInput, mountJobView } from './jobs.js?v=4a5985a56f';
-import { sendReport, reasonText } from './report.js?v=4a5985a56f';
-import { calm, turn, settle, step, changeSky, startMotion, flyToCart, inkTabs } from './motion.js?v=4a5985a56f';
-import { applySite, showBanner } from './site.js?v=4a5985a56f';
+import { createApi } from './api.js?v=c2c4555402';
+import { render } from './views.js?v=c2c4555402';
+import { t, setLang, getLang, birr } from './i18n.js?v=c2c4555402';
+import { mountMaps, setRoutePoint } from './map.js?v=c2c4555402';
+import { icon, MARK } from './icons.js?v=c2c4555402';
+import { dayTitle, dayBanner } from './day.js?v=c2c4555402';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=c2c4555402';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=c2c4555402';
+import { tierPrice } from './filters.js?v=c2c4555402';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=c2c4555402';
+import { loadGov, govAsPlaces } from './gov.js?v=c2c4555402';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=c2c4555402';
+import { catBySlug } from './categories.js?v=c2c4555402';
+import { isWorkCat, postRules, region } from './views.js?v=c2c4555402';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=c2c4555402';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=c2c4555402';
+import { specAttrs } from './post-fields.js?v=c2c4555402';
+import { mountPdf } from './pdf-reader.js?v=c2c4555402';
+import { bindShop, mountShop } from './shop.js?v=c2c4555402';
+import { bindQatera } from './qatera.js?v=c2c4555402';
+import { bindGlobal } from './global.js?v=c2c4555402';
+import { bindEstate } from './estate.js?v=c2c4555402';
+import { bindSites } from './sites.js?v=c2c4555402';
+import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=c2c4555402';
+import { note, use } from './taste.js?v=c2c4555402';
+import { openFinder } from './finder.js?v=c2c4555402';
+import { startZoom } from './zoom.js?v=c2c4555402';
+import { jobAttrs, jobForms, jobActions, jobInput, mountJobView } from './jobs.js?v=c2c4555402';
+import { sendReport, reasonText } from './report.js?v=c2c4555402';
+import { calm, turn, settle, step, changeSky, startMotion, flyToCart, inkTabs } from './motion.js?v=c2c4555402';
+import { applySite, showBanner } from './site.js?v=c2c4555402';
+import { clearDraft, keepDraft, offerDraft, priceHint } from './draft.js?v=c2c4555402';
+import { dropSearch, saveSearch, sw } from './searches.js?v=c2c4555402';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -241,6 +243,7 @@ async function route(soft = false) {
       }
       if (soft) watchPicks(view); else { settle(view, { first, back: place.back }); visitPage(view, { back: place.back }); }
       markSaved(view); inkTabs(view); mountJobView(view);
+      if (!offerDraft(view)) { const pf = view.querySelector('form[data-form="post"]'); if (pf?.elements.category?.value) priceHint(api, pf); }
     }
     const every = Number(view.querySelector('[data-refresh]')?.dataset.refresh);
     if (every) refreshTimer = setTimeout(() => { if (!document.hidden) route(true); else refreshTimer = setTimeout(() => route(true), every); }, every);
@@ -299,11 +302,14 @@ const forms = {
     checkNewPost(f);
     const photos = checkPhotos(f.photos?.files);
     const id = await api.createPost(o);
+    clearDraft();                                       // posted: the kept draft is done with
     if (!R.tender) note(o.direction === 'request' ? 'need' : 'sell', { category: o.category, title: o.title, price: o.price_min });      // who asks sees offers; who sells sees who is asking
     const upWarn = (await afterCreatePost(api, id, f)) ?? (await uploadPhotos(api, id, photos));
     if (upWarn) toast(upWarn, true); else toast(t((await api.getPost(id))?.status === 'live' ? 'done' : 'posted'));
     go(`#/post/${id}`);
   },
+
+  'cancel-deal': async f => { await api.cancelDeal(f.dataset.deal, f.reason.value); toast(t('dealCancelled')); route(true); },
 
   respond: async f => {
     const thread = await api.respond({
@@ -340,6 +346,10 @@ const forms = {
     const s = qs.toString(); go(base.split('?')[0] + (s ? '?' + s : ''));
   },
   'close-post': async f => { await api.markClosed(f.dataset.post, f.reason.value); toast(t('done')); route(); },
+  'edit-post': async f => {
+    await api.editPost(f.dataset.post, { title: f.title.value, body: f.body.value, price_min: f.price_min.value, city: f.city.value });
+    toast(t('done')); go(`#/post/${f.dataset.post}`);
+  },
 
   place: async f => {
     if (!f.lat.value || !f.lng.value) throw new Error(t('pickOnMap'));
@@ -381,7 +391,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=4a5985a56f')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=c2c4555402')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -508,6 +518,28 @@ function applyPostRules(f) {
   }
 }
 const actions = {
+  'save-search': async (_id, el) => { saveSearch(el.dataset.q, JSON.parse(el.dataset.f || '{}')); toast(sw('saved')); route(true); },
+  'drop-search': async id => { dropSearch(id); route(true); },
+  // the map's "Near me": the place is asked once, rounded to about 100 m, and kept only in the address
+  'map-near': async (_id, el) => {
+    const en = getLang() === 'en';
+    if (!navigator.geolocation) throw new Error(en ? 'This browser cannot tell where you are.' : 'ይህ መቃኛ ያሉበትን ማወቅ አይችልም።');
+    const pos = await new Promise((ok, no) => navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: false, timeout: 12000, maximumAge: 300000 }))
+      .catch(e => { throw new Error(e?.code === 1 ? (en ? 'Location is off for Nekir. Allow it in the browser to see what is near you.' : 'ለNekir ቦታ መፍቀድ ጠፍቷል። በአቅራቢያዎ ያለውን ለማየት በመቃኛው ይፍቀዱ።') : (en ? 'Your location could not be found. Try again.' : 'ቦታዎ አልተገኘም። እንደገና ይሞክሩ።')); });
+    const [path, query = ''] = el.dataset.href.split('?'), qs = new URLSearchParams(query);
+    qs.set('near', `${pos.coords.latitude.toFixed(3)},${pos.coords.longitude.toFixed(3)}`);
+    go(`${path}?${qs}`);
+  },
+  'show-more': async (_id, el) => {                        // the next page of a list, without jumping back to the top
+    const y = scrollY, n = el.closest('main, #view')?.querySelectorAll('.listing').length ?? 0;
+    history.replaceState(null, '', el.dataset.href); await route(true); scrollTo(0, y);
+    document.querySelectorAll('#view .listing')[n]?.querySelector('a')?.focus({ preventScroll: true });      // keyboard users land on the first new one
+  },
+  'draft-discard': async (_id, el) => {                    // "Start again": the form as it was first drawn, and nothing kept
+    clearDraft(); const f = el.closest('form'); el.closest('.draft-note')?.remove();
+    if (f) { f.reset(); f.elements.category?.dispatchEvent(new Event('change', { bubbles: true })); f.elements.title?.focus(); }
+  },
+  'renew-post': async id => { await api.renewPost(id); toast(t('renewed')); route(true); },
   find: async () => openFinder(api),
   'toggle-view': async () => { const list = document.documentElement.dataset.view !== 'list'; if (list) document.documentElement.dataset.view = 'list'; else delete document.documentElement.dataset.view; store.set('nekir_view', list ? 'list' : 'grid'); },
   'to-top': async () => { scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' }); const h = document.querySelector('#view h1'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } },      // the heading, not the search box: no keyboard pops up on a phone
@@ -552,7 +584,7 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=4a5985a56f')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=c2c4555402')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };
@@ -633,10 +665,9 @@ async function start() {
 
   api = await createApi();
   applySite(await api.siteSettings?.().catch(() => null));      // an admin's announcement, closed sections, words and categories (site.js)
-  if (!api.qtHome) for (const a of document.querySelectorAll('a[href="#/qatera"]')) a.hidden = true;      // Qatera has no live database side yet (docs/qatera.md)
-  if (!api.glHome) for (const a of document.querySelectorAll('a[href="#/global"]')) a.hidden = true;      // nor has Global Sales (docs/global.md)
-  if (!api.esHome) for (const a of document.querySelectorAll('a[href="#/estate"]')) a.hidden = true;      // nor Real Estate (docs/estate.md)
-  if (!api.swHome) for (const a of document.querySelectorAll('a[href="#/sites"]')) a.hidden = true;       // nor Websites (docs/sites.md)
+  // an area whose backend is missing keeps its links hidden (all four have one since 0024-0027)
+  for (const [fn, href] of [['qtHome', '#/qatera'], ['glHome', '#/global'], ['esHome', '#/estate'], ['swHome', '#/sites']])
+    if (!api[fn]) for (const a of document.querySelectorAll(`a[href="${href}"]`)) a.hidden = true;
   if (!initData) { const next = await authBoot(api); if (next) first = next; }
   if (initData && api.signInTelegram) {
     try { await api.signInTelegram(initData); } catch (e) { console.error(e); toast(e.message, true); }
@@ -694,6 +725,7 @@ async function start() {
     // the field-of-work picker appears for work and service categories
     if (e.target.name === 'pay_period') e.target.dataset.touched = '1';
     if (['category', 'direction', 'job_type'].includes(e.target.name) && e.target.form?.dataset.form === 'post') applyPostRules(e.target.form);
+    if (['category', 'direction'].includes(e.target.name) && e.target.form?.dataset.form === 'post') priceHint(api, e.target.form);      // what others ask (draft.js)
     if (e.target.name === 'category' && e.target.form?.dataset.form === 'post') {
       const box = e.target.form.querySelector('[data-field-picker]');
       if (box) { box.hidden = !isWorkCat(catBySlug[e.target.value]); wireFieldPicker(box); }
@@ -703,6 +735,7 @@ async function start() {
   document.addEventListener('nekir:route', e => quoteRoute(e.target, e.detail ?? {}));
   document.addEventListener('input', e => {
     if (e.target.matches?.('[data-place]')) placeInput(e.target);
+    if (e.target.form?.dataset.form === 'post') keepDraft(e.target.form);      // an unfinished post is kept in this browser (draft.js)
     jobInput(e);                                             // "characters left" under a letter; hiring or seeking on the bot's job form
     const calc = e.target.closest?.('[data-calc]');
     if (calc && e.target.matches('[data-calc-qty]')) {
@@ -733,6 +766,21 @@ async function start() {
   });
   route();
   keepForOffline();
+  watchConnection();
+}
+// Without internet the page still opens (sw.js), but what it shows can be old and sending fails: say so plainly,
+// and say when the connection is back (2026-12-22).
+function watchConnection() {
+  const bar = document.createElement('div');
+  bar.className = 'net-bar'; bar.setAttribute('role', 'status'); bar.hidden = true;
+  document.body.append(bar);
+  const say = () => {
+    const en = getLang() === 'en';
+    if (navigator.onLine) { if (!bar.hidden) { bar.hidden = true; toast(en ? 'Back online' : 'ኢንተርኔት ተመልሷል'); route(true); } return; }
+    bar.textContent = en ? 'No internet. What you see may be out of date, and sending waits until you are back online.' : 'ኢንተርኔት የለም። የሚያዩት ያረጀ ሊሆን ይችላል፤ መላክ ኢንተርኔት ሲመለስ ይቻላል።';
+    bar.hidden = false;
+  };
+  addEventListener('online', say); addEventListener('offline', say); say();
 }
 // The service worker lets the app (above all the shop till) open without internet. It is an extra: if it fails, nothing else does.
 async function keepForOffline() {

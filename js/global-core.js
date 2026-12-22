@@ -1,9 +1,9 @@
 // Global Sales by Nekir (ነኪር ዓለም አቀፍ ሽያጭ): a member asks for anything from abroad, a Nekir admin answers in a chat
 // and sends the full price, verified sellers may bid for the same request, and the member accepts one offer.
 // This file holds the rules only: no browser, no database. Explained in docs/global.md.
-// The database side (a Supabase migration with these same rules) is NOT written yet.
-import { phoneKey } from './shop-core.js?v=4a5985a56f';
-import { cityOf } from './qatera-core.js?v=4a5985a56f';
+// The database side keeps these same rules in supabase/migrations/0025_global.sql (web/js/global-api.js calls it).
+import { phoneKey } from './shop-core.js?v=c2c4555402';
+import { cityOf } from './qatera-core.js?v=c2c4555402';
 
 // Where the goods may come from. 'any' is only a wish on a request; an offer must name a real place.
 export const SOURCES = [
@@ -60,6 +60,7 @@ export function checkOffer(o, kind) {
   const days = num(o.days);
   if (!(Number.isInteger(days) && days >= 1 && days <= LIMITS.days_max)) return 'the days must be between 1 and 180';
   if (String(o.note ?? '').length > LIMITS.note_max) return 'the note is too long (300 letters at most)';
+  const valid = checkValid(o.valid); if (valid) return valid;
   if (kind === 'nekir') {
     if (!(money(o.item) >= 1) || !(money(o.shipping) >= 0) || !(money(o.duty) >= 0)) return 'fill in the item price, the shipping and the customs';
     if (money(o.item) + money(o.shipping) + money(o.duty) > LIMITS.price_max) return 'the price is too high';
@@ -102,14 +103,73 @@ export function needsAnswer(r) {
   const last = r.messages.at(-1);
   return last ? last.from === 'owner' : !r.offers.some(o => o.kind === 'nekir');
 }
-const liveOffers = r => r.offers.filter(o => o.status === 'live');
-// What the bid board shows: the thing wanted, never who wants it or their phone.
-export const boardView = (r, me = null) => {
-  const live = liveOffers(r), mine = me ? live.find(o => o.kind === 'bid' && o.by_id === me.id) : null;
+// Offers that can still be accepted: live and not past their date.
+export const standing = (r, now = Date.now()) => r.offers.filter(o => o.status === 'live' && !isExpired(o, now));
+// What the bid board shows: the thing wanted and its photos, never who wants it or their phone.
+export const boardView = (r, me = null, now = Date.now()) => {
+  const live = standing(r, now), mine = me ? r.offers.find(o => o.status === 'live' && o.kind === 'bid' && o.by_id === me.id) : null;
   return { id: r.id, title: r.title, details: r.details, kind: r.kind, qty: r.qty, source: r.source, budget: r.show_budget ? r.budget : null, link: r.link, city: r.city, need_by: r.need_by, created_at: r.created_at,
-    bids: live.length, best: live.length ? Math.min(...live.map(o => o.total)) : null, own: !!me && r.owner_id === me.id,
-    mine: mine ? { id: mine.id, total: mine.total, days: mine.days, source: mine.source, note: mine.note, keeps: mine.keeps } : null };
+    photos: [...(r.photos ?? [])], bids: live.length, best: live.length ? Math.min(...live.map(o => o.total)) : null, own: !!me && r.owner_id === me.id,
+    mine: mine ? { id: mine.id, total: mine.total, days: mine.days, source: mine.source, note: mine.note, keeps: mine.keeps, valid_until: mine.valid_until ?? null, expired: isExpired(mine, now) } : null };
 };
+
+// ---------- photos: on a request, and in the chat ----------
+// A photo is kept as a small JPEG/PNG/WebP data address in demo mode, or an https address from storage on a live project.
+export const PHOTOS = { request_max: 4, msg_max: 3, chat_max: 24, chars_max: 700000 };
+const PIC = /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/]+=*$/;
+export const isPic = s => typeof s === 'string' && ((s.length <= PHOTOS.chars_max && PIC.test(s)) || /^https:\/\/[^\s"'<>()]+$/.test(s) || /^img\/[a-z0-9-]+\.(webp|jpg|png)$/.test(s));   // the last: the app's own sample photos
+export function checkPics(list, max, already = 0) {
+  if (!Array.isArray(list)) return 'that photo could not be read';
+  if (list.length + already > max) return max === PHOTOS.request_max ? 'at most 4 photos on a request' : max === PHOTOS.msg_max ? 'at most 3 photos in one message' : 'the chat has too many photos; call Nekir';
+  return list.every(isPic) ? null : 'that photo could not be read';
+}
+// A chosen file (a Blob after shrinking) as a data address. A string is passed on as it is, to be checked with isPic.
+export async function asPic(x) {
+  if (typeof x === 'string') return x;
+  if (!x?.arrayBuffer) return '';
+  const bytes = new Uint8Array(await x.arrayBuffer()); let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return `data:${/^image\/(jpeg|png|webp)$/.test(x.type) ? x.type : 'image/jpeg'};base64,${btoa(s)}`;
+}
+
+// ---------- how long an offer stands ----------
+export const VALID = { days: 7, max: 30 };
+export const validUntil = (days, now = Date.now()) => new Date(now + (Number(days) || VALID.days) * 864e5).toISOString();
+export const isExpired = (o, now = Date.now()) => o.status === 'live' && !!o.valid_until && Date.parse(o.valid_until) < now;
+export function checkValid(v) {
+  if (v === '' || v == null) return null;
+  const n = Number(v);
+  return Number.isInteger(n) && n >= 1 && n <= VALID.max ? null : 'an offer stands for 1 to 30 days';
+}
+
+// ---------- the shipment, told when the goods leave ----------
+export const CARRIERS = ['Ethiopian Airlines Cargo', 'DHL Express', 'FedEx', 'Aramex', 'UPS', 'Sea freight via Djibouti'];
+export function checkShipment(o, now = Date.now()) {
+  const carrier = String(o?.carrier ?? '').trim(), tracking = String(o?.tracking ?? '').trim();
+  if (carrier.length < 2 || carrier.length > 60) return 'write who carries it';
+  if (!/^[A-Za-z0-9][A-Za-z0-9 -]{3,39}$/.test(tracking)) return 'the tracking number is not right';
+  const d = Date.parse(o?.eta ?? '');
+  if (Number.isNaN(d) || d < now - 864e5 || d > now + LIMITS.days_max * 864e5) return 'give the expected date, within 180 days';
+  return null;
+}
+
+// ---------- the buyer rates the one who brought it ----------
+export function checkRating(o) {
+  const stars = Number(o?.stars);
+  if (!(Number.isInteger(stars) && stars >= 1 && stars <= 5)) return 'choose from 1 to 5 stars';
+  if (String(o?.text ?? '').trim().length > LIMITS.note_max) return 'the review is too long (300 letters at most)';
+  return null;
+}
+export const canRate = r => r.status === 'delivered' && !r.rating;
+// A seller's standing: what they had on Nekir before, with the ratings from Global Sales added.
+export function reputation(base, stars = [], deals = 0) {
+  const n0 = base?.reviews ?? 0, sum = (base?.rating ?? 0) * n0 + stars.reduce((a, b) => a + b, 0), reviews = n0 + stars.length;
+  return { rating: reviews ? Math.round(sum / reviews * 10) / 10 : null, reviews, deals: (base?.deals ?? 0) + deals };
+}
+
+// ---------- ask again: a finished request fills the form for a new one ----------
+export const againFrom = r => (r ? { title: r.title, details: r.details ?? '', kind: r.kind, qty: r.qty, link: r.link ?? '', source: r.source, budget: r.budget ?? '', show_budget: r.show_budget !== false,
+  city: r.city, phone: r.phone ?? '', open_bids: r.open_bids !== false, code: r.code } : null);
 
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';      // no 0/O or 1/I: read aloud over the phone
 export const refCode = (rand = Math.random) => 'NG-' + Array.from({ length: 6 }, () => ALPHA[Math.floor(rand() * ALPHA.length)]).join('');

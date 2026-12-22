@@ -1,5 +1,5 @@
 // Words for Nekir Qatera: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=4a5985a56f';
+import { getLang } from './i18n.js?v=c2c4555402';
 const S = {
   name: ['ነኪር ቃጤራ', 'Nekir Qatera'], nav: ['ቃጤራ', 'Qatera'],
   title: ['እቃዎን ከሌሎች ጋር በአንድ የጭነት መኪና ወደ ሌላ ከተማ ይላኩ', 'Send your goods to another city on a truck shared with others'],
@@ -61,6 +61,31 @@ const S = {
   noRoad: ['ወደ እርስዎ እየመጣ ያለ መኪና የለም', 'No truck is on its way to you'], arrived: ['መኪናው ደርሷል', 'The truck has arrived'], leftAt: ['የተነሳው', 'Left'], onBoard: ['የተጫኑ', 'On board'],
   noOut: ['ተቀባይ የሚጠብቅ እቃ የለም', 'Nothing is waiting for a receiver'], askCode: ['ተቀባዩን ኮዱን ይጠይቁ', 'Ask the receiver for the code'], hand: ['አስረክብ', 'Hand over'], handed: ['ተረክቧል', 'Handed over'],
   earned: ['ያገኙት ድርሻ', 'Your share so far'], handled: ['ያስተናገዱት እቃ', 'Parcels handled'], asDepot: ['መጋዘን', 'Depot'], done: ['ተከናውኗል', 'Done'], saved: ['ተቀምጧል', 'Saved'],
+  // choosing a truck
+  pickTruck: ['በየትኛው መኪና ይሂድ?', 'Which truck should it go on?'], anyTruck: ['ቀድሞ በሚነሳው መኪና', 'The first truck that leaves'], sendOnTruck: ['በዚህ መኪና ላክ', 'Send on this truck'],
+  pickTruckHint: ['የመረጡት መኪና ከወኪልዎ የሚነሳ እና ወደ ተቀባዩ መንገድ የሚሄድ መሆን አለበት።', 'The truck you choose must leave from your drop-off agent and go the receiver\'s way.'],
+  arrives: ['በግምት የሚደርሰው', 'Expected to arrive'], yourTruck: ['የመረጡት መኪና', 'Your truck'], dueBy: ['መድረስ የነበረበት', 'Should have arrived by'], lateNote: ['እቃው ዘግይቷል', 'The goods are late'],
+  forTruck: ['ለመኪና', 'For truck'], date: ['ቀን', 'Date'], amount: ['መጠን', 'Amount'],
+  // sharing and the label
+  shareTrack: ['ለተቀባዩ አጋራ', 'Share with the receiver'], shareMsg: ['እቃ በነኪር ቃጤራ ተልኮልዎታል። የመከታተያ ቁጥር፦', 'Goods are coming to you with Nekir Qatera. Tracking number:'],
+  sharePin: ['ኮዱን ለተቀባዩ ላክ', 'Send the code to the receiver'], pinMsg: ['እቃዎን ለመረከብ የሚጠየቁት ኮድ፦', 'The code you will be asked for when you collect:'], pinMsgTail: ['ይህን ኮድ ለሌላ ሰው አይስጡ።', 'Do not give this code to anyone else.'],
+  label: ['የእሽግ መለያ', 'Parcel label'], printLabel: ['መለያውን አትም', 'Print the label'], labelHint: ['አትመው በእያንዳንዱ እሽግ ላይ ይለጥፉ። የመረከቢያ ኮዱ በመለያው ላይ የለም።', 'Print it and stick it on each piece. The collection code is not on the label.'],
+  scanTrack: ['ለመከታተል ይቃኙ', 'Scan to track'],
+  // the truck's list
+  manifest: ['የጭነት ዝርዝር', 'Truck manifest'], printManifest: ['ዝርዝሩን አትም', 'Print the manifest'], signDriver: ['የሹፌር ፊርማ', 'Driver\'s signature'], signFrom: ['የላከው ወኪል ፊርማ', 'Sending agent\'s signature'], signTo: ['የተረከበው ወኪል ፊርማ', 'Receiving agent\'s signature'],
+  noManifest: ['በዚህ መኪና ላይ እቃ የለም', 'Nothing is on this truck'], parcelsN: ['እቃዎች', 'Parcels'], goesTo2: ['መድረሻ', 'Goes to'],
+  // proof of delivery
+  collector: ['የተረከበው ሰው ስም', 'Name of the person collecting'], pod: ['የማስረከቢያ ማረጋገጫ', 'Proof of delivery'], podBy: ['ተረካቢ', 'Collected by'], podCode: ['ኮዱ ተረጋግጦ ተሰጥቷል', 'Handed over after the code was checked'],
+  // claims
+  claim: ['ቅሬታ', 'Claim'], fileClaim: ['ቅሬታ አቅርብ', 'Make a claim'], claimLead: ['እቃው ከተበላሸ፣ ከጎደለ ወይም ከዘገየ ያሳውቁን። ወኪሉ እና አስተዳዳሪ ያዩታል።', 'Tell us if the goods were damaged, are missing or are late. The agents and an admin will look at it.'],
+  k_damaged: ['ተበላሽቷል', 'Damaged'], k_missing: ['ጠፍቷል ወይም ጎድሏል', 'Missing'], k_late: ['ዘግይቷል', 'Late'], claimText: ['ምን ሆነ?', 'What happened?'], sendClaim: ['ቅሬታውን ላክ', 'Send the claim'], claimSent: ['ቅሬታዎ ደርሷል', 'Your claim was received'],
+  c_open: ['እየታየ ነው', 'Being looked at'], c_accepted: ['ተቀባይነት አግኝቷል', 'Accepted'], c_refused: ['ተቀባይነት አላገኘም', 'Not accepted'], refund: ['የሚመለስ ገንዘብ (ብር)', 'Refund (birr)'], answer: ['መልስ', 'Answer'],
+  accept: ['ተቀበል', 'Accept'], decide: ['ውሳኔ', 'Decision'], t_claims: ['ቅሬታዎች', 'Claims'], noClaims: ['ቅሬታ የለም', 'No claims'], upTo: ['እስከ', 'up to'],
+  // storage
+  storage: ['የማቆያ ክፍያ', 'Storage fee'], freeUntil: ['ያለ ክፍያ የሚቆየው እስከ', 'Kept free until'], perDay: ['ከዚያ በኋላ በቀን', 'After that, a day'], daysOver: ['ቀን አልፏል', 'days over'], toPay: ['የሚከፈል', 'To pay'],
+  // money
+  t_money: ['ገቢ', 'Earnings'], owed: ['ያልተከፈለዎት', 'Owed to you'], paidOut: ['የተከፈለዎት', 'Paid to you'], r_origin: ['ተረከበ', 'Received'], r_dest: ['አስረከበ', 'Handed over'], r_storage: ['ማቆያ', 'Storage'],
+  markPaid: ['ተከፍሏል በል', 'Mark paid'], payAll: ['ሁሉንም ተከፍሏል በል', 'Mark all paid'], noLedger: ['ገና ገቢ የለም', 'No earnings yet'], sumTotal: ['ጠቅላላ ገቢ', 'Earned in all'], ledgerHint: ['ከእያንዳንዱ እቃ ያገኙት ድርሻ። ነኪር ሲከፍልዎ "ተከፍሏል" ይሆናል።', 'Your share from each parcel. It shows "Paid" once Nekir has paid you.'],
   // admin
   w_agents: ['ወኪል ለመሆን የጠየቁ', 'People asking to be Qatera agents'], yes: ['አጽድቅ', 'Approve'], no: ['አትቀበል', 'Refuse'], sample: ['ዋጋዎቹ እና ርቀቶቹ ናሙና ናቸው።', 'Prices and distances are samples.'],
 };
@@ -76,6 +101,12 @@ const E = {
   'take the payment first': 'መጀመሪያ ክፍያውን ይቀበሉ', 'this is not waiting at your depot': 'ይህ እቃ በእርስዎ መጋዘን አይጠብቅም', 'the code is not right': 'ኮዱ ትክክል አይደለም', 'this parcel does not go on that truck': 'ይህ እቃ በዚያ መኪና አይሄድም',
   'the truck is full': 'መኪናው ሞልቷል', 'truck not found': 'መኪናው አልተገኘም', 'load something first': 'መጀመሪያ እቃ ይጫኑ', 'fill in the plate, the driver and the capacity': 'ሰሌዳ፣ ሹፌር እና አቅም ይሙሉ', 'choose an agent in another city': 'በሌላ ከተማ ያለ ወኪል ይምረጡ',
   'admins only': 'ለአስተዳዳሪ ብቻ', 'too many open bookings': 'ብዙ ያልተጠናቀቁ ምዝገባዎች አሉዎት',
+  'that truck does not go your way': 'ያ መኪና በእቃዎ መንገድ አይሄድም', 'write the name of the person collecting': 'የተረካቢውን ስም ይጻፉ', 'a claim cannot be made on this shipment now': 'ለዚህ እቃ አሁን ቅሬታ ማቅረብ አይቻልም',
+  'choose what went wrong': 'ምን እንደተፈጠረ ይምረጡ', 'damage can be reported after collection': 'ብልሽት የሚነገረው እቃው ከተረከበ በኋላ ነው', 'describe what happened (10–500 letters)': 'የሆነውን ይግለጹ (10–500 ፊደል)',
+  'write a short answer': 'አጭር መልስ ይጻፉ', 'the refund is more than allowed': 'የሚመለሰው ገንዘብ ከሚፈቀደው በላይ ነው', 'this claim is already decided': 'በዚህ ቅሬታ ላይ አስቀድሞ ተወስኗል', 'nothing to mark paid': 'ያልተከፈለ ነገር የለም',
+  // only the live backend (0024_qatera.sql, qatera-api.js) says these
+  'agent not found': 'ወኪሉ አልተገኘም', 'you cannot decide your own request': 'በራስዎ ጥያቄ ላይ መወሰን አይችሉም', 'too many trucks loading': 'በመጫን ላይ ያሉ መኪኖች በዝተዋል',
+  'too many wrong codes; the sender should call Nekir': 'የተሳሳተ ኮድ ብዙ ጊዜ ገብቷል፤ ላኪው ነኪርን ይደውሉ',
 };
 export const sayQError = msg => (getLang() === 'en' ? msg : E[msg] ?? msg);
 export const qErrors = E;

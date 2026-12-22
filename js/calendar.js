@@ -95,3 +95,23 @@ export function nextFeast(date = new Date()) {
   }
   return null;
 }
+
+// Days in an Ethiopian month: 30, and Pagume has 6 days in the year before a Gregorian-style leap (y % 4 === 3), else 5.
+export const ethMonthLength = (y, m) => (m === 13 ? (y % 4 === 3 ? 6 : 5) : 30);
+// A local Date (at noon) for an Ethiopian date.
+export function ethToDate(y, m, d) {
+  const g = jdnToGreg(ethToJdn(y, m, d));
+  return new Date(g.y, g.m - 1, g.d, 12);
+}
+
+// The first and last day of the fast that `date` is in (same fast name), or null on a day without a fast.
+// It only follows the rules in dayInfo above; it adds none of its own.
+export function fastSpan(date = new Date()) {
+  const name = dayInfo(date).fast?.en;
+  if (!name) return null;
+  const at = n => new Date(date.getFullYear(), date.getMonth(), date.getDate() + n, 12);
+  let a = 0, b = 0;
+  while (a > -80 && dayInfo(at(a - 1)).fast?.en === name) a--;
+  while (b < 80 && dayInfo(at(b + 1)).fast?.en === name) b++;
+  return { first: at(a), last: at(b), days: b - a + 1, left: b + 1, after: dayInfo(at(b + 1)).feasts };
+}

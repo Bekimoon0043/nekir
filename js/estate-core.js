@@ -2,9 +2,9 @@
 // on it together. Nekir checks the land papers, gathers people from the same city, the same region or nearby, and
 // walks the group from gathering to a finished building. The landholder is paid in finished homes for the land; the
 // members pay for the building. This file holds the rules only: no browser, no database. Explained in docs/estate.md.
-// The database side (a Supabase migration with these same rules) is NOT written yet.
-import { phoneKey } from './shop-core.js?v=4a5985a56f';
-import { CITIES, cityOf, roadKm } from './qatera-core.js?v=4a5985a56f';
+// The database side has the same rules: supabase/migrations/0026_estate.sql (live methods in estate-api.js).
+import { phoneKey } from './shop-core.js?v=c2c4555402';
+import { CITIES, cityOf, roadKm } from './qatera-core.js?v=c2c4555402';
 
 // The owner's rule (2026-12-21): only land of at least 500 square metres can be posted.
 export const MIN_M2 = 500;
@@ -190,6 +190,7 @@ export function checkJoin(o, land) {
   const units = num(o.units);
   if (!(Number.isInteger(units) && units >= 1 && units <= LIMITS.units_max)) return 'you can take 1 to 3 homes';
   if (land && units > land.plan.member_units - takenBy(land, o.me)) return 'there are not that many homes left';
+  if (land) { const bad = checkHomes(land, o.homes, units, o.me); if (bad) return bad; }
   if (!cityOf(o.home)) return 'choose the city where you live';
   const where = checkPlace(o, false, 'home'); if (where) return where;
   if (!phoneKey(o.phone)) return 'your phone number is not right';
@@ -230,8 +231,175 @@ export const matches = (wish, land) => wish.status === 'waiting' && wish.kind ==
 export const publicView = (l, me = null) => {
   const taken = takenBy(l), mine = me ? l.members.find(m => m.id === me.id && m.status === 'in') : null;
   return { id: l.id, code: l.code, city: l.city, sub: l.sub ?? '', woreda: l.woreda ?? null, kebele: l.kebele ?? null, area: l.area, m2: l.m2, kind: l.kind, floors: l.floors, owner_pct: l.owner_pct, tenure: l.tenure, about: l.about, status: l.status, progress: l.progress ?? 0,
-    plan: { ...l.plan }, taken, left: l.plan.member_units - taken, members: l.members.filter(m => m.status === 'in').length, created_at: l.created_at, own: !!me && l.owner_id === me.id, mine: mine ? { units: mine.units } : null };
+    plan: { ...l.plan }, taken, left: l.plan.member_units - taken, members: l.members.filter(m => m.status === 'in').length, created_at: l.created_at, waiting: (l.waitlist ?? []).length, own: !!me && l.owner_id === me.id, mine: mine ? { units: mine.units, homes: [...(mine.homes ?? [])] } : null };
 };
+
+// ---------- which home: the homes of a plan, floor by floor (2026-12-22) ----------
+// Homes are numbered floor by floor from the ground (G-1, G-2, 1-1, 1-2…); villas are numbered V1, V2… In a mixed
+// building the ground floor holds the shops. The landholder's homes are spread evenly over the floors, so no floor is
+// all theirs (a sample rule: the real split is written in the contract).
+export const HOMES_SHOWN = 300;      // above this the picker is not shown and Nekir assigns the homes
+export function homesOf(l) {
+  const p = l?.plan, F = Number(l?.floors) || 1;
+  if (!p?.units) return [];
+  const per = Math.ceil(p.units / F), list = [];
+  for (let i = 0; i < p.units; i++) {
+    if (l.kind === 'villas') { list.push({ no: `V${i + 1}`, floor: null, type: 'villa' }); continue; }
+    const f = Math.floor(i / per);
+    list.push({ no: `${f === 0 ? 'G' : f}-${(i % per) + 1}`, floor: f, type: l.kind === 'shops' || (l.kind === 'mixed' && f === 0) ? 'shop' : 'home' });
+  }
+  const own = new Set(Array.from({ length: p.owner_units }, (_, i) => Math.floor((i + 0.5) * p.units / p.owner_units)));
+  return list.map((h, i) => ({ ...h, owner: own.has(i) }));
+}
+// The homes members may take that nobody else holds (`except`: one person, so they can keep or change their own).
+export const heldBy = (l, except = null) => new Set(l.members.filter(m => m.status === 'in' && m.id !== except).flatMap(m => m.homes ?? []));
+export const freeHomes = (l, except = null) => { const held = heldBy(l, except); return homesOf(l).filter(h => !h.owner && !held.has(h.no)); };
+// The homes chosen on the join form, as a clean list. Empty means "Nekir picks".
+export const homeList = v => [...new Set((Array.isArray(v) ? v : String(v ?? '').split(/[\s,]+/)).map(x => String(x).trim().toUpperCase()).filter(Boolean))];
+export function checkHomes(l, chosen, units, me = null) {
+  const list = homeList(chosen);
+  if (!list.length) return null;
+  if (list.length !== Number(units)) return 'choose as many homes as you take';
+  const all = homesOf(l), held = heldBy(l, me);
+  for (const no of list) {
+    const h = all.find(x => x.no === no);
+    if (!h || h.owner) return 'that home is not for members';
+    if (held.has(no)) return 'that home is already taken';
+  }
+  return null;
+}
+// The homes a member ends up with: the ones chosen, or the ones they had, or the first free ones.
+export function pickHomes(l, chosen, units, me = null, had = []) {
+  const list = homeList(chosen);
+  if (list.length) return list;
+  const free = freeHomes(l, me).map(h => h.no), keep = had.filter(no => free.includes(no)).slice(0, units);
+  return [...keep, ...free.filter(no => !keep.includes(no))].slice(0, units);
+}
+
+// ---------- the waiting list: when the homes are all taken (2026-12-22) ----------
+// Someone may wait when fewer homes are left than they want. When a member leaves while people are being gathered,
+// the first people on the list who fit are moved in, in the order they came.
+export function waitProblem(l, me, units) {
+  const no = joinProblem(l, me); if (no) return no;
+  const n = Number(units);
+  if (!(Number.isInteger(n) && n >= 1 && n <= LIMITS.units_max)) return 'you can take 1 to 3 homes';
+  if (n <= l.plan.member_units - takenBy(l, me.id)) return 'there are homes left: take one';
+  if (l.members.some(m => m.id === me.id && m.status === 'in')) return 'you are already in this project';
+  return null;
+}
+
+// ---------- transferring a place after the group is formed (2026-12-22) ----------
+// A member may hand their place to another verified person; an admin approves. What was paid is settled between
+// the two of them, outside Nekir; the payments recorded move with the place.
+export const FORMED = ['forming', 'permit', 'building'];
+export function transferProblem(l, me) {
+  if (!me) return 'sign in first';
+  if (!FORMED.includes(l.status)) return l.status === 'gathering' ? 'before the group is formed, leave instead' : 'this project is closed';
+  if (!l.members.some(m => m.id === me.id && m.status === 'in')) return 'you are not in this project';
+  if ((l.transfers ?? []).some(t => t.from === me.id && t.status === 'asked')) return 'you already asked to transfer your place';
+  return null;
+}
+// The person a place goes to: the link to their Nekir page (…#/page/u-…) or the account number on it.
+export const personRef = v => { const t = String(v ?? '').trim(), m = t.match(/page\/([\w-]{3,60})/) ?? t.match(/^(u-[\w-]{1,60})$/); return m ? m[1] : null; };
+export function checkTarget(l, me, to) {
+  if (!to) return 'no Nekir account has this number';
+  if (to.id === me.id) return 'you cannot transfer your place to yourself';
+  if (!to.level) return 'the new person must have a verified account';
+  if (to.admin) return 'an admin gathers people, and does not join';
+  if (to.id === l.owner_id) return 'the landholder cannot take the place of a member';
+  if (l.members.some(m => m.id === to.id && m.status === 'in')) return 'this person is already in this project';
+  return null;
+}
+
+// ---------- the members vote (2026-12-22) ----------
+// An admin, or any member, opens a proposal with 2 to 6 options and a closing day. Each member votes once and their
+// vote counts once for each home they hold. Members, the landholder and admins see the results; the landholder does
+// not vote (an open question for the lawyer: docs/estate.md).
+export const TOPICS = ['design', 'builder', 'stage', 'other'];
+export const VOTE = { q_min: 5, q_max: 200, opt_max: 80, opts_min: 2, opts_max: 6, days_min: 1, days_max: 60, open_max: 5 };
+const DAY = 86400e3;
+// The closing day typed on the form ("2027-01-15"): the vote closes at the end of that day.
+export const closesAt = ymd => { const m = String(ymd ?? '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return null; const d = new Date(+m[1], +m[2] - 1, +m[3], 23, 59); return Number.isNaN(d.getTime()) || d.getDate() !== +m[3] ? null : d.toISOString(); };
+export const optionList = v => (Array.isArray(v) ? v : String(v ?? '').split('\n')).map(x => String(x).trim().replace(/\s+/g, ' ')).filter(Boolean);
+export function checkVote(o, now = Date.now()) {
+  if (!TOPICS.includes(o.topic)) return 'choose what the vote is about';
+  const q = String(o.q ?? '').trim();
+  if (q.length < VOTE.q_min || q.length > VOTE.q_max) return 'write the question (5 to 200 letters)';
+  const opts = optionList(o.options);
+  if (opts.length < VOTE.opts_min || opts.length > VOTE.opts_max) return 'give 2 to 6 options, one on each line';
+  if (opts.some(x => x.length > VOTE.opt_max)) return 'an option is too long (80 letters at most)';
+  if (new Set(opts.map(x => x.toLowerCase())).size !== opts.length) return 'two options are the same';
+  const at = closesAt(o.closes), days = at ? (Date.parse(at) - now) / DAY : NaN;
+  if (!(days >= VOTE.days_min && days < VOTE.days_max + 1)) return 'the vote closes 1 to 60 days from today';
+  return null;
+}
+export const voteOpen = (v, now = Date.now()) => !v.closed_at && Date.parse(v.closes_at) > now;
+export const canPropose = l => !['review', 'rejected', 'closed', 'done'].includes(l.status);
+// Homes for each option, how many homes voted, and the winner (null while tied or empty).
+export function tally(v) {
+  const homes = v.options.map(() => 0);
+  for (const b of Object.values(v.ballots ?? {})) homes[b.option] += b.homes;
+  const voted = homes.reduce((s, n) => s + n, 0), top = Math.max(0, ...homes);
+  return { homes, voted, people: Object.keys(v.ballots ?? {}).length, winner: top && homes.filter(n => n === top).length === 1 ? homes.indexOf(top) : null };
+}
+export function ballotProblem(l, v, me, option, now = Date.now()) {
+  if (!me) return 'sign in first';
+  if (!l.members.some(m => m.id === me.id && m.status === 'in')) return 'only members vote';
+  if (!voteOpen(v, now)) return 'this vote is closed';
+  if (v.ballots?.[me.id]) return 'you already voted';
+  const n = Number(option);
+  if (!(Number.isInteger(n) && n >= 0 && n < v.options.length)) return 'choose one of the options';
+  return null;
+}
+
+// ---------- payments, member by member and stage by stage (2026-12-22) ----------
+// An admin calls each stage with a day it must be paid by; the first is called when the group is formed. Members pay
+// into the group's own bank account and an admin marks each payment received, with the bank receipt number.
+// A called stage not paid by its day is overdue. Nekir never holds the money.
+export const CALL_DAYS = 30;
+export const stageOrder = s => RATES.stages.findIndex(([x]) => x === s);
+export function checkCall(l, stage, due, now = Date.now()) {
+  const i = stageOrder(stage);
+  if (i < 0) return 'choose the stage';
+  if (!FORMED.includes(l.status)) return 'payments are called after the group is formed';
+  if (i > 0 && !l.calls?.[RATES.stages[i - 1][0]]) return 'call the stages in order';
+  const at = closesAt(due), days = at ? (Date.parse(at) - now) / DAY : NaN;
+  if (!(days >= 0 && days <= 120)) return 'the day to pay by is from today to 120 days ahead';
+  return null;
+}
+export function schedule(l, member, now = Date.now()) {
+  const rows = payments(l.plan).map(s => {
+    const due_at = l.calls?.[s.stage] ?? null, paid = l.paid?.[member.id]?.[s.stage] ?? null;
+    const state = paid ? 'paid' : !due_at ? 'later' : Date.parse(due_at) < now ? 'overdue' : 'due';
+    return { stage: s.stage, pct: s.pct, amount: s.amount * member.units, due_at, paid_at: paid?.at ?? null, ref: paid?.ref ?? '', state };
+  });
+  const sum = st => rows.filter(r => st.includes(r.state)).reduce((s, r) => s + r.amount, 0);
+  return { rows, total: sum(['paid', 'due', 'overdue', 'later']), paid: sum(['paid']), due: sum(['due', 'overdue']), overdue: sum(['overdue']), later: sum(['later']) };
+}
+export const checkRef = ref => (String(ref ?? '').trim().length > 40 ? 'the receipt number is too long (40 letters at most)' : null);
+
+// ---------- papers and photos (2026-12-22) ----------
+// The land certificate scan and the site plan are seen only by the landholder, the members and admins. Photos are
+// shrunk in the browser first; a PDF is kept as it is. Kept in this browser on sample data, so sizes are small.
+export const DOC_KINDS = ['certificate', 'plan', 'other'];
+export const FILES = { docs_max: 8, doc_bytes: 1.4e6, name_max: 80, note_photos_max: 4, photo_bytes: 450e3 };
+const dataBytes = url => Math.ceil((String(url).length - String(url).indexOf(',') - 1) * 3 / 4);
+export function checkDoc(d, have = 0) {
+  if (!DOC_KINDS.includes(d?.kind)) return 'say what the paper is';
+  if (have >= FILES.docs_max) return 'a project keeps 8 papers at most; remove one first';
+  if (!/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,/.test(String(d.url ?? ''))) return 'choose a photo or a PDF';
+  if (dataBytes(d.url) > FILES.doc_bytes) return 'the file is too large (a PDF up to 1 MB)';
+  if (String(d.name ?? '').length > FILES.name_max) return 'the file name is too long';
+  return null;
+}
+export function checkNotePhotos(list = []) {
+  if (list.length > FILES.note_photos_max) return 'up to 4 photos with one news';
+  for (const u of list) {
+    if (!/^data:image\/(jpeg|png|webp);base64,/.test(String(u ?? ''))) return 'choose photos only';
+    if (dataBytes(u) > FILES.photo_bytes) return 'a photo is too large';
+  }
+  return null;
+}
 
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';      // no 0/O or 1/I: read aloud over the phone
 export const landCode = (rand = Math.random) => 'NR-' + Array.from({ length: 6 }, () => ALPHA[Math.floor(rand() * ALPHA.length)]).join('');

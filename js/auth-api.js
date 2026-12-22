@@ -2,7 +2,7 @@
 // Uses only the anon key and the person's own session; every rule is enforced again on the server
 // (Supabase Auth, migration 0011 functions, tg-auth).
 // NOTE: written against the schema and supabase-js v2, not yet run against a live project.
-import { checkSignUp, checkEmail, checkPassword, checkName } from './auth.js?v=4a5985a56f';
+import { checkSignUp, checkEmail, checkPassword, checkName } from './auth.js?v=c2c4555402';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const site = () => location.origin + location.pathname;        // where email links come back to
@@ -73,6 +73,12 @@ export function extendApi(api, { sb, rpc, must, uid, exchange }) {
       forget(); return true;
     },
     async logOut() { await sb.auth.signOut(); forget(); return true; },
+    // the rules run in the database (0020), then the server shuts the sign-in (functions/delete-account)
+    async deleteMyAccount() {
+      const { data, error } = await sb.functions.invoke('delete-account', { body: {} });
+      if (error) fail(data?.error ?? (await error.context?.json?.().catch(() => null))?.error ?? error.message);
+      await sb.auth.signOut(); forget(); return true;
+    },
     async signOut() { await sb.auth.signOut(); forget(); return true; },
     async resetPassword(email) {
       const e = checkEmail(email); if (e) fail(e);

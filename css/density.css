@@ -26,7 +26,7 @@ h2 { font-size:1.25rem; }
 /* ---------- controls: smaller under a mouse, still 44px under a finger ---------- */
 .btn { min-height:44px; padding-inline:20px; }
 .tab { min-height:40px; padding:6px 14px; }
-input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="datetime-local"], input[type="search"],
+input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="datetime-local"], input[type="time"], input[type="search"],
 input[type="email"], input[type="password"], input[type="url"], select, textarea { min-height:44px; }
 @media (hover:hover) and (pointer:fine) {
   .btn { min-height:40px; padding-inline:18px; }

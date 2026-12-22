@@ -43,7 +43,7 @@ h1 em, h2 em { font-style: normal; color: var(--accent-text); }
 .btn.cta { width: auto; padding-inline: 26px 22px; gap: 12px; } .btn.cta svg.i { width: 19px; height: 19px; stroke-width: 2.2; } .disc { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--disc); color: var(--disc-ink); } .disc svg.i { width: 18px; height: 18px; stroke-width: 2.2; }
 .badge { font-weight: 600; } .badge.request { color: var(--on-rubric); } .badge.verified { color: var(--indigo); border-color: color-mix(in srgb, var(--indigo) 45%, transparent); }
 .tab { padding: 9px 16px; background: var(--surface); color: var(--text); min-height: 44px; display: inline-flex; align-items: center; }
-input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="datetime-local"], input[type="search"], input[type="email"], input[type="password"], input[type="url"], select, textarea { border-radius: 8px; min-height: 48px; }
+input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="datetime-local"], input[type="time"], input[type="search"], input[type="email"], input[type="password"], input[type="url"], select, textarea { border-radius: 8px; min-height: 48px; }
 label { color: var(--text); font-weight: 500; } label small, label .small { font-weight: 400; color: var(--muted); }
 input:focus, select:focus, textarea:focus { border-color: var(--focus); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent); }
 input[type="checkbox"], input[type="radio"] { accent-color: var(--primary); }

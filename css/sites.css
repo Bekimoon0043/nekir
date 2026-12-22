@@ -16,5 +16,33 @@
   .ws-steps small { font-size: .8rem; }
 }
 
+/* the brief: chips for style, colours, pages and parts (2026-12-22) */
+.ws-set { margin: 0; padding: 0; border: 0; min-width: 0; display: grid; gap: 8px; } .ws-set legend { padding: 0; margin-bottom: 6px; font-weight: 600; color: var(--text); }
+.ws-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ws-chip { position: relative; display: inline-flex; cursor: pointer; }
+.ws-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.ws-chip span { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); color: var(--text); font-size: .94rem; }
+.ws-chip input:checked + span { border-color: var(--pine, var(--primary)); box-shadow: inset 0 0 0 1px var(--pine, var(--primary)); background: var(--surface-2); font-weight: 600; }
+.ws-chip input:focus-visible + span { outline: 2px solid var(--pine, var(--primary)); outline-offset: 2px; }
+.ws-dot { display: inline-block; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line); flex: none; }
+.ws-tags { display: flex; flex-wrap: wrap; gap: 6px; } .ws-tag { display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border: 1px solid var(--line); border-radius: 999px; font-weight: 500; font-size: .88rem; background: var(--surface-2); }
+@media (pointer: coarse) { .ws-chip span { min-height: 44px; } }
+/* the member's content */
+.ws-pics { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 10px; } .ws-pics figure { margin: 0; display: grid; gap: 4px; }
+.ws-pics img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); display: block; }
+.ws-pics .ws-rm { min-height: 40px; justify-content: center; font-size: .86rem; }
+.ws-menu { white-space: pre-wrap; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--surface-2); font-size: .94rem; }
+/* after launch: care plan, address, update requests */
+.ws-after { border-color: var(--pine, var(--primary)); } .ws-h { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-text); } .ws-h svg.i { width: 18px; height: 18px; }
+.ws-after > div + div { padding-top: 12px; border-top: 1px solid var(--line); }
+.ws-remind { margin: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-weight: 600; }
+.ws-tk { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .ws-tk li { display: grid; gap: 6px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; } .ws-tk li.done { background: var(--surface-2); }
+.ws-tk p { margin: 0; overflow-wrap: anywhere; } .ws-answer { color: var(--text); }
+.ws-after .row.between { gap: 8px; flex-wrap: wrap; } .ws-paid { justify-self: start; align-self: start; white-space: normal; }
+.ws .gl-dl dd.ws-tags { font-weight: 500; }
+/* stars: the review form, the member's review, words in the showcase */
+.ws-dim { opacity: .28; } .ws-reviewed .stars { font-size: 1.15rem; } .ws-rate .star-pick span { width: 44px; height: 44px; }
+.ws-quote { margin: 4px 0 0; padding-top: 10px; border-top: 1px solid var(--line); display: grid; gap: 4px; } .ws-quote blockquote { margin: 0; font-size: .94rem; overflow-wrap: anywhere; }
+
 /* example links: one legend, one labelled box each (2026-12-21) */
 .ws-ex { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; min-width: 0; } .ws-ex legend { padding: 0; margin-bottom: 4px; font-weight: 500; color: var(--text); }

@@ -1,9 +1,9 @@
 // Photos on posts: up to 6 per post, shrunk in the browser before upload so they are cheap to send
 // and quick to open on a slow connection. Screens are pure strings (escaped); the browser-only work
 // (shrinking, previews) happens in the handlers at the bottom.
-import { esc, getLang } from './i18n.js?v=4a5985a56f';
-import { icon } from './icons.js?v=4a5985a56f';
-import { small } from './pics.js?v=4a5985a56f';
+import { esc, getLang } from './i18n.js?v=c2c4555402';
+import { icon } from './icons.js?v=c2c4555402';
+import { small } from './pics.js?v=c2c4555402';
 
 export const MAX_PHOTOS = 6;
 const MAX_RAW = 20 * 1024 * 1024;          // a phone photo before shrinking

@@ -1,9 +1,9 @@
 // Demo version of the admin functions. Same rules as supabase/migrations/0015_admin.sql, in simplified form.
 // What an admin decides here changes the sample data in this browser only.
-import { PARISHES, catBySlug } from './categories.js?v=4a5985a56f';
-import { cleanSite, blankSite } from './site.js?v=4a5985a56f';
+import { PARISHES, catBySlug } from './categories.js?v=c2c4555402';
+import { cleanSite, blankSite } from './site.js?v=c2c4555402';
 
-const REASONS = ['scam', 'fake', 'forbidden', 'rude', 'other'];
+const REASONS = ['scam', 'fake', 'forbidden', 'rude', 'price', 'duplicate', 'category', 'other'];      // as reports_reason_check (0019)
 const RANGE = { protected_fee_pct: [0, 20], protected_limit_etb: [0, 1e7], auto_release_days: [1, 30] };
 
 export function extendAdminDemo(demo, h) {
@@ -69,7 +69,7 @@ export function extendAdminDemo(demo, h) {
     amount: d.amount + d.platform_fee, payout_amount: d.amount, messages: [] });
   const within = (x, days) => Date.now() - new Date(x) < days * 864e5;
   const sum = (list, f) => Math.round(list.reduce((n, x) => n + f(x), 0) * 100) / 100;
-  const waiting = () => all().filter(p => vers[p.id]?.status === 'pending');
+  const waiting = () => all().filter(p => vers[p.id]?.status === 'pending' || vers[p.id]?.upgrade);
 
   Object.assign(demo, {
     // ---------- anyone with an account ----------
@@ -102,8 +102,8 @@ export function extendAdminDemo(demo, h) {
     async adminQueue() {
       admin();
       return {
-        people: waiting().map(p => { const v = vers[p.id]; return { id: p.id, level: v.level, id_type: v.idType ?? null, id_last4: v.idLast4 ?? null, business_name: v.business ?? null,
-          created_at: new Date(v.at).toISOString(), first_ok: false, mine: p === h.ME, parish: v.parish, person: personRow(p) }; }).sort((a, b) => -newest(a, b)),
+        people: waiting().map(p => { const v0 = vers[p.id], v = v0.upgrade ?? v0; return { id: p.id, level: v.level, id_type: v.idType ?? null, id_last4: v.idLast4 ?? null, business_name: v.business ?? null,
+          upgrade_from: v0.upgrade ? v0.level : null, created_at: new Date(v.at).toISOString(), first_ok: false, mine: p === h.ME, parish: v.parish, person: personRow(p) }; }).sort((a, b) => -newest(a, b)),
         posts: posts.filter(p => p.status === 'pending_review').map(postRow).sort((a, b) => -newest(a, b)) };
     },
     async adminPeople({ q = '', filter = 'all', limit = 30 } = {}) {
@@ -141,9 +141,16 @@ export function extendAdminDemo(demo, h) {
     // ---------- deciding ----------
     async decideVerification(pid, yes, reason = '') {
       const me = admin(), v = vers[pid];
-      if (v?.status !== 'pending') fail('already decided');
+      if (v?.status !== 'pending' && !v?.upgrade) fail('already decided');
       if (pid === me.id) fail('you cannot verify yourself');
       const p = find(pid);
+      if (v.upgrade) {                                   // a verified person asked for a higher level: a no keeps the level they have
+        const u = v.upgrade; delete v.upgrade;
+        if (yes) { Object.assign(v, { level: u.level, parish: u.parish, idType: u.idType, idLast4: u.idLast4, changed: true }); p.level = u.level; p.parish = u.parish; delete v.upgradeRefused; }
+        else v.upgradeRefused = clean(reason) || true;
+        note(yes ? 'verification.approve' : 'verification.reject', p.name, yes ? { level: u.level, upgrade: true } : { reason: clean(reason) || null, upgrade: true });
+        return;
+      }
       Object.assign(v, { status: yes ? 'approved' : 'rejected', reason: yes ? null : clean(reason) || null, changed: true });
       if (yes) { p.level = v.level; p.parish = v.parish; }
       note(yes ? 'verification.approve' : 'verification.reject', p.name, yes ? { level: v.level } : { reason: v.reason });

@@ -44,3 +44,33 @@
 
 /* each step's joining line is drawn by the next step, so the circles must sit above it or the numbers look struck through (2026-12-21) */
 .qt-steps span { z-index: 1; }
+
+/* choosing a truck, sharing, the label, the manifest, claims and the money tab (2026-12-22) */
+.qt-truck > .btn { justify-self: start; }
+.qt-share { gap: 10px; } .qt-share .btn { min-height: 44px; }
+.qt-label { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 14px; align-items: start; padding: 14px; border: 2px dashed var(--line); border-radius: var(--radius); background: var(--surface); }
+.qt-label span { font-size: .92rem; overflow-wrap: anywhere; }
+.qt-qr { width: 132px; aspect-ratio: 1; padding: 4px; background: #fff; border-radius: 8px; } .qt-qr svg { display: block; width: 100%; height: auto; }
+.qt-store { border-left: 3px solid var(--accent-text); }
+.qt-claim p { margin: 0; } .qt-decide { padding-top: 8px; border-top: 1px solid var(--line); } .qt-decide fieldset { gap: 4px 18px; } .qt-decide .qt-two label { align-content: start; }
+.qt-decide textarea, .qt textarea { font: inherit; }
+.qt-table-wrap { overflow-x: auto; margin-inline: -4px; }
+.qt-table { width: 100%; border-collapse: collapse; font-size: .9rem; } .qt-table th { text-align: left; font-size: .8rem; color: var(--muted); font-weight: 600; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+.qt-table td { padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; } .qt-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.qt-table td .btn { min-height: 40px; white-space: nowrap; } .qt-table th { text-transform: none; letter-spacing: 0; } .qt-table .qt-route { display: inline-flex; gap: 4px; } .qt-table .qt-route b { font-weight: 500; }
+.qt-do label:has(input[name="by"]) { flex: 1 1 180px; } .qt-do input[name="by"] { width: 100%; }
+.qt-mhead { display: grid; gap: 12px; } .qt-facts { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 4px 14px; margin: 0; font-size: .92rem; } .qt-facts dt { color: var(--muted); } .qt-facts dd { margin: 0; overflow-wrap: anywhere; }
+.qt-signs { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 24px; margin-top: 24px; } .qt-sign { display: grid; gap: 4px; } .qt-sign span { height: 36px; border-bottom: 1px solid var(--text); } .qt-sign small { color: var(--muted); }
+.qt-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); } .qt-stats a.stat { color: inherit; text-decoration: none; } .qt-stats a.stat:hover { border-color: var(--pine); }
+html[lang="am"] .qt-stats .stat span, html[lang="am"] .qt-table th { font-size: 13px; }
+@media (max-width: 420px) { .qt-label { grid-template-columns: 96px minmax(0, 1fr); } .qt-qr { width: 96px; } .qt-stats .stat { padding: 10px; } .qt-stats .stat b { font-size: 1.05rem; } }
+@media (min-width: 960px) { .qt-mhead { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); align-items: start; } .qt-manifest-page { max-width: 1000px; margin-inline: auto; width: 100%; } }
+
+/* printing: only the label, or only the manifest (body[data-print] is set by printOnly in shop.js, which hides the rest) */
+@media print {
+  body[data-print="qt-label"] .qt-label, body[data-print="qt-label"] .qt-label *, body[data-print="qt-manifest"] .qt-manifest, body[data-print="qt-manifest"] .qt-manifest * { visibility: visible; }
+  body[data-print="qt-label"] .qt-label { position: absolute; left: 0; top: 0; width: 150mm; grid-template-columns: 50mm 1fr; border: 2px dashed #000; color: #000; background: #fff; font-size: 13pt; }
+  body[data-print="qt-label"] .qt-qr { width: 50mm; }
+  body[data-print="qt-manifest"] .qt-manifest { position: absolute; left: 0; top: 0; width: 100%; border: 0; box-shadow: none; color: #000; background: #fff; }
+  body[data-print="qt-manifest"] .qt-table-wrap { overflow: visible; } body[data-print="qt-manifest"] .qt-table td, body[data-print="qt-manifest"] .qt-table th { border-color: #000; color: #000; }
+}

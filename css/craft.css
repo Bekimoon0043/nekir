@@ -102,3 +102,82 @@ html:not([data-first="home"]) .sk-grid { margin-top:28px; }
 .search-start h3 { margin:0 0 10px; font-size:var(--t-sm, 14px); font-weight:650; color:var(--muted); }
 .search-start .pills { display:flex; flex-wrap:wrap; gap:8px; }
 .search-start .finder-cats { grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); max-width:980px; }
+
+/* verification: what each level may do (views.js verify) */
+.level-guide { display:grid; gap:8px; margin:0; padding:0; list-style:none; counter-reset:lvl; }
+.level-guide li { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:2px 12px; padding:12px 14px; border:1px solid var(--line); border-radius:12px; background:var(--surface); counter-increment:lvl; }
+.level-guide li::before { content:counter(lvl); grid-row:span 2; display:grid; place-items:center; width:30px; height:30px; border-radius:50%; background:var(--surface-2); color:var(--text); font-weight:700; }
+.level-guide li > .small { grid-column:2; }
+.level-guide li > .badge { grid-column:3; grid-row:1 / span 2; }
+.level-guide li.is-now { border-color:color-mix(in srgb, var(--pine) 50%, var(--line)); }
+.level-guide li.is-now::before { background:var(--pine); color:var(--bg); }
+
+/* seller page (views.js page) */
+.seller-head .avatar.big { width:52px; height:52px; font-size:1.3rem; }
+.seller-head h1 { margin:0; }
+.trust-facts { gap:6px 14px; }
+.trust-facts span { display:inline-flex; align-items:center; gap:5px; }
+.trust-facts svg.i { width:16px; height:16px; }
+.star-bars { display:grid; gap:4px; max-width:360px; }
+.star-bars div { display:grid; grid-template-columns:34px 1fr 28px; align-items:center; gap:8px; font-size:.85rem; }
+.star-bars i { height:8px; border-radius:99px; background:var(--surface-2); overflow:hidden; }
+.star-bars b { display:block; height:100%; border-radius:99px; background:var(--pine); }
+
+/* price reduced (views.js wasPrice) and the author's tools on a post */
+.was { text-decoration:line-through; }
+.big-price .row { gap:8px; align-items:baseline; }
+.owner-tools p { margin:0; }
+
+/* "Recently viewed" on the home page: the clear button reads like the "See all" link beside other rails */
+.recent-rail .recent-clear { background:none; border:0; padding:0 4px; min-height:44px; font:inherit; font-weight:600; color:var(--muted); cursor:pointer; }
+.recent-rail .recent-clear:hover { color:var(--text); text-decoration:underline; }
+
+/* inbox: a conversation with a message not yet read on this device */
+.card.post.unread .title { font-weight:700; }
+.card.post .dot-new { display:inline-block; width:9px; height:9px; border-radius:50%; background:var(--accent); margin-inline-end:8px; vertical-align:middle; flex:none; }
+
+/* "Show more" under a long list */
+.more-wrap { display:flex; justify-content:center; padding:8px 0 4px; }
+.more-wrap .more-btn { min-width:200px; }
+
+/* price board: which way a price moved this week. Up is wine (dearer for the buyer), down is pine. */
+.trend { font-size:13px; font-weight:600; white-space:nowrap; }
+.trend.up { color:var(--accent-text); } .trend.down { color:var(--green); } .trend.flat { color:var(--muted); }
+
+/* saved searches: the save button under the filters, and the list on the Saved page */
+.save-search-row { display:flex; justify-content:flex-end; }
+.save-search-row .btn svg.i { width:17px; height:17px; }
+.saved-searches .ss-row { align-items:center; gap:10px; padding:10px 12px; }
+.saved-searches .ss-row a { color:var(--text); min-height:40px; display:flex; align-items:center; }
+.ss-drop { background:none; border:0; font-size:20px; line-height:1; color:var(--muted); min-width:40px; min-height:40px; cursor:pointer; border-radius:8px; }
+.ss-drop:hover { color:var(--text); background:var(--surface-2); }
+
+/* how many photos a post has, in the corner of its card picture (only when more than one) */
+.pic .pic-count { position:absolute; left:8px; bottom:8px; display:inline-flex; align-items:center; gap:4px; padding:3px 8px; border-radius:999px;
+  background:rgba(20,20,20,.72); color:#fff; font-size:12px; font-weight:600; line-height:1.2; pointer-events:none; }
+.pic .pic-count svg.i { width:14px; height:14px; }
+:lang(am) .pic .pic-count { font-size:13px; }
+
+/* no internet: a plain bar above the bottom navigation, in the pine of the top band */
+.net-bar { position:fixed; left:0; right:0; bottom:calc(64px + env(safe-area-inset-bottom)); z-index:60; padding:10px 16px; text-align:center;
+  background:#153f33; color:#fff; font-size:14px; line-height:1.4; }
+.net-bar[hidden] { display:none; }
+@media (min-width: 900px) { .net-bar { bottom:0; } }
+
+/* terms and privacy: a readable column */
+.privacy-page { max-width:720px; }
+.privacy-page p { line-height:1.65; }
+.privacy-page h2 { font-size:19px; }
+/* account: deleting sits closed under a plain summary */
+.del-account > summary { cursor:pointer; color:var(--danger); font-weight:600; min-height:44px; display:flex; align-items:center; }
+
+/* Me: what is left to set up */
+.setup-card .setup-bar { height:8px; border-radius:999px; background:var(--surface-2); overflow:hidden; }
+.setup-card .setup-bar span { display:block; height:100%; background:var(--green); border-radius:inherit; }
+.setup-steps { list-style:none; margin:0; padding:0; display:grid; gap:2px; }
+.setup-steps li { display:flex; align-items:center; gap:10px; min-height:40px; }
+.setup-steps li.done { color:var(--muted); }
+.setup-steps li.done > span:first-child { color:var(--green); font-weight:700; width:18px; text-align:center; }
+.setup-steps a { display:flex; align-items:center; gap:10px; width:100%; min-height:44px; color:var(--text); font-weight:600; }
+.setup-steps a > span:first-child { width:18px; text-align:center; color:var(--muted); }
+.setup-steps a svg.i { margin-inline-start:auto; width:16px; height:16px; }

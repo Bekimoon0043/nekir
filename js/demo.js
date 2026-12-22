@@ -1,15 +1,15 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=4a5985a56f';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=4a5985a56f';
-import { applyFilters } from './filters.js?v=4a5985a56f';
-import { extendDemo } from './learn-demo.js?v=4a5985a56f';
-import { extendShopDemo } from './shop-demo.js?v=4a5985a56f';
-import { extendAdminDemo } from './admin-demo.js?v=4a5985a56f';
-import { extendQateraDemo } from './qatera-demo.js?v=4a5985a56f';
-import { extendGlobalDemo } from './global-demo.js?v=4a5985a56f';
-import { extendEstateDemo } from './estate-demo.js?v=4a5985a56f';
-import { extendSitesDemo } from './sites-demo.js?v=4a5985a56f';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=c2c4555402';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=c2c4555402';
+import { applyFilters } from './filters.js?v=c2c4555402';
+import { extendDemo } from './learn-demo.js?v=c2c4555402';
+import { extendShopDemo } from './shop-demo.js?v=c2c4555402';
+import { extendAdminDemo } from './admin-demo.js?v=c2c4555402';
+import { extendQateraDemo } from './qatera-demo.js?v=c2c4555402';
+import { extendGlobalDemo } from './global-demo.js?v=c2c4555402';
+import { extendEstateDemo } from './estate-demo.js?v=c2c4555402';
+import { extendSitesDemo } from './sites-demo.js?v=c2c4555402';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -109,7 +109,7 @@ const responses = [];
 const deals = [];
 const saved = {};          // personId -> Set of saved post ids
 const favorites = () => (saved[ME.id] ??= new Set());
-const reviewsBy = {};      // 'personId dealId' -> true once that person has reviewed
+const reviewsBy = {};      // 'personId dealId' -> the review that person left: { subject, rating, comment, role, by, at }
 
 function addThread(p, responder) {
   let th = threads.find(x => x.post.id === p.id && x.responder.id === responder.id);
@@ -417,7 +417,8 @@ export const demo = {
   },
   async reportPosition(pos) { myPosition = { ...pos, updated_at: new Date().toISOString() }; if (driver.mode) driver.pos = { lat: pos.lat, lng: pos.lng }; return true; },
   async stopSharing() { myPosition = null; return true; },
-  async me() { return { id: ME.id, name: ME.name, level: ver().status === 'approved' ? ver().level : null, parish: ME.parish, pendingVerification: ver().status === 'pending',
+  async me() { return { id: ME.id, name: ME.name, level: ver().status === 'approved' ? ver().level : null, parish: ME.parish, pendingVerification: ver().status === 'pending' || !!ver().upgrade,
+    upgradeTo: ver().upgrade?.level ?? null, upgradeRefused: ver().upgradeRefused ?? null,
     refused: ver().status === 'rejected' ? ver().reason || true : null, admin: !!ME.admin, blocked: ME.blocked?.reason ?? null }; },
   async signIn() { return true; },
   async signOut() { return true; },
@@ -484,9 +485,40 @@ export const demo = {
   },
 
   // ---- favourites and closing (Jiji-style) ----
+  // deleting my account (as delete_my_account, 0020): refused while a deal is open; my posts come down, saved items go
+  async forgetMe() {
+    if (deals.some(d => [d.payer.id, d.provider.id].includes(ME.id) && ['agreed', 'paid', 'delivered', 'disputed'].includes(d.status))) fail('finish or cancel your open deals first');
+    for (const p of posts) if (p.author.id === ME.id && ['draft', 'pending_review', 'live'].includes(p.status)) p.status = 'removed';
+    favorites().clear();
+    return true;
+  },
   async favorites() { return this.listPosts({ ids: [...favorites()] }); },
   async favoriteIds() { return ME?.id ? [...favorites()] : []; },      // only the ids: the hearts on the cards
   async toggleFavorite(pid) { const f = favorites(); if (f.delete(pid)) return false; f.add(pid); return true; },
+  // the author corrects a post (title, details, price, city). A lower price keeps the old one: "price reduced".
+  async editPost(pid, o = {}) {
+    const p = posts.find(x => x.id === pid);
+    if (!p || p.author.id !== ME.id) fail('post not found or not yours');
+    if (!['live', 'pending_review'].includes(p.status)) fail('only a live post can be changed');
+    const title = String(o.title ?? '').trim(), body = String(o.body ?? '').trim(), price = o.price_min === '' || o.price_min == null ? null : Number(o.price_min);
+    if (title.length < 3 || title.length > 140) fail('title is too short');
+    if (body.length > 2000) fail('details are too long');
+    if (price != null && !(price >= 0)) fail('price cannot be negative');
+    const was = p.attrs?.was_price ?? p.price_min, attrs = { ...p.attrs, edited_at: new Date().toISOString() };
+    if (p.price_min != null && price != null && price < p.price_min) attrs.was_price = was;
+    else if (price == null || p.price_min == null || price >= was) delete attrs.was_price;
+    Object.assign(p, { title, body, price_min: price, city: String(o.city ?? '').trim().slice(0, 60) || null, attrs });
+    return true;
+  },
+  // back to the top of "latest", once a day
+  async renewPost(pid) {
+    const p = posts.find(x => x.id === pid);
+    if (!p || p.author.id !== ME.id) fail('post not found or not yours');
+    if (p.status !== 'live') fail('only a live post can be renewed');
+    if (Date.now() - new Date(p.created_at) < 86400e3) fail('a post can be renewed once a day');
+    p.created_at = new Date().toISOString(); p.attrs = { ...p.attrs, renewed: (p.attrs?.renewed ?? 0) + 1 };
+    return true;
+  },
   async markClosed(pid, reason) {
     const p = posts.find(x => x.id === pid);
     if (!p || p.author.id !== ME.id) fail('post not found or not yours');
@@ -528,7 +560,7 @@ export const demo = {
         const last = rs[rs.length - 1];
         return { id: th.id, post_id: th.post.id, post_title: th.post.title, other: other(th), last_at: th.last_at,
                  last_text: last ? (last.note || (last.amount != null ? String(last.amount) : last.type)) : '',
-                 last_type: last?.type ?? 'message',
+                 last_type: last?.type ?? 'message', last_mine: last ? last.sender.id === ME.id : false,
                  open_cards: rs.filter(r => r.type !== 'message' && r.sender.id !== ME.id && r.status === 'sent').length };
       });
   },
@@ -573,7 +605,22 @@ export const demo = {
     if (d.payer.id !== ME.id || d.payment_mode !== 'protected' || d.status !== 'agreed') fail('this deal is not awaiting payment');
     if (d.provider.blocked) fail('this seller is blocked, do not pay them');
     d.status = 'paid'; d.code = String(Math.floor(100000 + Math.random() * 900000));
+    d.release_at = new Date(Date.now() + (rules.auto_release_days ?? 7) * 86400e3).toISOString();      // as escrow_holds.auto_release_at
     return { mode: 'demo' };
+  },
+  // either side, before payment: what accepting took is given back (as cancel_deal, 0018)
+  async cancelDeal(did, reason = '') {
+    const d = deals.find(x => x.id === did && [x.payer.id, x.provider.id].includes(ME.id)) ?? fail('deal not found');
+    if (d.status !== 'agreed') fail('only a deal that is not paid yet can be cancelled');
+    const p = d.post, qty = d.quantity ?? 1;
+    d.status = 'cancelled'; d.cancelled_by = ME.id; d.cancel_reason = String(reason ?? '').trim().slice(0, 300) || null;
+    if (d.response?.slot) { const sl = p.slots?.find(x => x.id === d.response.slot); if (sl) sl.booked = Math.max(0, sl.booked - qty); }
+    if (p.kind === 'goods' && p.direction === 'offer' && p.mode === 'sell' && p.quantity != null) {
+      if (p.status === 'closed' && p.quantity <= 0 && !p.attrs?.closed_reason) p.status = 'live';
+      p.quantity += qty;
+    }
+    if (d.response?.status === 'accepted') d.response.status = 'withdrawn';
+    return true;
   },
   async confirmReceipt(did) {
     const d = deals.find(x => x.id === did) ?? fail('deal not found');
@@ -593,12 +640,19 @@ export const demo = {
     if (d.status !== 'paid') fail('a dispute can be opened only while the payment is held');
     d.status = 'disputed'; d.dispute = { id: id('ds'), status: 'open', reason, opened_by: ME.id, created_at: new Date().toISOString() }; return true;
   },
-  async review(did, rating) {
+  async review(did, rating, comment = '') {
     const d = deals.find(x => x.id === did) ?? fail('deal not found');
+    if (![d.payer.id, d.provider.id].includes(ME.id)) fail('only the two sides of a deal can review it');
     if (d.status !== 'settled') fail('you can review once the deal is complete');
     if (reviewsBy[`${ME.id} ${did}`]) fail('you have already reviewed this deal');
-    if (!(rating >= 1 && rating <= 5)) fail('choose 1 to 5');
-    reviewsBy[`${ME.id} ${did}`] = true; return true;
+    if (!(Number.isInteger(rating) && rating >= 1 && rating <= 5)) fail('choose 1 to 5');
+    const other = d.payer.id === ME.id ? d.provider : d.payer;
+    reviewsBy[`${ME.id} ${did}`] = { subject: other.id, rating, comment: String(comment ?? '').trim().slice(0, 500), role: d.payer.id === ME.id ? 'provider' : 'payer',
+      by: ME.name, title: d.terms?.title ?? d.post?.title ?? '', at: new Date().toISOString() };
+    // the person's stars now count this review too
+    const n = other.reviews ?? 0;
+    other.rating = Math.round((((other.rating ?? rating) * n) + rating) / (n + 1) * 10) / 10; other.reviews = n + 1;
+    return true;
   },
 
   async prices() { return priceRows; },
@@ -606,16 +660,30 @@ export const demo = {
   async getPage(pid) {
     const person = Object.values(people).find(x => x.id === pid);
     if (!person || (person.blocked && !ME.admin && person.id !== ME.id)) return null;
-    return { ...person, level: person.id === ME.id ? (await this.me()).level : person.level,
+    const left = Object.values(reviewsBy).filter(r => r && typeof r === 'object' && r.subject === pid)
+      .map(r => ({ rating: r.rating, comment: r.comment, role: r.role, by: r.by, title: r.title, at: r.at }));
+    const sample = person.reviews && samplePeople.has(pid) ? [
+      { rating: 5, comment: 'እንደተገለጸው ነው። በሰዓቱ አስረክቧል።', role: 'provider', by: 'ሰላም ገ.', at: ago(90) },
+      { rating: 4, comment: 'ጥሩ ነው። ትንሽ ዘግይቷል።', role: 'provider', by: 'ዮናስ በ.', at: ago(300) },
+      { rating: 5, comment: '', role: 'payer', by: 'ዳዊት ኃ.', at: ago(700) }].slice(0, person.reviews) : [];
+    return { ...person, level: person.id === ME.id ? (await this.me()).level : person.level, joined: person.joined ?? ago(24 * 420),
+             reply_h: person.reply_h ?? (person.deals > 20 ? 1 : person.deals > 5 ? 3 : null),
              posts: (await this.listPosts({ authorId: pid })),
-             reviewList: person.reviews ? [
-               { rating: 5, comment: 'እንደተገለጸው ነው። በሰዓቱ አስረክቧል።', role: 'provider', at: ago(90) },
-               { rating: 4, comment: 'ጥሩ ነው።', role: 'provider', at: ago(300) }] : [] };
+             reviewList: [...left, ...sample].sort((a, b) => String(b.at).localeCompare(String(a.at))) };
   },
 
   async requestVerification({ parish, level, idType, idLast4 }) {
+    if (!rank[level]) fail('choose a level');
     if (level !== 'member' && !(idLast4 && idLast4.length >= 4)) fail('an ID type and its last 4 characters are required for this level');
-    ver(); vers[ME.id] = { status: 'pending', level, parish: PARISHES.find(p => p.id === parish) ?? P1, at: Date.now(),
+    const v = ver();
+    if (v.status === 'pending' || v.upgrade) fail('your request is already waiting for a decision');
+    if (v.status === 'approved') {                       // asking for more keeps the badge you have until an admin decides
+      if (rank[level] <= rank[v.level]) fail('you are already verified at this level');
+      v.upgrade = { level, parish: PARISHES.find(p => p.id === parish) ?? v.parish ?? P1, at: Date.now(), idType: idType ?? null, idLast4: String(idLast4 ?? '').slice(-4) || null };
+      delete v.upgradeRefused;
+      return true;
+    }
+    vers[ME.id] = { status: 'pending', level, parish: PARISHES.find(p => p.id === parish) ?? P1, at: Date.now(),
       idType: level === 'member' ? null : idType ?? null, idLast4: level === 'member' ? null : String(idLast4).slice(-4) };
     return true;
   },
@@ -701,6 +769,7 @@ function dealView(d) {
            other: role === 'payer' ? d.provider : d.payer, code: role === 'payer' ? d.code : null,
            pickup: d.kind === 'goods' ? { am: 'የሰንበት ት/ቤት ቢሮ', en: 'Sunday school office' } : null,
            created_at: d.created_at, reviewed: !!reviewsBy[`${ME.id} ${d.id}`], dispute: d.dispute,
+           release_at: d.status === 'paid' ? d.release_at ?? null : null, cancel_reason: d.cancel_reason ?? null, cancelled_by_me: d.cancelled_by === ME.id,
            nekir_delivery: places.some(pl => pl.owner_id === d.provider.id && pl.delivers) };
 }
 

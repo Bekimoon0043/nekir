@@ -1,17 +1,17 @@
 // The home page footer (2026-12-22, the owner did not like the long plain lists): a closing line with the three things
 // to do, the three promises that make Nekir safe, the links in four named groups, and today's Ethiopian date.
 // Everything stays open (the owner asked on 2026-12-22 for no "More about Nekir" fold).
-import { esc, getLang, pick, t } from './i18n.js?v=4a5985a56f';
-import { icon } from './icons.js?v=4a5985a56f';
-import { DOORS } from './categories.js?v=4a5985a56f';
-import { toEthiopian, formatEth } from './calendar.js?v=4a5985a56f';
-import { accent } from './welcome.js?v=4a5985a56f';
-import { W as shopT } from './shop-text.js?v=4a5985a56f';
-import { Q as qT } from './qatera-text.js?v=4a5985a56f';
-import { G as gT } from './global-text.js?v=4a5985a56f';
-import { R as esT } from './estate-text.js?v=4a5985a56f';
-import { W as swT } from './sites-text.js?v=4a5985a56f';
-import { Y as fyT } from './foryou.js?v=4a5985a56f';
+import { esc, getLang, pick, t } from './i18n.js?v=c2c4555402';
+import { icon } from './icons.js?v=c2c4555402';
+import { DOORS } from './categories.js?v=c2c4555402';
+import { toEthiopian, formatEth } from './calendar.js?v=c2c4555402';
+import { accent } from './welcome.js?v=c2c4555402';
+import { W as shopT } from './shop-text.js?v=c2c4555402';
+import { Q as qT } from './qatera-text.js?v=c2c4555402';
+import { G as gT } from './global-text.js?v=c2c4555402';
+import { R as esT } from './estate-text.js?v=c2c4555402';
+import { W as swT } from './sites-text.js?v=c2c4555402';
+import { Y as fyT } from './foryou.js?v=c2c4555402';
 
 const S = {
   buy: ['ግዢ እና ሽያጭ', 'Buy and sell'], work: ['ሥራ እና አገልግሎት', 'Work and services'], nekir: ['የነኪር አገልግሎቶች', 'Nekir services'],
@@ -40,7 +40,7 @@ export function footer(api, { now = new Date(), rides = false } = {}) {
         ${group(L('nekir'), [api.qtHome && ['#/qatera', qT('name'), 'truck'], api.glHome && ['#/global', gT('name'), 'globe'], api.esHome && ['#/estate', esT('name'), 'home'], api.swHome && ['#/sites', swT('name'), 'laptop']])}
         ${group(L('church'), [['#/day', t('today')], door('places'), ['#/map', t('qMap')]])}
       </div>
-      <div class="nf-bottom"><span>© ${now.getFullYear()} Nekir</span><span class="nf-date">${esc(L('todayIs'))} ${esc(formatEth(e, e.wd, getLang()))}</span><a href="#/credits">${esc(t('credits'))}</a>
+      <div class="nf-bottom"><span>© ${now.getFullYear()} Nekir</span><span class="nf-date">${esc(L('todayIs'))} ${esc(formatEth(e, e.wd, getLang()))}</span><a href="#/privacy">${esc(getLang() === 'en' ? 'Terms and privacy' : 'ደንቦች እና የግል መረጃ')}</a><a href="#/credits">${esc(t('credits'))}</a>
         <button class="nf-up" type="button" data-action="to-top">${esc(L('top'))} <span aria-hidden="true">↑</span></button></div>
     </div>
   </footer>`;

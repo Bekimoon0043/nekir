@@ -2,9 +2,9 @@
 // the facts and skills on a job's page, the application form, and the two forms the Telegram bot opens
 // (#/tg/job and #/tg/apply), which hand their answers back to the bot. The fields, checks and the
 // channel text are in job-core.js, shared with the bot (tools/bot-jobs.mjs).
-import { esc, getLang, setLang, when } from './i18n.js?v=4a5985a56f';
-import { icon } from './icons.js?v=4a5985a56f';
-import { JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS, GENDERS, EDUCATION, MAX, jw, cleanJob, cleanApplication, jobFromPost, jobFacts, employerText, today, bytes } from './job-core.js?v=4a5985a56f';
+import { esc, getLang, setLang, when } from './i18n.js?v=c2c4555402';
+import { icon } from './icons.js?v=c2c4555402';
+import { JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS, GENDERS, EDUCATION, MAX, jw, cleanJob, cleanApplication, jobFromPost, jobFacts, employerText, today, bytes } from './job-core.js?v=c2c4555402';
 
 const W = {
   tip:        ['ግልጽ ማስታወቂያ ጥሩ አመልካች ያመጣል፦ ሥራው ምን እንደሆነ፣ የሥራ ሰዓቱን፣ ቦታውን እና ክፍያውን ይጻፉ።', 'A clear post brings better applicants: say what the work is, the hours, the place and the pay.'],

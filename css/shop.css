@@ -79,6 +79,38 @@ fieldset.plain { border: 0; margin: 0; padding: 0; }
 .scan-box video { width: 100%; max-height: 220px; object-fit: cover; border-radius: 12px; background: #000; }
 .receipt { max-width: 320px; margin: 8px auto; padding: 14px; background: #fff; color: #111; border-radius: 6px; text-align: center; font-size: .88rem; } .receipt td { padding: 3px 0; border: 0; } .receipt td:last-child { text-align: right; white-space: nowrap; } .receipt .t td { font-weight: 800; border-top: 1px dashed #777; border-bottom: 1px dashed #777; padding: 6px 0; }
 
+/* ratings, opening hours, reviews */
+.shop-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.front-more { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; color: var(--muted); }
+.rating { color: var(--text); font-weight: 600; white-space: nowrap; } .rating .star, .star-row { color: var(--gold); }
+.hours-now { color: var(--muted); } .hours-now.is-open { color: var(--green); font-weight: 600; }
+.star-row { letter-spacing: 1px; white-space: nowrap; } .star-row .off { color: var(--line); }
+.reviews { display: grid; gap: 10px; } .review { display: grid; gap: 6px; padding: 12px 14px; } .review p { margin: 0; }
+.rate-row { display: flex; gap: 4px; }
+.rate-row label { position: relative; cursor: pointer; } .rate-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.rate-row .st { display: grid; place-items: center; width: 44px; height: 44px; font-size: 1.9rem; line-height: 1; color: var(--line); border-radius: 10px; }
+.rate-row input:focus-visible + .st { outline: 3px solid var(--focus); outline-offset: 1px; }
+.rate:has(input[value="1"]:checked) label:nth-child(-n+1) .st, .rate:has(input[value="2"]:checked) label:nth-child(-n+2) .st, .rate:has(input[value="3"]:checked) label:nth-child(-n+3) .st,
+.rate:has(input[value="4"]:checked) label:nth-child(-n+4) .st, .rate:has(input[value="5"]:checked) label:nth-child(-n+5) .st { color: var(--gold); }
+details > summary .star-row { margin-left: 6px; }
+.hours-set input[type="time"] { width: 100%; min-height: 44px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); font: inherit; color-scheme: light dark; }
+.hours-set input[type="time"]:focus { border-color: var(--focus); outline: 0; }
+@media (pointer: coarse) { .hours-set input[type="time"] { font-size: 16px; } }
+.days span { min-width: 44px; justify-content: center; }
+.pills input[type="checkbox"]:checked + span { background: var(--text); color: var(--bg); border-color: var(--text); }
+.vpick span { min-height: 44px; }
+.pills input:disabled + span { opacity: .45; text-decoration: line-through; cursor: not-allowed; }
+a.padd { display: grid; place-items: center; text-decoration: none; }
+
+/* sizes on the product form, returns, shift report */
+.vrow { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: end; padding-top: 8px; border-top: 1px solid var(--line); }
+.vrow:first-of-type { border-top: 0; padding-top: 0; } .vrow input { min-width: 0; }
+.rt-row input { width: 84px; flex: none; min-height: 42px; }
+.z-split > div { display: grid; gap: 4px; align-content: start; }
+.held .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.ticket .row .btn.grow { flex: 1 1 0; }
+@media (max-width: 420px) { .vrow { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } .vrow > label:first-of-type { grid-column: 1 / -1; } .z-split { grid-template-columns: 1fr; } }
+
 @media (min-width: 960px) {
   body:is([data-route="shops"], [data-route="shop"], [data-route="item"], [data-route="myshop"], [data-route="till"]) #view > * { max-width: none; }
   .pgrid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }

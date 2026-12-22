@@ -1,5 +1,5 @@
 // Words for the shop screens: Amharic first, English second. Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=4a5985a56f';
+import { getLang } from './i18n.js?v=c2c4555402';
 const S = {
   shops: ['ሱቆች', 'Shops'], shopsHint: ['በNekir የተረጋገጡ ሰዎች ሱቆች', 'Shops run by people verified with Nekir'], findShop: ['ሱቅ ወይም እቃ ፈልግ', 'Find a shop or a product'],
   noShops: ['ምንም ሱቅ አልተገኘም', 'No shop found'], seeAll: ['ሁሉንም', 'See all'], fromShops: ['ከሱቆች', 'From the shops'], products: ['እቃዎች', 'Products'],
@@ -59,6 +59,42 @@ const S = {
   // till
   tillEmpty: ['እቃ ይንኩ ወይም ባርኮድ ይቃኙ', 'Tap a product or scan a barcode'], otherItem: ['ሌላ እቃ', 'Other item'], charge: ['ተቀበል', 'Charge'], received: ['የተቀበሉት', 'Received'], change: ['መልስ', 'Change'], custPhone: ['የደንበኛ ስልክ (ለነጥብ)', 'Customer phone (for points)'], hasPoints: ['ነጥብ አላቸው', 'points'], usePoints: ['ነጥብ ተጠቀም', 'Use points'], newCust: ['አዲስ ደንበኛ', 'New customer'],
   clear: ['አጽዳ', 'Clear'], offline: ['ኢንተርኔት የለም፤ ሽያጩ በስልኩ ተቀምጦ በኋላ ይላካል።', 'No internet. Sales are kept on this phone and sent later.'], waiting: ['ሽያጭ ለመላክ እየጠበቀ ነው', 'sales waiting to be sent'], notSaved: ['ያልተመዘገበ ሽያጭ፦', 'Sale not recorded:'], tryAgain: ['እንደገና ሞክር', 'Try again'], discard: ['ተወው', 'Discard'], sureDiscard: ['ይህ ሽያጭ አይመዘገብም። ይቀጥል?', 'This sale will not be recorded. Continue?'],
+  hold: ['አቆይ', 'Hold'], held: ['የቆዩ ሽያጮች', 'Held sales'], heldOne: ['ሽያጭ', 'Sale'], heldToast: ['ሽያጩ ቆይቷል፤ በኋላ ይቀጥሉበታል', 'Sale held; pick it up again later'], heldLeft: ['ያልተጨረሱ ሽያጮች አሉ', 'There are held sales'],
+  split: ['በሁለት መንገድ ይከፈል', 'Split the payment'], part1: ['በዚህ የተከፈለ', 'Paid this way'], part2: ['ቀሪው በ', 'The rest by'], rest: ['ቀሪ', 'Rest'],
+  spSum: ['የሁለቱ ክፍያዎች ድምር ከጠቅላላው ጋር እኩል መሆን አለበት', 'The two parts must add up to the total'], spSame: ['ሁለት የተለያዩ የክፍያ መንገዶች ይምረጡ', 'Choose two different ways to pay'], spTwo: ['ክፍያው ለሁለት ብቻ ይከፈላል', 'A payment splits into two parts only'],
+  cashierT: ['ገንዘብ ተቀባይ', 'Cashier'], closeShiftLink: ['ፈረቃ ዝጋ', 'Close shift'],
+  // returns
+  returns: ['ተመላሽ', 'Return items'], rtHint: ['የተመለሱትን እቃዎች ብዛት ይምረጡ። እቃዎቹ ወደ ክምችት ይመለሳሉ።', 'Choose how many of each item came back. They go back into stock.'], rtBy: ['ገንዘቡ የተመለሰው በ', 'Money given back by'],
+  rtDo: ['ተመላሹን መዝግብ', 'Record the return'], refunded: ['ተመልሷል', 'refunded'], rtNone: ['ቢያንስ አንድ እቃ ይምረጡ', 'Choose at least one item'], rtTooMany: ['ከተሸጠው በላይ መመለስ አይቻልም', 'You cannot return more than was sold'],
+  rtBad: ['ተመላሹን ያስተካክሉ', 'Check the return'], rtNotDone: ['የተጠናቀቀ ሽያጭ ብቻ ነው የሚመለሰው', 'Only a finished sale can be returned'], rtMethod: ['ገንዘቡ እንዴት እንደተመለሰ ይምረጡ', 'Choose how the money was given back'],
+  rtVoid: ['ተመላሽ ያለበትን ሽያጭ መሰረዝ አይቻልም', 'A sale with returns cannot be voided'], sureReturn: ['ተመላሹ ይመዝገብ? ገንዘቡ ለደንበኛው ይመለሳል።', 'Record this return? The money goes back to the customer.'], pastReturns: ['ተመላሾች', 'Returns'], ofN: ['ከ', 'of'],
+  // shift close
+  shift: ['የፈረቃ ሪፖርት', 'Shift report'], shiftSince: ['ከዚህ ሰዓት ወዲህ፦', 'Since'], closeShift: ['ፈረቃውን ዝጋ', 'Close the shift'], closeHint: ['ሳጥኑን ቆጥረው ያስገቡ። ሪፖርቱ ይቀመጣል፤ ቀጣዩ ፈረቃ ከዜሮ ይጀምራል።', 'Count the box and enter it. The report is kept and the next shift starts from zero.'],
+  byCashier: ['በገንዘብ ተቀባይ', 'By cashier'], byMethod: ['በክፍያ መንገድ', 'By way of paying'], refunds: ['ተመላሽ', 'Refunds'], net: ['የተጣራ', 'Net'], gross: ['ሽያጭ', 'Sales'], shiftClosed: ['ፈረቃው ተዘግቷል ✓', 'Shift closed ✓'],
+  pastShifts: ['ያለፉ ፈረቃዎች', 'Past shifts'], unknownCashier: ['ያልተመዘገበ', 'Not recorded'], noShiftSales: ['በዚህ ፈረቃ ገና ሽያጭ የለም', 'No sales in this shift yet'], closedBy: ['የዘጋው', 'closed by'],
+  // stock changes
+  adjust: ['ክምችት አስተካክል', 'Adjust stock'], adjHint: ['ቆጥረው ያገኙትን ቁጥር፣ ወይም የተበላሸውን ወይም የጠፋውን ብዛት ያስገቡ።', 'Enter what you counted, or how many were damaged or lost.'], why: ['ምክንያት', 'Reason'],
+  aj_counted: ['ቆጠራ', 'Counted'], aj_damaged: ['ተበላሽቷል', 'Damaged'], aj_lost: ['ጠፍቷል', 'Lost'], adjN: ['ብዛት', 'How many'], adjDo: ['ለውጡን መዝግብ', 'Record the change'], stockLog: ['የክምችት ለውጦች', 'Stock changes'],
+  adjNumber: ['ትክክለኛ ሙሉ ቁጥር ያስገቡ', 'Enter a whole number'], adjTooMany: ['ካለው ክምችት በላይ መቀነስ አይቻልም', 'That is more than is in stock'], adjNotCounted: ['ይህ እቃ አይቆጠርም፤ መጀመሪያ ቆጠራ ይመዝግቡ', 'This item is not counted; record a count first'], adjReason: ['ምክንያት ይምረጡ', 'Choose a reason'], nowIn: ['አሁን', 'now'],
+  // sales file
+  csv: ['ሽያጩን አውርድ (CSV)', 'Download sales (CSV)'], csvHint: ['በExcel ወይም በGoogle Sheets ይከፈታል።', 'Opens in Excel or Google Sheets.'],
+  cs_number: ['ቁጥር', 'Number'], cs_date: ['ቀን እና ሰዓት', 'Date and time'], cs_channel: ['ከየት', 'Channel'], cs_status: ['ሁኔታ', 'Status'], cs_buyer: ['ገዢ', 'Buyer'], cs_items: ['እቃዎች', 'Items'], cs_delivery: ['ማድረሻ', 'Delivery'], cs_refunded: ['የተመለሰ', 'Refunded'], cs_paid: ['የተከፈለበት', 'Paid with'],
+  // sizes and colours
+  variants: ['መጠን ወይም ቀለም', 'Sizes or colours'], variantsHint: ['ለምሳሌ S፣ M፣ L ወይም ነጭ፣ ጥቁር። እያንዳንዱ የራሱ ክምችት አለው፤ ዋጋ የሚጽፉት ከእቃው ዋጋ ከተለየ ብቻ ነው።', 'For example S, M, L or white, black. Each has its own stock; write a price only if it differs from the product price.'],
+  vLabel: ['መጠን ወይም ቀለም', 'Size or colour'], vOwnPrice: ['ዋጋ (ከተለየ)', 'Price (if different)'], vRows: ['ተጨማሪ ባዶ መስመሮች ለማግኘት ያስቀምጡ።', 'Save to get more empty rows.'], pickV: ['መጠን ወይም ቀለም ይምረጡ', 'Choose a size or colour'],
+  vName: ['የመጠኑ ወይም የቀለሙ ስም ከ1 እስከ 40 ፊደል ይሁን', 'Give each size or colour a name of 1 to 40 letters'], vSame: ['ሁለት መስመሮች አንድ ስም አላቸው', 'Two rows have the same name'], vStock: ['ክምችቱ ሙሉ ቁጥር ይሁን', 'Stock must be a whole number'],
+  vPrice: ['የመጠኑን ዋጋ ያስተካክሉ', 'Check the price of a size'], vMany: ['ከ30 በላይ መጠን ወይም ቀለም አይቻልም', 'At most 30 sizes or colours'], vPick: ['መጠን ወይም ቀለም ይምረጡ', 'Choose a size or colour'], editSizes: ['መጠኖቹን አስተካክል', 'Edit sizes'],
+  // opening hours
+  hours: ['የሥራ ሰዓት', 'Opening hours'], hoursHint: ['በአዲስ አበባ ሰዓት። ባዶ ከተተወ አይታይም።', 'Addis Ababa time. Leave empty to show no hours.'], opensAt: ['የሚከፈትበት', 'Opens at'], closesAt: ['የሚዘጋበት', 'Closes at'], openDays: ['ክፍት የሆኑ ቀናት', 'Open on'],
+  hOpen: ['አሁን ክፍት ነው · {t} ይዘጋል', 'Open now · closes {t}'], hClosed: ['አሁን ዝግ ነው · {d}{t} ይከፈታል', 'Closed now · opens {d}{t}'], tomorrow: ['ነገ', 'tomorrow'], everyDay: ['በየቀኑ', 'Every day'],
+  hoursBad: ['ሰዓቱን ያስተካክሉ፤ የመዝጊያው ሰዓት ከመክፈቻው በኋላ ይሁን', 'Check the hours: closing must come after opening'], hoursDays: ['ቢያንስ አንድ ቀን ይምረጡ', 'Choose at least one day'],
+  dw0: ['እሑድ', 'Sunday'], dw1: ['ሰኞ', 'Monday'], dw2: ['ማክሰኞ', 'Tuesday'], dw3: ['ረቡዕ', 'Wednesday'], dw4: ['ሐሙስ', 'Thursday'], dw5: ['ዓርብ', 'Friday'], dw6: ['ቅዳሜ', 'Saturday'],
+  pt_morning: ['ከጠዋቱ', 'AM'], pt_afternoon: ['ከሰዓት በኋላ', 'PM'], pt_evening: ['ከምሽቱ', 'PM'], pt_night: ['ከሌሊቱ', 'AM'],
+  // reviews
+  reviews: ['የገዢዎች አስተያየት', 'What buyers say'], nReviews: ['አስተያየት', 'reviews'], outOf5: ['ከ5', 'out of 5'], rateShop: ['ሱቁን ይገምግሙ', 'Rate this shop'], rateHint: ['እቃውን ተረክበዋል። ሱቁ እንዴት ነበር?', 'You have the goods. How was the shop?'],
+  rvText: ['አስተያየት (አማራጭ)', 'Comment (optional)'], rvSend: ['ላክ', 'Send'], rvThanks: ['ስለ አስተያየትዎ እናመሰግናለን ✓', 'Thank you for your review ✓'], yourReview: ['የእርስዎ ግምገማ', 'Your review'], rvChange: ['ግምገማውን ቀይር', 'Change your review'],
+  rvStars: ['ከ1 እስከ 5 ኮከብ ይምረጡ', 'Choose 1 to 5 stars'], rvLong: ['አስተያየቱ ከ500 ፊደል አይብለጥ', 'Keep the comment under 500 characters'], rvNotYet: ['ሱቁን መገምገም የሚቻለው እቃውን ከተረከቡ በኋላ ነው', 'You can rate the shop once you have the goods'], stars: ['ኮከብ', 'stars'],
+  buyAgain: ['እንደገና ግዛ', 'Buy again'], againSome: ['አንዳንድ እቃዎች ዛሬ ስለሌሉ አልተጨመሩም', 'Some items are not available today and were left out'], againNone: ['ከዚህ ትእዛዝ ዛሬ የሚገኝ እቃ የለም', 'Nothing from this order is available today'],
   receipt: ['ደረሰኝ', 'Receipt'], notTax: ['ይህ የታክስ ደረሰኝ አይደለም', 'This is not a tax receipt'], thanks: ['እናመሰግናለን', 'Thank you'], newSale: ['አዲስ ሽያጭ', 'New sale'], print: ['አትም', 'Print'], earned: ['ያገኙት ነጥብ', 'Points earned'], scan: ['ቃኝ', 'Scan'], notFound: ['በዚህ ኮድ እቃ የለም', 'No product with this code'], noCamera: ['ካሜራው አልተከፈተም', 'The camera did not open'], tooLittle: ['የተቀበሉት ከጠቅላላው ያንሳል', 'Received is less than the total'],
 };
 export const W = k => (S[k] ? S[k][getLang() === 'en' ? 1 : 0] : k);
@@ -67,8 +103,11 @@ export const W = k => (S[k] ? S[k][getLang() === 'en' ? 1 : 0] : k);
 const E = { 'this shop is closed': 'ሱቁ ዝግ ነው', 'this is your own shop': 'ይህ የራስዎ ሱቅ ነው', 'enter a valid phone number': 'ትክክለኛ ስልክ ቁጥር ያስገቡ', 'enter your name': 'ስምዎን ያስገቡ', 'enter the delivery address': 'የሚደርስበትን አድራሻ ያስገቡ',
   'this shop does not take that payment': 'ሱቁ ይህን ክፍያ አይቀበልም', 'an item is no longer sold': 'አንድ እቃ ከእንግዲህ አይሸጥም', 'this discount code cannot be used': 'የቅናሽ ኮዱ አይሠራም', 'a price changed, please check the cart again': 'ዋጋ ተቀይሯል፤ ቅርጫቱን እንደገና ይመልከቱ',
   'this address is taken': 'ይህ አድራሻ ተይዟል', 'another product has this code': 'ሌላ እቃ ይህ ኮድ አለው', 'you have too many open orders': 'ብዙ ያልተጠናቀቁ ትእዛዞች አሉዎት', 'the shop already accepted this order; call them': 'ሱቁ ትእዛዙን ተቀብሏል፤ ይደውሉላቸው',
-  'nobody on Nekir has that Telegram name': 'በዚህ የቴሌግራም ስም Nekir ላይ ማንም የለም', 'a code has 3–20 letters or digits': 'ኮዱ 3–20 የእንግሊዝኛ ፊደላት ወይም ቁጥሮች ነው', 'choose delivery or pickup': 'ማድረስ ወይም መውሰድ ይምረጡ', 'not allowed in this shop': 'በዚህ ሱቅ ይህን ማድረግ አይችሉም', 'this order is closed': 'ይህ ትእዛዝ ተዘግቷል' };
+  'nobody on Nekir has that Telegram name': 'በዚህ የቴሌግራም ስም Nekir ላይ ማንም የለም', 'a code has 3–20 letters or digits': 'ኮዱ 3–20 የእንግሊዝኛ ፊደላት ወይም ቁጥሮች ነው', 'choose delivery or pickup': 'ማድረስ ወይም መውሰድ ይምረጡ', 'not allowed in this shop': 'በዚህ ሱቅ ይህን ማድረግ አይችሉም', 'this order is closed': 'ይህ ትእዛዝ ተዘግቷል',
+  'enter the cash you counted': 'የቆጠሩትን ገንዘብ ያስገቡ', 'bad quantity': 'ብዛቱ ትክክል አይደለም', 'order not found': 'ትእዛዙ አልተገኘም' };
+// the newer rules answer with a word key (e.g. "vPick"); those are said in the reader's language
 export function sayError(msg) {
+  if (S[msg]) return W(msg);
   if (getLang() === 'en') return msg;
   const m = /^not enough stock: (.*)$/.exec(msg);
   return m ? `በቂ ክምችት የለም፦ ${m[1]}` : E[msg] ?? msg;

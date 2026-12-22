@@ -2,13 +2,15 @@
 // and the admin's desk. The rules are in estate-core.js. Screens return HTML strings like views.js; all user text goes
 // through esc(). Layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); es- ones are in css/estate.css.
 // No stock photo is put on a project: people would take it for the land itself (see pics.js).
-import { heroPic } from './bento.js?v=4a5985a56f';
-import { esc, birr, when, getLang } from './i18n.js?v=4a5985a56f';
-import { icon, MARK } from './icons.js?v=4a5985a56f';
-import { emptyIcon } from './pics.js?v=4a5985a56f';
-import { R, sayRError } from './estate-text.js?v=4a5985a56f';
-import { KINDS, TENURES, STEPS, RATES, MIN_M2, CITIES, SUBCITIES, plan, payments, regionOf, subName, nearKey, firstLevel } from './estate-core.js?v=4a5985a56f';
-import { cityName } from './qatera-core.js?v=4a5985a56f';
+import { heroPic } from './bento.js?v=c2c4555402';
+import { esc, birr, when, getLang } from './i18n.js?v=c2c4555402';
+import { icon, MARK } from './icons.js?v=c2c4555402';
+import { emptyIcon } from './pics.js?v=c2c4555402';
+import { R, sayRError } from './estate-text.js?v=c2c4555402';
+import { KINDS, TENURES, STEPS, RATES, MIN_M2, CITIES, SUBCITIES, plan, payments, regionOf, subName, nearKey, firstLevel, HOMES_SHOWN, TOPICS, VOTE, DOC_KINDS, FILES, CALL_DAYS } from './estate-core.js?v=c2c4555402';
+import { cityName } from './qatera-core.js?v=c2c4555402';
+import { toEthiopian, MONTHS_AM } from './calendar.js?v=c2c4555402';
+import { shrink } from './photos.js?v=c2c4555402';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());
@@ -101,43 +103,153 @@ async function landing(api, q) {
 }
 
 // ---------- one project ----------
+// A calendar day: the Ethiopian calendar in Amharic, the Gregorian one in English.
+const day = iso => { if (!iso) return ''; const d = new Date(iso); if (en()) return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }); const e = toEthiopian(d); return `${MONTHS_AM[e.m - 1]} ${e.d}፣ ${e.y}`; };
+const ymd = (days, from = Date.now()) => { const d = new Date(from + days * 86400e3); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+const parishLine = p => (p ? (en() ? p.en ?? p.am : p.am ?? p.en) : '');
+const floorName = f => (f === null ? R('villasAll') : f === 0 ? R('floorG') : R('floorN', f));
+// The homes of the plan, floor by floor, to pick from: only free ones (and the person's own) can be ticked.
+const homePicker = homes => {
+  if (!homes?.length || homes.length > HOMES_SHOWN) return '';
+  const floors = [...new Set(homes.map(h => h.floor))];
+  return `<fieldset class="es-homes"><legend>${esc(R('pickHomes'))}</legend><p class="small muted">${esc(R('pickHint'))}</p>${floors.map(f => `<div class="es-floor"><b>${esc(floorName(f))}</b><div class="es-chips">${homes.filter(h => h.floor === f).map(h => {
+    const shut = h.state === 'taken' || h.state === 'owner';
+    return `<label class="es-home is-${h.state}"><input type="checkbox" name="homes" value="${esc(h.no)}"${h.state === 'mine' ? ' checked' : ''}${shut ? ' disabled' : ''}><span>${esc(h.no)}</span><small>${esc([h.type === 'shop' && R('h_shop'), R('h_' + h.state)].filter(Boolean).join(' · '))}</small></label>`;
+  }).join('')}</div></div>`).join('')}</fieldset>`;
+};
+const homesLine = list => (list?.length ? list.join(', ') : '');
+const tabCount = n => (n ? ` <b class="adm-n">${n}</b>` : '');
+const PAGES = ['ov', 'votes', 'pay', 'group', 'docs'];
+const pageNav = (l, v) => `<nav class="tabs es-tabs" aria-label="${esc(R('projectPages'))}">${PAGES.map(k => {
+  const n = k === 'votes' ? l.votes.filter(x => x.can_vote).length : k === 'pay' ? (l.pay?.overdue ? 1 : l.money?.late ?? 0) : k === 'group' ? (l.transfers?.length ?? 0) : 0;
+  return `<a class="tab" aria-current="${k === v}" href="#/estate/land?id=${esc(l.id)}${k === 'ov' ? '' : `&amp;v=${k}`}">${esc(R('v_' + k))}${tabCount(n)}</a>`;
+}).join('')}</nav>`;
+const placeForm = (l, kind) => `<div class="qt-two"><label>${esc(R(kind === 'wait' ? 'units' : 'howMany'))}<input name="units" type="number" inputmode="numeric" min="1" max="${kind === 'wait' ? 3 : Math.min(3, l.left + (l.mine?.units ?? 0))}" step="1" required value="${l.mine?.units ?? 1}"></label>
+        <label>${esc(R('liveIn'))}${cities('home', '')}</label></div>${placeFields('')}<label>${esc(R('phone'))}<input name="phone" type="tel" required placeholder="09…" autocomplete="tel"></label>
+      <label class="row qt-check"><input type="checkbox" name="agreed" required><span class="small">${esc(R('agreeJoin'))}</span></label>`;
+
+// The votes: open ones to vote in, results once voted or closed. Members vote; the landholder and admins see.
+const voteCard = (l, v) => {
+  const t = v.tally, of = l.homes_all, showResult = !v.can_vote, max = Math.max(1, ...t.homes);
+  const head = `<div class="row between"><span class="badge">${esc(R('vt_' + v.topic))}</span><span class="badge ${v.open ? 'request' : 'ok'}">${esc(R(v.open ? 'v_open' : 'v_closed'))}</span></div>
+    <h3>${esc(v.q)}</h3><p class="small muted">${esc(R('openedBy'))}: ${esc(v.by_name ?? R('byNekir'))} · ${esc(R(v.open ? 'openUntil' : 'closedOn'))} ${esc(day(v.closed_at ?? v.closes_at))}</p>`;
+  const form = v.can_vote ? `<form class="stack-s" data-form="es-vote" data-id="${esc(l.id)}" data-vote="${esc(v.id)}"><fieldset class="es-opts"><legend class="small muted">${esc(R('voteCast'))}</legend>${v.options.map((o, i) => `<label class="row qt-check"><input type="radio" name="option" value="${i}" required><span>${esc(o)}</span></label>`).join('')}</fieldset>
+    <button class="btn primary inline" type="submit">${esc(R('voteCast'))}</button></form>` : '';
+  const result = showResult ? `<ol class="es-result">${v.options.map((o, i) => `<li${t.winner === i && !v.open ? ' class="won"' : ''}><div class="row between"><span>${esc(o)}${v.mine === i ? ` <span class="badge">${esc(R('youVoted'))}</span>` : ''}${t.winner === i && !v.open ? ` <span class="badge ok">${esc(R('winner'))}</span>` : ''}</span><b>${esc(R('homesCount', t.homes[i]))}</b></div>
+      <div class="qt-bar es-bar" aria-hidden="true"><i style="width:${Math.round(t.homes[i] / max * 100)}%"></i></div></li>`).join('')}</ol>
+    <p class="small muted">${esc(R('homesVoted', t.voted, of))}${!v.open && t.voted && t.winner === null ? ` · ${esc(R('tied'))}` : ''}</p>` : '';
+  const close = v.can_close ? `<button class="btn ghost inline" type="button" data-action="es-vote-close" data-id="${esc(l.id)}" data-vote="${esc(v.id)}">${esc(R('voteClose'))}</button>` : '';
+  return `<article class="card stack-s es-vote">${head}${form}${result}${close}</article>`;
+};
+const votesPage = l => `<section class="stack"><h2>${esc(R('votes'))}</h2><p class="small muted">${esc(R('votesNote'))}</p>
+    ${l.can_propose ? `<details class="card es-new"><summary>${icon('plus')} ${esc(R('voteNew'))}</summary><form class="stack" data-form="es-vote-open" data-id="${esc(l.id)}">
+      <div class="qt-two"><label>${esc(R('topic'))}${select('topic', TOPICS, '', k => R('vt_' + k))}</label><label>${esc(R('closes'))}<input name="closes" type="date" required min="${ymd(1)}" max="${ymd(VOTE.days_max)}" value="${ymd(7)}"></label></div>
+      <label>${esc(R('question'))}<input name="q" type="text" required minlength="${VOTE.q_min}" maxlength="${VOTE.q_max}"></label>
+      <label>${esc(R('options'))}<textarea name="options" rows="4" required></textarea></label><button class="btn primary inline" type="submit">${esc(R('voteSend'))}</button></form></details>` : ''}
+    ${l.votes.length ? l.votes.map(v => voteCard(l, v)).join('') : `<p class="small muted">${esc(R('noVotes'))}</p>`}</section>`;
+
+// Payments: a member's own schedule; the landholder sees the group's totals; an admin calls stages and marks payments.
+const stateBadge = st => `<span class="badge ${st === 'paid' ? 'ok' : st === 'overdue' ? 'danger' : st === 'due' ? 'warn' : ''}">${esc(R('p_' + st))}</span>`;
+const stageRows = rows => `<ol class="es-stages">${rows.map(r => `<li class="is-${r.state}"><div class="grow"><b>${esc(R('ps_' + r.stage))} · ${r.pct}%</b><small class="muted">${r.state === 'paid' ? `${esc(R('paidOn'))} ${esc(day(r.paid_at))}${r.ref ? ` · ${esc(R('receipt'))} ${esc(r.ref)}` : ''}` : r.due_at ? `${esc(R('payBy'))} ${esc(day(r.due_at))}` : esc(R('p_later'))}</small></div><div class="es-amt"><b>${esc(birr(r.amount))}</b>${stateBadge(r.state)}</div></li>`).join('')}</ol>`;
+const totals = (o, keys) => `<dl class="sums es-totals">${keys.filter(([, v]) => v != null).map(([k, v, cls]) => `<dt${cls ? ` class="${cls}"` : ''}>${esc(R(k))}</dt><dd${cls ? ` class="${cls}"` : ''}>${esc(birr(v))}</dd>`).join('')}</dl>`;
+const payPage = l => {
+  const formed = ['forming', 'permit', 'building', 'done'].includes(l.status);
+  const mine = l.pay ? `<section class="card stack"><h2>${esc(R('payTitle'))}</h2>${l.mine ? `<p class="small">${esc(R('yourHomes'))}: <b>${esc(homesLine(l.mine.homes))}</b></p>` : ''}
+      ${totals(l.pay, [['totalAll', l.pay.total, 't'], ['totalPaid', l.pay.paid], ['totalDue', l.pay.due], ['totalOverdue', l.pay.overdue || null, 'warn-text'], ['totalLater', l.pay.later]])}
+      ${stageRows(l.pay.rows)}${formed ? '' : `<p class="small muted">${esc(R('payLater'))}</p>`}<p class="small muted">${esc(R('payNote'))}</p></section>` : '';
+  const group = l.money ? `<section class="card stack"><h2>${esc(R('groupMoney'))}</h2>${totals(l.money, [['totalAll', l.money.total, 't'], ['collected', l.money.paid], ['totalDue', l.money.due], ['totalOverdue', l.money.overdue || null, 'warn-text']])}
+      ${l.money.late ? `<p class="warn-text small">${esc(R('lateN', l.money.late))}</p>` : ''}${formed ? '' : `<p class="small muted">${esc(R('payLater'))}</p>`}<p class="small muted">${esc(R('intoBank'))}</p></section>` : '';
+  if (l.role !== 'admin') return `<div class="stack">${mine}${group}${!mine && !group ? `<p class="small muted">${esc(R('payLater'))}</p>` : ''}</div>`;
+  const call = l.next_call ? `<form class="card stack es-call" data-form="es-call" data-id="${esc(l.id)}" data-stage="${esc(l.next_call)}"><b>${esc(R('callStage'))}: ${esc(R('ps_' + l.next_call))}</b>
+      <div class="row"><label class="grow">${esc(R('payBy'))}<input name="due" type="date" required min="${ymd(0)}" max="${ymd(120)}" value="${ymd(CALL_DAYS)}"></label><button class="btn primary inline" type="submit">${esc(R('callSend'))}</button></div></form>`
+    : formed ? `<p class="small muted">${esc(R('allCalled'))}</p>` : '';
+  const book = l.book.length ? `<section class="stack"><h2>${esc(R('payBook'))}</h2><ul class="es-book">${l.book.map(b => { const worst = b.rows.some(r => r.state === 'overdue') ? 'overdue' : b.rows.some(r => r.state === 'due') ? 'due' : b.rows.every(r => r.state === 'paid') ? 'paid' : null;
+      return `<li><details${worst === 'overdue' ? ' open' : ''}><summary class="es-bk-who"><b>${esc(b.name)}</b><small class="muted">${esc(R('homesN', b.units))} · ${esc(b.phone ?? '')} · ${esc(R('totalPaid'))} ${esc(birr(b.paid))}</small>${worst ? stateBadge(worst) : ''}</summary>
+      <ol class="es-bk-st">${b.rows.map(r => `<li class="is-${r.state}"><span class="small">${esc(R('ps_' + r.stage))}</span><b>${esc(birr(r.amount))}</b>${stateBadge(r.state)}
+        ${r.state === 'due' || r.state === 'overdue' ? `<button class="btn primary inline" type="button" data-action="es-paid" data-id="${esc(l.id)}" data-member="${esc(b.id)}" data-stage="${esc(r.stage)}">${icon('check')} ${esc(R('markPaid'))}</button>`
+          : r.state === 'paid' ? `<button class="btn ghost inline" type="button" data-action="es-unpaid" data-id="${esc(l.id)}" data-member="${esc(b.id)}" data-stage="${esc(r.stage)}">${esc(R('unmark'))}</button>` : ''}</li>`).join('')}</ol></details></li>`; }).join('')}</ul></section>` : '';
+  return `<div class="stack">${group}${call}${book}</div>`;
+};
+
+// The members' list: names, homes and parish, never phones (an admin also sees the waiting list and transfer requests).
+const groupPage = l => {
+  const list = `<section class="stack"><h2>${esc(R('groupTitle'))} (${l.group.length})</h2><p class="small muted">${esc(R('groupNote'))}</p>
+    ${l.group.length ? `<ul class="es-people">${l.group.map(m => `<li><b>${esc(m.name)}${m.me ? ` <span class="badge">${esc(R('you'))}</span>` : ''}</b><span class="small muted">${esc([R('homesN', m.units), homesLine(m.homes), parishLine(m.parish)].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>` : `<p class="small muted">${esc(R('noMembers'))}</p>`}</section>`;
+  if (l.role !== 'admin') return list;
+  const asks = l.transfers.length ? `<section class="card stack es-admin"><b>${icon('shield')} ${esc(R('transfers'))}</b><ul class="es-people">${l.transfers.map(t => `<li><span class="grow"><b>${esc(R('transferRow', t.from_name, t.to_name))}</b><br><span class="small muted">${esc([R('homesN', t.units), homesLine(t.homes), parishLine(t.to_parish), t.phone, t.note].filter(Boolean).join(' · '))}</span></span>
+      <span class="row"><button class="btn primary inline" type="button" data-action="es-transfer-yes" data-id="${esc(l.id)}" data-t="${esc(t.id)}">${icon('check')} ${esc(R('approveT'))}</button><button class="btn ghost danger inline" type="button" data-action="es-transfer-no" data-id="${esc(l.id)}" data-t="${esc(t.id)}">${esc(R('refuseT'))}</button></span></li>`).join('')}</ul></section>` : '';
+  const wait = `<section class="stack"><h2>${esc(R('waitList'))} (${l.waitlist.length})</h2>${l.waitlist.length ? `<ol class="es-people">${l.waitlist.map(w => `<li><b>${esc(w.name)}</b><span class="small muted">${esc([R('homesN', w.units), whereLine({ ...w, city: w.home }), parishLine(w.parish), w.phone].filter(Boolean).join(' · '))}</span></li>`).join('')}</ol>` : `<p class="small muted">${esc(R('noWait'))}</p>`}</section>`;
+  return asks + list + wait;
+};
+
+// Papers: the certificate scan and the site plan, for the landholder, members and admins only.
+const docsPage = l => {
+  const edit = (l.role === 'owner' || l.role === 'admin') && !['rejected', 'closed'].includes(l.status);
+  const list = l.docs.length ? `<ul class="es-docs">${[...l.docs].reverse().map(d => `<li class="card flat">${d.type.startsWith('image/') ? `<img src="${esc(d.url)}" alt="${esc(R('d_' + d.kind))}" loading="lazy" decoding="async">` : `<span class="es-ic">${icon('book')}</span>`}
+      <div class="grow stack-s"><b>${esc(R('d_' + d.kind))}</b><span class="small muted">${esc([d.name, day(d.at), `${R('addedBy')}: ${R('by_' + d.by)}`].filter(Boolean).join(' · '))}</span>
+      <span class="row"><a class="btn ghost inline" href="${esc(d.url)}" download="${esc(d.name || R('d_' + d.kind))}">${esc(R('docOpen'))}</a>${edit ? `<button class="btn ghost danger inline" type="button" data-action="es-doc-remove" data-id="${esc(l.id)}" data-doc="${esc(d.id)}">${esc(R('docRemove'))}</button>` : ''}</span></div></li>`).join('')}</ul>` : `<p class="small muted">${esc(R('noDocs'))}</p>`;
+  const add = edit && l.docs.length < FILES.docs_max ? `<form class="card stack" data-form="es-doc" data-id="${esc(l.id)}"><b>${esc(R('docAdd'))}</b><div class="qt-two"><label>${esc(R('docKind'))}${select('kind', DOC_KINDS, 'certificate', k => R('d_' + k))}</label>
+      <label>${esc(R('docFile'))}<input name="file" type="file" required accept="image/jpeg,image/png,image/webp,application/pdf"></label></div><button class="btn primary inline" type="submit">${esc(R('docAdd'))}</button></form>` : '';
+  return `<section class="stack"><h2>${esc(R('docsTitle'))}</h2><p class="small muted">${esc(R('docsNote'))}</p>${list}${add}</section>`;
+};
+
 async function landScreen(api, q) {
   const me = await api.me(), l = await api.esLand(q.id);
   if (!l) return `<div class="stack">${back()}${empty(R('notFound'))}</div>`;
-  const admin = l.role === 'admin', over = ['done', 'rejected', 'closed'].includes(l.status);
+  const admin = l.role === 'admin', over = ['done', 'rejected', 'closed'].includes(l.status), v = l.role && PAGES.includes(q.v) ? q.v : 'ov';
+  const head = `${back(admin ? '#/estate/desk' : '#/estate', admin ? R('desk') : R('back'))}
+    <section class="stack"><div class="row between"><h1 class="grow">${esc(cn(l.city))} · ${esc(R('k_' + l.kind))}</h1>${badge(l.status)}</div><p class="small muted">${esc(R('code'))}: <b>${esc(l.code)}</b> · ${esc(when(l.created_at))}</p>${progress(l.status)}
+      ${l.reason ? `<p class="card flat warn-text">${esc(R('why'))}: ${esc(l.reason)}</p>` : ''}</section>${l.role && l.status !== 'review' ? pageNav(l, v) : ''}`;
+  const wrap = body => `<div class="stack-lg qt es qt-narrow">${head}${body}</div>`;
+  if (v === 'votes') return wrap(votesPage(l));
+  if (v === 'pay') return wrap(payPage(l));
+  if (v === 'group') return wrap(groupPage(l));
+  if (v === 'docs') return wrap(docsPage(l));
   const facts = `<dl class="gl-dl"><dt>${esc(R('where'))}</dt><dd>${esc(whereLine(l, l.area))}</dd><dt>${esc(R('size'))}</dt><dd>${esc(m2(l.m2))}</dd><dt>${esc(R('kind'))}</dt><dd>${esc(R('k_' + l.kind))}</dd>
     <dt>${esc(R('floors'))}</dt><dd>${esc(R('floorsN', l.floors))}</dd><dt>${esc(R('tenure'))}</dt><dd>${esc(R('t_' + l.tenure))}</dd>${l.title_no ? `<dt>${esc(R('titleNo'))}</dt><dd>${esc(l.title_no)}</dd>` : ''}
     ${l.owner_name ? `<dt>${esc(R('holder'))}</dt><dd>${esc(l.owner_name)} · <a class="link" href="tel:${esc(l.phone)}">${esc(l.phone)}</a></dd>` : ''}</dl>`;
   const joinForm = `<form class="card stack" data-form="es-join" data-id="${esc(l.id)}"><b>${esc(R(l.mine ? 'change' : 'join'))}</b>
-      <div class="qt-two"><label>${esc(R('howMany'))}<input name="units" type="number" inputmode="numeric" min="1" max="${Math.min(3, l.left + (l.mine?.units ?? 0))}" step="1" required value="${l.mine?.units ?? 1}"></label>
-        <label>${esc(R('liveIn'))}${cities('home', '')}</label></div>${placeFields('')}<label>${esc(R('phone'))}<input name="phone" type="tel" required placeholder="09…" autocomplete="tel"></label>
-      <label class="row qt-check"><input type="checkbox" name="agreed" required><span class="small">${esc(R('agreeJoin'))}</span></label><button class="btn primary" type="submit">${esc(R(l.mine ? 'change' : 'join'))}</button></form>`;
+      ${placeForm(l, 'join')}${homePicker(l.homes)}<button class="btn primary" type="submit">${esc(R(l.mine ? 'change' : 'join'))}</button></form>`;
+  const waitForm = `<form class="card stack" data-form="es-wait" data-id="${esc(l.id)}"><b>${esc(R('full'))}</b><p class="small">${esc(R('fullText'))}</p>${l.waiting ? `<p class="small muted">${esc(R('waitN', l.waiting))}</p>` : ''}
+      ${placeForm(l, 'wait')}<button class="btn primary" type="submit">${esc(R('waitJoin'))}</button></form>`;
+  const waiting = l.my_wait ? `<div class="card flat stack-s"><p><b>${esc(R('waitPos', l.my_wait.pos))}</b> ${esc(R('homesN', l.my_wait.units))}</p><button class="btn ghost inline" type="button" data-action="es-unwait" data-id="${esc(l.id)}">${esc(R('waitLeave'))}</button></div>` : '';
   const act = l.status !== 'gathering' || admin ? '' : !me ? `<a class="btn primary" href="#/signin?tab=login">${esc(R('signIn'))}</a>`
     : l.own ? `<p class="card flat">${esc(R('ownLand'))}</p>`
     : l.problem === 'get your account verified first' ? `<div class="card flat stack"><p>${esc(R('verifyFirst'))}</p><a class="btn primary inline" href="#/verify">${esc(R('getVerified'))}</a></div>`
-    : l.problem && !l.mine ? `<p class="card flat">${esc(sayRError(l.problem))}</p>` : joinForm;
+    : l.problem && !l.mine ? `<p class="card flat">${esc(sayRError(l.problem))}</p>`
+    : waiting || (!l.mine && l.left < 1 ? waitForm : joinForm);
+  // a member's own place: the homes they hold, and after the group forms, handing the place to someone else
+  const place = !l.mine ? '' : `<section class="card stack es-place-card"><b>${esc(R('yourPlace'))}</b><p>${esc(R('yourHomes'))}: <b>${esc(homesLine(l.mine.homes))}</b> (${esc(R('homesN', l.mine.units))})</p>
+      ${l.moved_in ? `<p class="small">${esc(R('movedIn'))}</p>` : ''}
+      ${l.transfer ? `<p class="small">${esc(R('transferAsked', l.transfer.to_name))}</p><button class="btn ghost inline" type="button" data-action="es-transfer-cancel" data-id="${esc(l.id)}">${esc(R('transferCancel'))}</button>`
+        : l.transfer_last?.status === 'refused' ? `<p class="small warn-text">${esc(R('transferRefused'))}: ${esc(l.transfer_last.reason ?? '')}</p>` : ''}
+      ${!l.transfer && !l.transfer_problem ? `<details class="es-new"><summary>${esc(R('transfer'))}</summary><form class="stack" data-form="es-transfer" data-id="${esc(l.id)}"><p class="small">${esc(R('transferText'))}</p>
+        <label>${esc(R('transferTo'))}<input name="to" type="text" required maxlength="200" autocomplete="off" placeholder="u-…"><small class="muted">${esc(R('transferToHint'))}</small></label>
+        <label>${esc(R('transferPhone'))}<input name="phone" type="tel" required placeholder="09…" autocomplete="off"></label><label>${esc(R('transferNote'))}<input name="note" type="text" maxlength="200"></label>
+        <button class="btn primary inline" type="submit">${esc(R('transferSend'))}</button></form></details>` : ''}</section>`;
   const adminBox = !admin ? '' : `<section class="card stack es-admin"><b>${icon('shield')} ${esc(R('asNekir'))}</b>
       ${l.status === 'review' ? `<form class="stack" data-form="es-approve" data-id="${esc(l.id)}"><label class="row qt-check"><input type="checkbox" name="checked" required><span>${esc(R('checkedBox'))}</span></label>
         <div class="row"><button class="btn primary inline" type="submit">${icon('check')} ${esc(R('approve'))}</button><button class="btn ghost danger inline" type="button" data-action="es-refuse" data-id="${esc(l.id)}">${esc(R('refuse'))}</button></div></form>` : ''}
       ${l.next && l.status !== 'review' ? (l.step_problem ? `<p class="small muted">${esc(R('needMore'))}: ${l.taken}/${l.plan.ready_at}</p>` : `<button class="btn primary" type="button" data-action="es-step" data-id="${esc(l.id)}">${icon('check')} ${esc(R('do_' + l.next))}</button>`) : ''}
       ${l.status === 'building' ? `<form class="row" data-form="es-progress" data-id="${esc(l.id)}"><label class="grow">${esc(R('progress'))} (%)<input name="pct" type="number" inputmode="numeric" min="0" max="99" step="1" required value="${l.progress}"></label><button class="btn ghost inline" type="submit">${esc(R('setProgress'))}</button></form>` : ''}
-      ${over || l.status === 'review' ? '' : `<form class="stack" data-form="es-note" data-id="${esc(l.id)}"><label>${esc(R('addNews'))}<textarea name="text" rows="2" maxlength="600" required placeholder="${esc(R('newsPh'))}"></textarea></label><button class="btn ghost inline" type="submit">${esc(R('addNews'))}</button></form>`}
+      ${over || l.status === 'review' ? '' : `<form class="stack" data-form="es-note" data-id="${esc(l.id)}"><label>${esc(R('addNews'))}<textarea name="text" rows="2" maxlength="600" required placeholder="${esc(R('newsPh'))}"></textarea></label>
+        <label>${esc(R('newsPhotos'))}<input name="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label><button class="btn ghost inline" type="submit">${esc(R('addNews'))}</button></form>`}
       ${over ? '' : `<button class="btn ghost danger inline" type="button" data-action="es-close" data-id="${esc(l.id)}">${esc(R('close'))}</button>`}</section>
     ${l.status === 'gathering' ? `<section class="stack"><h2>${esc(R('nearPeople'))}</h2>${l.near.length ? `<div class="stack">${l.near.map(w => `<div class="card flat row between"><span class="grow"><b>${esc(w.name)}</b> · ${esc(whereLine(w))} · ${w.units} × ${esc(R('u_' + w.kind))}${w.budget ? ` · ${esc(birr(w.budget))}` : ''}<br><span class="small muted">${esc(R('near' + w.near))} · ${esc(w.phone)}</span></span>
       ${w.invited ? `<span class="badge ok">${esc(R('invited'))}</span>` : `<button class="btn primary inline" type="button" data-action="es-invite" data-id="${esc(l.id)}" data-wish="${esc(w.id)}">${esc(R('invite'))}</button>`}</div>`).join('')}</div>` : `<p class="small muted">${esc(R('noNear'))}</p>`}</section>` : ''}
-    <section class="stack"><h2>${esc(R('members'))} (${l.people.length})</h2>${l.people.length ? `<ul class="es-people">${l.people.map(p => `<li><b>${esc(p.name)}</b><span class="small muted">${p.units} × · ${esc(whereLine({ ...p, city: p.home }))} · ${esc(p.phone)}</span></li>`).join('')}</ul>` : `<p class="small muted">${esc(R('noMembers'))}</p>`}</section>`;
-  return `<div class="stack-lg qt es qt-narrow">${back(admin ? '#/estate/desk' : '#/estate', admin ? R('desk') : R('back'))}
-    <section class="stack"><div class="row between"><h1 class="grow">${esc(cn(l.city))} · ${esc(R('k_' + l.kind))}</h1>${badge(l.status)}</div><p class="small muted">${esc(R('code'))}: <b>${esc(l.code)}</b> · ${esc(when(l.created_at))}</p>${progress(l.status)}
-      ${l.reason ? `<p class="card flat warn-text">${esc(R('why'))}: ${esc(l.reason)}</p>` : ''}</section>
+    <section class="stack"><h2>${esc(R('members'))} (${l.people.length})</h2><p class="small muted">${esc(R('phones'))}</p>${l.people.length ? `<ul class="es-people">${l.people.map(p => `<li><b>${esc(p.name)}</b><span class="small muted">${p.units} × · ${esc(homesLine(p.homes))}${p.home ? ` · ${esc(whereLine({ ...p, city: p.home }))}` : ''} · ${esc(p.phone)}</span></li>`).join('')}</ul>` : `<p class="small muted">${esc(R('noMembers'))}</p>`}</section>`;
+  const shots = n => (n.photos?.length ? `<div class="es-shots">${n.photos.map((u, i) => `<img src="${esc(u)}" alt="${esc(R('newsPhoto', i + 1))}" loading="lazy" decoding="async">`).join('')}</div>` : '');
+  return wrap(`
     ${adminBox}
-    ${l.status === 'gathering' ? `<section class="card stack es-fill">${bar(l.taken, l.plan.member_units)}<p><b>${l.taken}/${l.plan.member_units}</b> ${esc(R('taken'))} · ${l.members} ${esc(R('membersN'))} · ${esc(R('readyAt'))} ${l.plan.ready_at}</p>${l.mine ? `<p><b>${esc(R('youHave'))}: ${l.mine.units}</b></p>` : ''}</section>` : ''}
+    ${l.status === 'gathering' ? `<section class="card stack es-fill">${bar(l.taken, l.plan.member_units)}<p><b>${l.taken}/${l.plan.member_units}</b> ${esc(R('taken'))} · ${l.members} ${esc(R('membersN'))} · ${esc(R('readyAt'))} ${l.plan.ready_at}${l.waiting ? ` · ${esc(R('waitN', l.waiting))}` : ''}</p>${l.mine ? `<p><b>${esc(R('youHave'))}: ${l.mine.units}</b></p>` : ''}</section>` : ''}
     ${l.status === 'building' ? `<section class="card stack">${bar(l.progress, 100)}<p>${esc(R('progress'))}: <b>${l.progress}%</b></p></section>` : ''}
+    ${place}
     ${act}
     <section class="card stack">${l.about ? `<p style="white-space:pre-wrap">${esc(l.about)}</p>` : ''}${facts}</section>
     <section class="card stack">${planBox(l.plan, l)}${stagesBox(l.plan)}<p class="small muted">${esc(R('sampleNote'))}</p></section>
-    ${l.role ? `<section class="stack"><h2>${esc(R('news'))}</h2>${l.notes.length ? `<ul class="qt-line">${[...l.notes].reverse().map(n => `<li><span style="white-space:pre-wrap">${esc(n.text)}</span><span class="small muted">${MARK} ${esc(when(n.at))}</span></li>`).join('')}</ul>` : `<p class="small muted">${esc(R('noNews'))}</p>`}</section>` : ''}
+    ${l.role ? `<section class="stack"><h2>${esc(R('news'))}</h2>${l.notes.length ? `<ul class="qt-line es-news">${[...l.notes].reverse().map(n => `<li><span style="white-space:pre-wrap">${esc(n.text)}</span>${shots(n)}<span class="small muted">${MARK} ${esc(when(n.at))}</span></li>`).join('')}</ul>` : `<p class="small muted">${esc(R('noNews'))}</p>`}</section>` : ''}
     <section class="stack"><h2>${esc(R('journey'))}</h2>${timeline(l.events)}</section>
-    ${l.can_leave ? `<button class="btn ghost danger" type="button" data-action="es-leave" data-id="${esc(l.id)}">${esc(R('leave'))}</button>` : ''}</div>`;
+    ${l.can_leave ? `<button class="btn ghost danger" type="button" data-action="es-leave" data-id="${esc(l.id)}">${esc(R('leave'))}</button>` : ''}`);
 }
 
 // ---------- offering land ----------
@@ -154,7 +266,9 @@ async function postScreen(api, q) {
       <section class="card stack"><div class="qt-two"><label>${esc(R('city'))}${cities('city', v.city)}</label><label>${esc(R('sizeL'))}<input name="m2" type="number" inputmode="numeric" min="${MIN_M2}" max="100000" step="1" required value="${esc(v.m2)}"></label></div>
         ${placeFields(v.city, {}, true)}
         <label>${esc(R('area'))}<input name="area" type="text" maxlength="100" placeholder="${esc(R('areaPh'))}"></label>
-        <div class="qt-two"><label>${esc(R('tenure'))}${select('tenure', TENURES, '', t => R('t_' + t))}</label><label>${esc(R('titleNo'))}<input name="title_no" type="text" required minlength="3" maxlength="40" autocomplete="off"><small class="muted">${esc(R('titleNoHint'))}</small></label></div></section>
+        <div class="qt-two"><label>${esc(R('tenure'))}${select('tenure', TENURES, '', t => R('t_' + t))}</label><label>${esc(R('titleNo'))}<input name="title_no" type="text" required minlength="3" maxlength="40" autocomplete="off"><small class="muted">${esc(R('titleNoHint'))}</small></label></div>
+        <fieldset class="es-place"><legend>${esc(R('postDocs'))}</legend><div class="qt-two"><label>${esc(R('certFile'))}<input name="cert" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label>
+          <label>${esc(R('planFile'))}<input name="siteplan" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></label></div><small class="muted">${esc(R('postDocsHint'))}</small></fieldset></section>
       <section class="card stack"><div class="qt-two"><label>${esc(R('kind'))}${select('kind', KINDS, v.kind, k => R('k_' + k))}</label><label>${esc(R('floorsL'))}<input name="floors" type="number" inputmode="numeric" min="1" max="20" step="1" required value="${esc(v.floors)}"></label></div>
         <label>${esc(R('ownerPct'))}<input name="owner_pct" type="number" inputmode="numeric" min="10" max="50" step="1" required value="${esc(v.owner_pct)}"><small class="muted">${esc(R('ownerPctHint'))}</small></label>
         <button class="btn ghost inline" type="submit" name="estimate" value="1" formnovalidate>${esc(R('estimate'))}</button><p class="small muted">${esc(R('estimateHint'))}</p></section>
@@ -198,15 +312,41 @@ const val = (f, k) => f.elements[k]?.value?.trim?.() ?? '';
 const box = (f, k) => !!f.elements[k]?.checked;
 const sure = msg => typeof globalThis.confirm !== 'function' || globalThis.confirm(msg);
 const qs = o => new URLSearchParams(Object.entries(o).filter(([, v]) => v !== '')).toString();
+// the ticked boxes of a group (the homes chosen)
+const ticked = (f, k) => (f.querySelectorAll ? [...f.querySelectorAll(`input[name="${k}"]:checked`)].map(i => i.value) : String(f.elements[k]?.value ?? '').split(',').filter(Boolean));
+const filesOf = (f, k) => [...(f.elements[k]?.files ?? [])];
+// A file as a data: address, kept in this browser on sample data (estate-demo.js). Works without FileReader.
+export const asDataUrl = async blob => { const b = new Uint8Array(await blob.arrayBuffer()); let out = ''; for (let i = 0; i < b.length; i += 0x8000) out += String.fromCharCode(...b.subarray(i, i + 0x8000)); return `data:${blob.type};base64,${btoa(out)}`; };
+// Photos are shrunk first (photos.js); a PDF is kept as it is, up to 1 MB.
+export async function fileUrl(file, max = 1600, quality = 0.8) {
+  if (file?.type === 'application/pdf') { if (file.size > 1e6) throw new Error('the file is too large (a PDF up to 1 MB)'); return asDataUrl(file); }
+  if (!/^image\/(jpeg|png|webp|heic|heif)$/i.test(file?.type ?? '')) throw new Error('choose a photo or a PDF');
+  return asDataUrl(await shrink(file, max, quality));
+}
+const joinData = f => ({ units: val(f, 'units'), home: val(f, 'home'), sub: val(f, 'sub'), woreda: val(f, 'woreda'), kebele: val(f, 'kebele'), phone: val(f, 'phone'), agreed: box(f, 'agreed') });
+const busy = (f, on) => f.classList?.toggle('busy', on);
 export const estateForms = {
   'es-calc': async (f, { go }) => go(`#/estate/post?${qs({ m2: val(f, 'm2'), floors: val(f, 'floors'), kind: val(f, 'kind'), owner_pct: val(f, 'owner_pct') })}`),
   'es-near': async (f, { go }) => go(`#/estate?home=${encodeURIComponent(val(f, 'home'))}`),
   'es-post': async (f, { api, toast, go }, submitter) => {
     const o = { city: val(f, 'city'), sub: val(f, 'sub'), woreda: val(f, 'woreda'), kebele: val(f, 'kebele'), m2: val(f, 'm2'), area: val(f, 'area'), tenure: val(f, 'tenure'), title_no: val(f, 'title_no'), kind: val(f, 'kind'), floors: val(f, 'floors'), owner_pct: val(f, 'owner_pct'), about: val(f, 'about'), phone: val(f, 'phone'), agreed: box(f, 'agreed') };
     if (submitter?.name === 'estimate') return go(`#/estate/post?${qs({ m2: o.m2, floors: o.floors, kind: o.kind, owner_pct: o.owner_pct, city: o.city })}`);
-    const id = await api.esPost(o); toast(R('posted')); go(`#/estate/land?id=${encodeURIComponent(id)}`);
+    const id = await api.esPost(o);
+    let bad = false;      // the certificate scan and the site plan, if chosen: the land is kept even if a file fails
+    for (const [k, kind] of [['cert', 'certificate'], ['siteplan', 'plan']]) for (const file of filesOf(f, k).slice(0, 1)) { try { await api.esDoc(id, { kind, name: file.name, url: await fileUrl(file) }); } catch { bad = true; } }
+    toast(R(bad ? 'docsFailed' : 'posted'), bad); go(`#/estate/land?id=${encodeURIComponent(id)}`);
   },
-  'es-join': async (f, { api, toast, route }) => { await api.esJoin(f.dataset.id, { units: val(f, 'units'), home: val(f, 'home'), sub: val(f, 'sub'), woreda: val(f, 'woreda'), kebele: val(f, 'kebele'), phone: val(f, 'phone'), agreed: box(f, 'agreed') }); toast(R('joined')); await route(); },
+  'es-join': async (f, { api, toast, route }) => { await api.esJoin(f.dataset.id, { ...joinData(f), homes: ticked(f, 'homes') }); toast(R('joined')); await route(); },
+  'es-wait': async (f, { api, toast, route }) => { await api.esWait(f.dataset.id, joinData(f)); toast(R('waited')); await route(); },
+  'es-vote-open': async (f, { api, toast, go }) => { await api.esVoteOpen(f.dataset.id, { topic: val(f, 'topic'), q: val(f, 'q'), options: f.elements.options?.value ?? '', closes: val(f, 'closes') }); toast(R('voteOpened')); go(`#/estate/land?id=${encodeURIComponent(f.dataset.id)}&v=votes`); },
+  'es-vote': async (f, { api, toast, route }) => { const o = f.querySelector ? f.querySelector('input[name="option"]:checked')?.value : val(f, 'option'); await api.esVote(f.dataset.id, f.dataset.vote, o ?? ''); toast(R('voted')); await route(); },
+  'es-call': async (f, { api, toast, route }) => { await api.esCall(f.dataset.id, f.dataset.stage, val(f, 'due')); toast(R('called')); await route(); },
+  'es-transfer': async (f, { api, toast, route }) => { if (!sure(R('sureTransfer'))) return; await api.esTransfer(f.dataset.id, { to: val(f, 'to'), phone: val(f, 'phone'), note: val(f, 'note') }); toast(R('transferSent')); await route(); },
+  'es-doc': async (f, { api, toast, route }) => {
+    const file = filesOf(f, 'file')[0]; if (!file) throw new Error('choose a photo or a PDF');
+    busy(f, true); try { await api.esDoc(f.dataset.id, { kind: val(f, 'kind'), name: file.name, url: await fileUrl(file) }); } finally { busy(f, false); }
+    toast(R('docAdded')); await route();
+  },
   'es-wish': async (f, { api, toast, go }) => {
     const where = { city: val(f, 'city'), sub: val(f, 'sub'), woreda: val(f, 'woreda'), kebele: val(f, 'kebele') };
     await api.esWish({ ...where, kind: val(f, 'kind'), units: val(f, 'units'), budget: val(f, 'budget'), phone: val(f, 'phone') }); toast(R('wished'));
@@ -214,7 +354,11 @@ export const estateForms = {
   },
   'es-approve': async (f, { api, toast, route }) => { await api.esDecide(f.dataset.id, true, { checked: box(f, 'checked') }); toast(R('done')); await route(); },
   'es-progress': async (f, { api, toast, route }) => { await api.esProgress(f.dataset.id, val(f, 'pct')); toast(R('saved')); await route(); },
-  'es-note': async (f, { api, toast, route }) => { await api.esNote(f.dataset.id, val(f, 'text')); toast(R('saved')); await route(); },
+  'es-note': async (f, { api, toast, route }) => {
+    const files = filesOf(f, 'photos'); if (files.length > FILES.note_photos_max) throw new Error('up to 4 photos with one news');
+    busy(f, true); try { const photos = []; for (const file of files) photos.push(await fileUrl(file, 1024, 0.72)); await api.esNote(f.dataset.id, val(f, 'text'), photos); } finally { busy(f, false); }
+    toast(R('saved')); await route();
+  },
 };
 export const estateActions = {
   'es-leave': async (id, _el, { api, toast, route }) => { if (!sure(R('sureLeave'))) return; await api.esLeave(id); toast(R('left_')); await route(); },
@@ -222,6 +366,14 @@ export const estateActions = {
   'es-invite': async (id, el, { api, toast, route }) => { await api.esInvite(id, el.dataset.wish); toast(R('invited')); await route(); },
   'es-step': async (id, _el, { api, toast, route }) => { await api.esStep(id); toast(R('done')); await route(); },
   'es-refuse': async (id, _el, { api, toast, route }) => { const why = globalThis.prompt?.(R('refuseWhy')); if (why == null) return; await api.esDecide(id, false, { reason: why }); toast(R('done')); await route(); },
+  'es-unwait': async (id, _el, { api, toast, route }) => { if (!sure(R('sureUnwait'))) return; await api.esUnwait(id); toast(R('done')); await route(); },
+  'es-vote-close': async (id, el, { api, toast, route }) => { if (!sure(R('sureVoteClose'))) return; await api.esVoteClose(id, el.dataset.vote); toast(R('done')); await route(); },
+  'es-paid': async (id, el, { api, toast, route }) => { const ref = typeof globalThis.prompt === 'function' ? globalThis.prompt(R('receiptAsk')) : ''; if (ref == null) return; await api.esPaid(id, el.dataset.member, el.dataset.stage, { ref }); toast(R('saved')); await route(); },
+  'es-unpaid': async (id, el, { api, toast, route }) => { if (!sure(R('sureUnmark'))) return; await api.esPaid(id, el.dataset.member, el.dataset.stage, { undo: true }); toast(R('saved')); await route(); },
+  'es-transfer-cancel': async (id, _el, { api, toast, route }) => { await api.esTransferCancel(id); toast(R('done')); await route(); },
+  'es-transfer-yes': async (id, el, { api, toast, route }) => { await api.esTransferDecide(id, el.dataset.t, true); toast(R('done')); await route(); },
+  'es-transfer-no': async (id, el, { api, toast, route }) => { const why = globalThis.prompt?.(R('refuseTWhy')); if (why == null) return; await api.esTransferDecide(id, el.dataset.t, false, why); toast(R('done')); await route(); },
+  'es-doc-remove': async (id, el, { api, toast, route }) => { if (!sure(R('sureDoc'))) return; await api.esDocRemove(id, el.dataset.doc); toast(R('done')); await route(); },
   'es-close': async (id, _el, { api, toast, route }) => { const why = globalThis.prompt?.(R('closeWhy')); if (why == null) return; await api.esClose(id, why); toast(R('done')); await route(); },
 };
 export function bindEstate(forms, actions, ctx) {

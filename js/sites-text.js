@@ -1,5 +1,5 @@
 // Words for Websites by Nekir: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=4a5985a56f';
+import { getLang } from './i18n.js?v=c2c4555402';
 const S = {
   name: ['ነኪር ድረ-ገጽ', 'Websites by Nekir'], back: ['ነኪር ድረ-ገጽ', 'Websites by Nekir'],
   title: ['ለንግድዎ ወይም ለደብርዎ ድረ-ገጽ እንሥራልዎ', 'We build the website for your business or parish'],
@@ -47,6 +47,43 @@ const S = {
   toReview: ['ለደንበኛው አሳይ', 'Show it to the member'], previewL: ['የቅድመ እይታ አድራሻ', 'Preview address'], launch: ['በይፋ ክፈት', 'Put it online'], liveUrl: ['የድረ-ገጹ አድራሻ', 'Address of the live site'], restPaid: ['ቀሪው ክፍያ ደርሷል', 'The rest is paid'],
   waitApprove: ['ደንበኛው እስኪፈቅድ ይጠበቃል።', 'Waiting for the member to approve.'], close: ['ትዕዛዙን ዝጋ', 'Close the order'], closeWhy: ['ለምን ይዘጋል? (ደንበኛው ያየዋል)', 'Why close it? (the member sees it)'],
   t_wait: ['መልስ የሚጠብቁ', 'Waiting for an answer'], t_price: ['በዋጋ ላይ', 'Pricing'], t_work: ['በሥራ ላይ', 'In work'], t_done: ['የተዘጉ', 'Closed'], noneHere: ['እዚህ ምንም የለም።', 'Nothing here.'], w_sites: ['የድረ-ገጽ ትዕዛዞች', 'website orders'],
+  t_care: ['በእንክብካቤ ላይ', 'In care'], month: ['ወር', 'month'],
+  // the brief on the order form
+  brief: ['ድረ-ገጹ ምን ይምሰል?', 'What should it look like?'], briefHint: ['የሚወዱትን ይምረጡ፤ ሁሉም በምርጫዎ ነው።', 'Pick what you like. All of it is optional.'], briefShown: ['የተመረጠው', 'The brief'],
+  style: ['ስልት', 'Style'], noPref: ['ምርጫ የለኝም', 'No preference'],
+  s_simple: ['ቀላል እና ንጹሕ', 'Simple and clean'], s_modern: ['ዘመናዊ', 'Modern'], s_classic: ['ክላሲክ', 'Classic'], s_heritage: ['ባህላዊ ጥለት ያለው', 'Ethiopian heritage'], s_bold: ['ደማቅ', 'Bold'],
+  colours: ['ቀለሞች (እስከ 3)', 'Colours (up to 3)'], c_green: ['አረንጓዴ', 'Green'], c_gold: ['ወርቃማ', 'Gold'], c_red: ['ቀይ', 'Red'], c_blue: ['ሰማያዊ', 'Blue'], c_brown: ['ቡናማ', 'Brown'],
+  c_black: ['ጥቁር', 'Black'], c_white: ['ነጭ', 'White'], c_purple: ['ወይን ጠጅ', 'Purple'], c_logo: ['የሎጎዬ ቀለሞች', 'My logo\'s colours'],
+  pagesL: ['ገጾች', 'Pages'], pg_home: ['መነሻ ገጽ', 'Home'], pg_about: ['ስለ እኛ', 'About us'], pg_services: ['አገልግሎቶች', 'Services'], pg_products: ['ምርቶች', 'Products'], pg_menu: ['የምግብ ዝርዝር', 'Menu'],
+  pg_prices: ['ዋጋዎች', 'Prices'], pg_gallery: ['የፎቶ ማሳያ', 'Photo gallery'], pg_contact: ['አድራሻ እና ስልክ', 'Contact'], pg_booking: ['ቀጠሮ ማስያዣ', 'Booking'], pg_news: ['ዜና እና ማስታወቂያ', 'News'],
+  pg_giving: ['ስጦታ', 'Giving'], pg_schedule: ['መርሐ ግብር', 'Schedule'],
+  sectionsL: ['በገጹ ላይ የሚኖሩ', 'On the page'], sc_telegram: ['የቴሌግራም ቁልፍ', 'Telegram button'], sc_whatsapp: ['የዋትስአፕ ቁልፍ', 'WhatsApp button'], sc_call: ['የመደወያ ቁልፍ', 'Call button'], sc_map: ['ካርታ', 'Map'],
+  sc_hours: ['የሥራ ሰዓት', 'Opening hours'], sc_reviews: ['የደንበኞች አስተያየት', 'Customer reviews'], sc_order: ['የትዕዛዝ ቅጽ', 'Order form'], sc_pay: ['በቴሌብር መክፈያ', 'Pay by telebirr'], sc_faq: ['ጥያቄና መልስ', 'Questions and answers'], sc_team: ['ሠራተኞቻችን', 'Our team'],
+  // the member's content
+  content: ['የእርስዎ ይዘት', 'Your content'], contentTeam: ['ደንበኛው የላከው ይዘት', 'What the member sent'],
+  contentHint: ['ሎጎዎን፣ የሥራዎን ፎቶዎች እና የምግብ ወይም የዋጋ ዝርዝርዎን ይላኩልን። ቡድኑ በድረ-ገጹ ላይ ይጠቀምባቸዋል።', 'Send us your logo, photos of your work, and your menu or price list. The team uses them on the site.'],
+  k_logo: ['ሎጎ', 'Logo'], k_photo: ['ፎቶዎች', 'Photos'], k_menu: ['የምግብ ወይም የዋጋ ዝርዝር', 'Menu or price list'], whatSend: ['ምን ይልካሉ?', 'What are you sending?'], chooseFiles: ['ፎቶ ይምረጡ', 'Choose photos'],
+  upload: ['ላክ', 'Upload'], uploaded: ['ደርሷል', 'Received'], removeIt: ['አስወግድ', 'Remove'], sureRemove: ['ይህን ፎቶ ያስወግዳሉ?', 'Remove this photo?'], noContent: ['ገና ምንም አልተላከም።', 'Nothing sent yet.'],
+  contentLimits: ['ሎጎ 1 (አዲሱ የቀድሞውን ይተካል) · ፎቶ እስከ 8 · የዝርዝር ፎቶ እስከ 4', 'Logo: 1 (a new one replaces the old) · photos: up to 8 · menu photos: up to 4'],
+  menuText: ['ወይም ዝርዝሩን እዚህ ይጻፉ', 'Or type the list here'], menuTextPh: ['ቡና — 40 ብር\nማኪያቶ — 50 ብር', 'Coffee — 40 birr\nMacchiato — 50 birr'], saveText: ['ዝርዝሩን አስቀምጥ', 'Save the list'], saved: ['ተቀምጧል', 'Saved'],
+  // after launch
+  afterLaunch: ['ከተከፈተ በኋላ', 'After launch'], st_care: ['በእንክብካቤ ላይ', 'In care'], carePlan: ['ወርሃዊ እንክብካቤ', 'Monthly care plan'],
+  careWhat: ['ማስተናገድ፣ ጥገና እና ትናንሽ ማሻሻያዎች፤ በወር', 'Hosting, upkeep and small updates, per month:'], careStart: ['ወርሃዊ እንክብካቤ ጀምር', 'Start the care plan'], careStarted: ['ወርሃዊ እንክብካቤ ተጀምሯል', 'The care plan has started'],
+  careStop: ['እንክብካቤውን አቁም', 'Stop the care plan'], sureCareStop: ['ወርሃዊ እንክብካቤውን ያቆማሉ?', 'Stop the monthly care plan?'], careSince: ['የተጀመረው', 'Started'], paidUntil: ['ተከፍሏል እስከ', 'Paid until'],
+  careDue: ['የዚህ ወር ክፍያ ገና አልደረሰም', 'This month is not paid yet'], carePaid: ['የወሩ ክፍያ ደርሷል', 'Monthly payment received'], noCare: ['ወርሃዊ እንክብካቤ የለውም።', 'No care plan.'],
+  domainL: ['አድራሻ (.com)', 'Address (.com)'], renewsOn: ['የሚታደሰው', 'Renews on'],
+  renewSoon: ['አድራሻው በ{n} ቀን ውስጥ መታደስ አለበት (ዋጋው {p})። ካልታደሰ ድረ-ገጹ አይከፈትም።', 'The address must be renewed within {n} days ({p}). If it is not, the site stops opening.'],
+  renewLate: ['የአድራሻው ጊዜ አልፏል። ድረ-ገጹ እንዳይጠፋ ቡድኑን በቻት ያነጋግሩ።', 'The address has expired. Talk to the team in the chat before the site goes offline.'], renewIt: ['ለአንድ ዓመት ታድሷል በል', 'Mark renewed for a year'],
+  tickets: ['የማሻሻያ ጥያቄዎች', 'Update requests'], ticketL: ['ምን ይዘመን?', 'What should be updated?'], ticketPh: ['ለምሳሌ፦ አዲስ ዋጋ፣ አዲስ ፎቶ፣ የሥራ ሰዓት ለውጥ', 'For example: new prices, a new photo, new opening hours'],
+  ticketGo: ['ጥያቄውን ላክ', 'Send the request'], ticketSent: ['ጥያቄዎ ደርሷል', 'Your request is in'], tk_open: ['በመጠበቅ ላይ', 'Waiting'], tk_done: ['ተሠርቷል', 'Done'], ticketsN: ['የማሻሻያ ጥያቄ', 'update requests'],
+  answerL: ['የተሠራው', 'What was done'], answerPh: ['ለምሳሌ፦ ስልኩ ተቀይሯል።', 'For example: the phone number is changed.'], answerGo: ['መልስ እና ተሠርቷል በል', 'Answer and mark done'], noTickets: ['ገና የማሻሻያ ጥያቄ የለም።', 'No update requests yet.'],
+  careNeeded: ['ማሻሻያ ለመጠየቅ ወርሃዊ እንክብካቤ ይጀምሩ።', 'Start the care plan to ask for updates.'], launchCare: ['ደንበኛው ወርሃዊ እንክብካቤ ይፈልጋል', 'The member wants the monthly care plan'],
+  // the member reviews the team
+  reviewTitle: ['የነኪርን ቡድን ይገምግሙ', 'Review the Nekir team'], reviewL: ['ጥቂት ቃላት (ካለ)', 'A few words (optional)'], reviewPh: ['ሥራው እንዴት ነበር?', 'How was the work?'],
+  reviewPublic: ['ቃሎቼ ከድረ-ገጹ ጋር በነኪር ሥራዎች ውስጥ ይታዩ', 'Show my words with my site among Nekir\'s work'], reviewGo: ['ግምገማውን ላክ', 'Send the review'], reviewed: ['እናመሰግናለን፤ ግምገማዎ ደርሷል', 'Thank you. Your review is in'],
+  yourReview: ['የሰጡት ግምገማ', 'Your review'], memberReview: ['የደንበኛው ግምገማ', 'The member\'s review'], starsOf: ['ከ5 ኮከብ', 'out of 5 stars'], shownPublic: ['በሥራዎቻችን ውስጥ ይታያል', 'Shown among our work'],
+  ev_care: ['ወርሃዊ እንክብካቤ ተጀመረ', 'Care plan started'], ev_care_off: ['እንክብካቤው ቆመ', 'Care plan stopped'], ev_care_paid: ['የወሩ ክፍያ ደረሰ', 'Monthly payment received'], ev_domain: ['አድራሻው ታደሰ', 'Address renewed'],
+  ev_ticket: ['ማሻሻያ ተጠየቀ', 'Update requested'], ev_ticket_done: ['ማሻሻያው ተሠራ', 'Update done'],
   notFound: ['ትዕዛዙ አልተገኘም።', 'Order not found.'], choose: ['ይምረጡ', 'Choose'], done: ['ተሠርቷል', 'Done'], none: ['እስካሁን የለም።', 'None yet.'],
 };
 export const W = k => { const v = S[k]; return v ? (getLang() === 'en' ? v[1] : v[0]) : k; };
@@ -62,6 +99,15 @@ const E = {
   'the two rounds of changes are used; ask the team for a price': 'ሁለቱ የማስተካከያ ዙሮች ተጠቅመዋል፤ ቡድኑን ዋጋ ይጠይቁ', 'say what to change': 'ምን እንደሚቀየር ይግለጹ', 'the price is already agreed': 'ዋጋው ቀድሞ ተስማምቷል',
   'there is no advance to record': 'የሚመዘገብ ቅድሚያ ክፍያ የለም', 'there is no next step': 'ቀጣይ ደረጃ የለም', 'give the preview link first': 'መጀመሪያ የቅድመ እይታ አድራሻውን ይስጡ',
   'the member has not approved the site yet': 'ደንበኛው ድረ-ገጹን ገና አልፈቀደም', 'record the rest of the payment first': 'መጀመሪያ ቀሪውን ክፍያ ይመዝግቡ', 'write the address of the live site': 'የድረ-ገጹን አድራሻ ይጻፉ',
+  'choose a style from the list': 'ከዝርዝሩ ስልት ይምረጡ', 'choose up to three colours': 'እስከ ሦስት ቀለም ይምረጡ', 'choose pages and parts from the list': 'ገጾቹን እና ክፍሎቹን ከዝርዝሩ ይምረጡ',
+  'choose what you are sending': 'የሚልኩትን ይምረጡ', 'choose a photo to send': 'የሚልኩትን ፎቶ ይምረጡ', 'that photo could not be read': 'ፎቶው ሊነበብ አልቻለም', 'at most 4 menu photos': 'የዝርዝር ፎቶ ቢበዛ 4',
+  'one logo only': 'ሎጎ አንድ ብቻ', 'at most 8 photos': 'ቢበዛ 8 ፎቶ', 'this phone has no room for more photos': 'በዚህ ስልክ ላይ ለተጨማሪ ፎቶ ቦታ የለም', 'that photo is no longer there': 'ያ ፎቶ አሁን የለም',
+  'the menu is too long (3000 letters at most)': 'ዝርዝሩ በጣም ረጅም ነው (ቢበዛ 3000 ፊደል)', 'the site is not live': 'ድረ-ገጹ ገና አልተከፈተም', 'there is no care plan': 'ወርሃዊ እንክብካቤ የለም',
+  'wait until your update requests are answered': 'የማሻሻያ ጥያቄዎችዎ እስኪመለሱ ይጠብቁ', 'updates come with the care plan': 'ማሻሻያ የሚሠራው በወርሃዊ እንክብካቤ ነው', 'say what should be updated (5–1000 letters)': 'ምን እንደሚዘመን ይግለጹ (5–1000 ፊደል)',
+  'three update requests are already waiting': 'ሦስት የማሻሻያ ጥያቄዎች ቀድመው እየጠበቁ ነው', 'review the team after the site is live': 'ድረ-ገጹ ከተከፈተ በኋላ ይገምግሙ', 'you have already reviewed the team': 'አስቀድመው ገምግመዋል',
+  'choose from 1 to 5 stars': 'ከ1 እስከ 5 ኮከብ ይምረጡ', 'the words are too long (400 letters at most)': 'ጽሑፉ በጣም ረጅም ነው (ቢበዛ 400 ፊደል)', 'that update request is already answered': 'ያ የማሻሻያ ጥያቄ ቀድሞ ተመልሷል',
+  'say what was done (5–1000 letters)': 'የተሠራውን ይግለጹ (5–1000 ፊደል)', 'this site has no address to renew': 'ይህ ድረ-ገጽ የሚታደስ አድራሻ የለውም',
+  'that address is already used by another site': 'ይህ አድራሻ ለሌላ ድረ-ገጽ ተይዟል',
 };
 export const sayWError = msg => (getLang() === 'en' ? msg : E[msg] ?? msg);
 export const wErrors = E;

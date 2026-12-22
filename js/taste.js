@@ -1,7 +1,7 @@
 // What a person seems to be looking for, learned from what they do, and which things to show them first.
 // Everything learned is kept only in this browser (localStorage), one list per account. This file sends nothing anywhere.
 // No page and no database in this file: foryou.js fetches the things and draws them. How it works: docs/for-you.md.
-import { CATEGORIES, catBySlug } from './categories.js?v=4a5985a56f';
+import { CATEGORIES, catBySlug } from './categories.js?v=c2c4555402';
 
 // How much each act says about what somebody wants
 export const WEIGHT = { open: 1, stay: 1.5, browse: 1, search: 3, save: 4, cart: 4, offer: 5, need: 6, sell: 3 };
@@ -78,7 +78,7 @@ export function kin(a, b) {
 export function learn(was, kind, it = {}, now = Date.now()) {
   if (was.off) return was;
   const p = structuredClone(was), w = WEIGHT[kind] ?? 0;
-  const state = (id, s) => { if (!id) return; const e = p.items[id] ?? { s: '', n: 0 }; p.items[id] = { ...e, s: e.s === 'done' || (e.s === 'save' && s === 'open') ? e.s : s, at: now }; };
+  const state = (id, s) => { if (!id) return; const e = p.items[id] ?? { s: '', n: 0 }; p.items[id] = { ...e, s: e.s === 'done' || (e.s === 'save' && s === 'open') ? e.s : s, at: now, ...(s === 'open' || s === 'save' ? { o: now } : {}) }; };
   if (kind === 'seen') { for (const id of it.ids ?? []) p.items[id] = { ...(p.items[id] ?? { s: '' }), n: (p.items[id]?.n ?? 0) + 1, at: now }; return trim(p); }
   if (kind === 'done') { state(it.id, 'done'); return trim(p); }
   if (NOT_LEARNED.has(it.category)) return kind === 'hide' ? (state(it.id, 'hide'), p) : was;
@@ -198,5 +198,9 @@ export function use(id) {
 export const mine = () => read(who) ?? blank();
 export const note = (kind, it, now) => { const p = mine(); if (!p.off) write(who, learn(p, kind, it, now)); };
 export const unlearn = (type, key) => write(who, forget(mine(), type, key));
+// "Recently viewed": what was opened, newest first, after the last time the person cleared that row (2026-12-22)
+export const recentIds = (p = mine(), n = 12) => (p.off ? [] : Object.entries(p.items).filter(([, e]) => e.o && e.o > (p.recentFrom ?? 0) && e.s !== 'hide')
+  .sort((a, b) => b[1].o - a[1].o).slice(0, n).map(([id]) => id));
+export const clearRecent = () => write(who, { ...mine(), recentFrom: Date.now() });
 export const clear = () => write(who, { ...blank(), off: mine().off });
 export const setOff = off => write(who, off ? { ...blank(), off: true } : blank());

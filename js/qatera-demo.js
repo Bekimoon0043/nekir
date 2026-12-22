@@ -1,8 +1,9 @@
 // Nekir Qatera on sample data. For now this is the only backend it has: the Supabase side is not written yet (docs/qatera.md).
 // Like the demo shops it is kept in this browser (localStorage), so a booking made while trying the app is still
 // there after a reload. Nothing leaves the phone. Every name, phone, plate and parcel below is a sample.
-import { phoneKey } from './shop-core.js?v=4a5985a56f';
-import { RATES, cityOf, quote, shares, checkBooking, trackCode, pickupCode, cleanCode, canCancel, loadable, loadedKg, fillPct, publicView } from './qatera-core.js?v=4a5985a56f';
+import { phoneKey } from './shop-core.js?v=c2c4555402';
+import { RATES, cityOf, quote, checkBooking, trackCode, pickupCode, cleanCode, canCancel, loadable, loadedKg, fillPct, publicView,
+  depFits, etaFor, isLate, dueBy, storageFee, canClaim, checkClaim, checkDecision, checkCollector, refundMax, ledgerFor, ledgerSums } from './qatera-core.js?v=c2c4555402';
 
 const KEY = 'nekir_demo_qatera_v1';
 const HOUR = 3600e3;
@@ -12,7 +13,7 @@ const clean = (v, n = 80) => String(v ?? '').trim().slice(0, n);
 const fail = m => { throw new Error(m); };
 
 function seed() {
-  const S = { v: 1, agents: [], parcels: [], deps: [], n: 100 };
+  const S = { v: 2, agents: [], parcels: [], deps: [], n: 100 };
   const agent = (id, owner_id, owner_name, city, name, area, phone, more = {}) => S.agents.push({ id, owner_id, owner_name, city, name, area, phone, hours: 'ሰኞ–ቅዳሜ 2:00–12:00', status: 'approved', reason: null, created_at: at(-2000), ...more });
   agent('qa-merkato', 'u-dawit', 'ዳዊት ኃይሌ', 'Addis Ababa', 'ዳዊት ቃጤራ — መርካቶ', 'መርካቶ፣ አውቶቡስ ተራ', '+251911000004');
   agent('qa-kality', 'u-qa-kality', 'ናሙና ወኪል', 'Addis Ababa', 'ቃሊቲ መናኸሪያ ቃጤራ', 'ቃሊቲ፣ መናኸሪያ አጠገብ', '+251911000011');
@@ -61,7 +62,15 @@ function seed() {
   parcel('u-qs-c', 'ናሙና ላኪ', 'qa-bahirdar', 'qa-hawassa', 'ማር — 4 ባልዲ', 80, 'moving', { pieces: 4, dep: 'qd-3', h: -27, fragile: true });
   parcel('u-selam', 'ሰላም ገብሬ', 'qa-gondar', 'qa-merkato', 'የእጅ ሥራ ቅርጫት', 9, 'arrived', { h: -70, code: 'NQ-SELAM3', pin: '40417', payer: 'receiver', paid: false, to_name: 'ሰላም ገብሬ' });
   parcel('u-almaz', 'አልማዝ ተስፋዬ', 'qa-merkato', 'qa-dessie', '1 ካርቶን ነጠላ', 11, 'delivered', { h: -200 });
+  // goods nobody has come for in nine days: they now pay for storage
+  parcel('u-qs-d', 'ናሙና ላኪ', 'qa-dessie', 'qa-merkato', 'ቡና — 2 ኩንታል', 120, 'arrived', { h: -240, pieces: 2, to_name: 'ናሙና ተቀባይ' });
+  parcel('u-qs-e', 'ናሙና ላኪ', 'qa-merkato', 'qa-adama', 'የመስታወት ሳህን — 2 ካርቶን', 18, 'delivered', { h: -120, pieces: 2, fragile: true });
   for (const p of S.parcels) if (p.dep && p.status === 'stored') p.at = p.from_agent;      // on a truck that is still loading: still in the depot
+  for (const p of S.parcels.filter(x => x.status === 'delivered')) p.pod = { name: p.to_name, at: p.events.at(-1).at, agent: p.to_agent };
+  // Nekir has already paid out the older shares
+  for (const p of S.parcels.filter(x => x.from_agent === 'qa-merkato' && ['delivered', 'moving'].includes(x.status))) p.payout = { origin: at(-48) };
+  // a claim waiting for an answer: one plate of the glass set came broken
+  S.parcels.find(x => x.what.startsWith('የመስታወት')).claim = { kind: 'damaged', text: 'ከስድስቱ ሳህኖች ሁለቱ ተሰብረው ደረሱ። ካርቶኑ ከላይ ተጨፍልቋል።', status: 'open', at: at(-80), answer: null, refund: 0, decided_at: null };
   return S;
 }
 
@@ -70,7 +79,7 @@ export function extendQateraDemo(demo, { storage = globalThis.localStorage } = {
   const load = () => {
     if (S) return S;
     try { S = JSON.parse(storage?.getItem(KEY) ?? 'null'); } catch { S = null; }
-    if (!S || S.v !== 1) S = seed();
+    if (!S || S.v !== 2) S = seed();
     return S;
   };
   const save = () => { try { storage?.setItem(KEY, JSON.stringify(S)); } catch { /* full or private mode */ } };
@@ -86,16 +95,20 @@ export function extendQateraDemo(demo, { storage = globalThis.localStorage } = {
     const a = as && me.admin ? agentBy(as) : load().agents.find(x => x.owner_id === me.id && x.status === 'approved');
     return a && a.status === 'approved' ? a : fail('you are not a Qatera agent');
   };
-  const full = (p, me) => ({ ...clone(p), from: pub(agentBy(p.from_agent)), to: pub(agentBy(p.to_agent)), here: pub(agentBy(p.at)), mine: p.sender_id === me?.id, pin: p.sender_id === me?.id ? p.pin : null });
+  const truckOf = id => { const d = id && load().deps.find(x => x.id === id); return d ? { id: d.id, plate: d.plate, from_city: d.from_city, to_city: d.to_city, leaves_at: d.leaves_at, status: d.status, left_at: d.left_at } : null; };
+  const full = (p, me) => ({ ...clone(p), from: pub(agentBy(p.from_agent)), to: pub(agentBy(p.to_agent)), here: pub(agentBy(p.at)), mine: p.sender_id === me?.id, pin: p.sender_id === me?.id ? p.pin : null,
+    truck: truckOf(p.want_dep), due: dueBy(p), late: isLate(p), storage: storageFee(p), can_claim: p.sender_id === me?.id && canClaim(p), refund_max: refundMax(p),
+    pod: p.pod ? { ...p.pod, agent: pub(agentBy(p.pod.agent)) } : null });
   const forDesk = p => ({ id: p.id, code: p.code, what: p.what, pieces: p.pieces, kg: p.kg_final ?? p.kg, fragile: p.fragile, from_city: p.from_city, to_city: p.to_city, to_agent: p.to_agent, sender_name: p.sender_name, sender_phone: p.sender_phone,
-    to_name: p.to_name, to_phone: p.to_phone, payer: p.payer, paid: p.paid, total: p.quote.total, status: p.status, dep: p.dep, created_at: p.created_at });
+    to_name: p.to_name, to_phone: p.to_phone, payer: p.payer, paid: p.paid, total: p.quote.total, status: p.status, dep: p.dep, want_dep: p.want_dep ?? null, created_at: p.created_at,
+    storage: storageFee(p), late: isLate(p), claim: clone(p.claim ?? null), refund_max: refundMax(p), value: p.value, insure: p.insure });
   const depView = d => ({ ...clone(d), from: pub(agentBy(d.from_agent)), to: pub(agentBy(d.to_agent)), kg: loadedKg(d, load().parcels), pct: fillPct(d, load().parcels), parcels: load().parcels.filter(p => p.dep === d.id).map(forDesk) });
 
   return Object.assign(demo, {
     async qtHome() {
       const s = load(), me = await demo.me(), mine = me ? s.agents.find(a => a.owner_id === me.id) : null;
       return { rates: { ...RATES }, agents: s.agents.filter(open).map(pub),
-        departures: s.deps.filter(d => d.status !== 'arrived').map(d => ({ id: d.id, from_city: d.from_city, to_city: d.to_city, leaves_at: d.leaves_at, status: d.status, pct: fillPct(d, s.parcels) })).sort((a, b) => a.leaves_at.localeCompare(b.leaves_at)),
+        departures: s.deps.filter(d => d.status !== 'arrived').map(d => ({ id: d.id, from_agent: d.from_agent, to_agent: d.to_agent, from_city: d.from_city, to_city: d.to_city, leaves_at: d.leaves_at, status: d.status, pct: fillPct(d, s.parcels), eta: etaFor(d, d.to_city) })).sort((a, b) => a.leaves_at.localeCompare(b.leaves_at)),
         mine: me ? s.parcels.filter(p => p.sender_id === me.id).sort((a, b) => b.created_at.localeCompare(a.created_at)).map(p => full(p, me)) : [],
         agent: mine ? { id: mine.id, status: mine.status, reason: mine.reason, name: mine.name, city: mine.city } : null, admin: !!me?.admin, verified: !!me?.level };
     },
@@ -105,11 +118,13 @@ export function extendQateraDemo(demo, { storage = globalThis.localStorage } = {
       const p = { from: a.city, to: b.city, kg: Number(o.kg), l: o.l || null, w: o.w || null, h: o.h || null, pieces: Number(o.pieces || 1), fragile: !!o.fragile, value: Number(o.value || 0), insure: !!o.insure,
         what: clean(o.what, 120), to_name: clean(o.to_name), to_phone: o.to_phone, sender_phone: o.sender_phone, payer: o.payer, agreed: !!o.agreed };
       const bad = checkBooking(p); if (bad) fail(bad);
+      const d = o.dep ? s.deps.find(x => x.id === o.dep) : null;
+      if (o.dep && !depFits(d, a.id, b.id, b.city)) fail('that truck does not go your way');
       if (s.parcels.filter(x => x.sender_id === me.id && x.status === 'booked').length >= 10) fail('too many open bookings');
       let code; do code = trackCode(); while (s.parcels.some(x => x.code === code));
       const row = { id: newId('qp'), code, pin: pickupCode(), sender_id: me.id, sender_name: me.name, sender_phone: phoneKey(p.sender_phone), to_name: p.to_name, to_phone: phoneKey(p.to_phone), from_agent: a.id, to_agent: b.id,
         from_city: a.city, to_city: b.city, what: p.what, pieces: p.pieces, kg: p.kg, kg_final: null, l: Number(p.l) || null, w: Number(p.w) || null, h: Number(p.h) || null, fragile: p.fragile, value: p.value, insure: p.insure,
-        payer: p.payer, paid: false, quote: quote(p), status: 'booked', at: null, dep: null, events: [], created_at: new Date().toISOString() };
+        payer: p.payer, paid: false, quote: quote(p), status: 'booked', at: null, dep: null, want_dep: d?.id ?? null, eta: d ? etaFor(d, b.city) : null, events: [], created_at: new Date().toISOString() };
       event(row, 'booked', a.city); s.parcels.push(row); save();
       return row.id;
     },
@@ -145,8 +160,7 @@ export function extendQateraDemo(demo, { storage = globalThis.localStorage } = {
 
     // ----- the agent's desk -----
     async qtDesk(as = null) {
-      const a = await deskOf(as), s = load(), me = await demo.me(), sh = p => shares(p.quote.freight);
-      const earned = s.parcels.reduce((sum, p) => sum + (p.from_agent === a.id && p.status !== 'booked' && p.status !== 'cancelled' ? sh(p).origin : 0) + (p.to_agent === a.id && p.status === 'delivered' ? sh(p).dest : 0), 0);
+      const a = await deskOf(as), s = load(), me = await demo.me(), ledger = ledgerFor(a.id, s.parcels), sums = ledgerSums(ledger);
       const out = s.deps.filter(d => d.from_agent === a.id && d.status === 'loading').map(depView);
       return { agent: pub(a), as: as && me.admin ? a.id : null, depots: me.admin ? s.agents.filter(open).map(pub) : [], others: s.agents.filter(x => open(x) && x.city !== a.city).map(pub),
         incoming: s.parcels.filter(p => p.status === 'booked' && p.from_agent === a.id).map(forDesk),
@@ -154,14 +168,18 @@ export function extendQateraDemo(demo, { storage = globalThis.localStorage } = {
         loading: out.map(d => ({ ...d, fits: s.parcels.filter(p => !p.dep && loadable(p, d)).map(p => p.id) })),
         arriving: s.deps.filter(d => d.to_agent === a.id && d.status === 'moving').map(depView),
         handover: s.parcels.filter(p => p.status === 'arrived' && p.at === a.id).map(forDesk),
-        earned, handled: s.parcels.filter(p => (p.from_agent === a.id && !['booked', 'cancelled'].includes(p.status)) || (p.to_agent === a.id && p.status === 'delivered')).length };
+        claims: s.parcels.filter(p => p.claim && (me.admin || p.from_agent === a.id || p.to_agent === a.id)).sort((x, y) => (x.claim.status === 'open' ? 0 : 1) - (y.claim.status === 'open' ? 0 : 1) || y.claim.at.localeCompare(x.claim.at)).map(forDesk),
+        ledger, earned: sums.total, owed: sums.owed, paid_out: sums.paid, admin: !!me.admin, handled: s.parcels.filter(p => (p.from_agent === a.id && !['booked', 'cancelled'].includes(p.status)) || (p.to_agent === a.id && p.status === 'delivered')).length };
     },
     async qtReceive(id, { kg, paid = false } = {}, as = null) {
       const a = await deskOf(as), p = load().parcels.find(x => x.id === id && x.from_agent === a.id && x.status === 'booked') ?? fail('this is not waiting at your depot');
       const w = Number(kg || p.kg), q = quote({ from: p.from_city, to: p.to_city, kg: w, l: p.l, w: p.w, h: p.h, fragile: p.fragile, value: p.value, insure: p.insure });
       if (!(w >= 0.5 && w <= 1000) || !q) fail('weight must be between 0.5 and 1000 kg');
       if (p.payer === 'sender' && !paid) fail('take the payment first');
-      Object.assign(p, { kg_final: w, quote: q, paid: p.payer === 'sender', status: 'stored', at: a.id }); event(p, 'stored', a.city); save(); return true;
+      Object.assign(p, { kg_final: w, quote: q, paid: p.payer === 'sender', status: 'stored', at: a.id }); event(p, 'stored', a.city);
+      const d = p.want_dep && load().deps.find(x => x.id === p.want_dep);           // the truck the sender chose, if it still has room
+      if (d && loadable(p, d) && loadedKg(d, load().parcels) + w <= d.capacity) p.dep = d.id;
+      save(); return true;
     },
     async qtNewTruck(o, as = null) {
       const a = await deskOf(as), b = agentBy(o.to_agent), cap = Number(o.capacity);
@@ -185,8 +203,9 @@ export function extendQateraDemo(demo, { storage = globalThis.localStorage } = {
     async qtDepart(depId, as = null) {
       const a = await deskOf(as), s = load(), d = s.deps.find(x => x.id === depId && x.from_agent === a.id && x.status === 'loading') ?? fail('truck not found');
       const on = s.parcels.filter(p => p.dep === d.id); if (!on.length) fail('load something first');
-      Object.assign(d, { status: 'moving', left_at: new Date().toISOString() });
+      Object.assign(d, { status: 'moving', left_at: new Date().toISOString(), manifest: on.map(p => p.id) });
       for (const p of on) { p.status = 'moving'; p.at = null; event(p, 'moving', a.city); }
+      for (const p of s.parcels.filter(x => x.want_dep === d.id && x.dep !== d.id)) { p.want_dep = null; p.eta = null; }      // left without them: the usual estimate again
       save(); return true;
     },
     async qtArrive(depId, as = null) {
@@ -198,11 +217,47 @@ export function extendQateraDemo(demo, { storage = globalThis.localStorage } = {
       }
       save(); return true;
     },
-    async qtHandOver(id, pin, { paid = false } = {}, as = null) {
+    async qtHandOver(id, pin, { paid = false, by = '' } = {}, as = null) {
       const a = await deskOf(as), p = load().parcels.find(x => x.id === id && x.at === a.id && x.status === 'arrived') ?? fail('this is not waiting at your depot');
       if (String(pin ?? '').replace(/\D/g, '') !== p.pin) fail('the code is not right');
-      if (!p.paid && !paid) fail('take the payment first');
-      Object.assign(p, { status: 'delivered', paid: true, at: null }); event(p, 'delivered', a.city); save(); return true;
+      const who = checkCollector(by); if (who) fail(who);
+      const fee = storageFee(p).fee;
+      if ((!p.paid || fee) && !paid) fail('take the payment first');
+      const now = new Date().toISOString();
+      Object.assign(p, { status: 'delivered', paid: true, at: null, storage_paid: fee, pod: { name: clean(by), at: now, agent: a.id } }); event(p, 'delivered', a.city); save(); return true;
+    },
+    // the list of what is on one truck, for the agents at both ends (and the admin)
+    async qtManifest(depId, as = null) {
+      const me = await meOr(), s = load(), d = s.deps.find(x => x.id === depId) ?? fail('truck not found');
+      const mine = s.agents.find(x => x.owner_id === me.id && x.status === 'approved');
+      if (!me.admin && !(mine && [d.from_agent, d.to_agent].includes(mine.id))) fail('truck not found');
+      const ids = d.manifest ?? s.parcels.filter(p => p.dep === d.id).map(p => p.id);
+      const parcels = ids.map(id => s.parcels.find(p => p.id === id)).filter(Boolean).map(forDesk);
+      return { ...clone(d), from: pub(agentBy(d.from_agent)), to: pub(agentBy(d.to_agent)), parcels, kg: parcels.reduce((n, p) => n + p.kg, 0), pieces: parcels.reduce((n, p) => n + p.pieces, 0), as: as && me.admin ? as : null };
+    },
+
+    // ----- claims -----
+    async qtClaim(id, { kind, text } = {}) {
+      const me = await meOr(), p = load().parcels.find(x => x.id === id && x.sender_id === me.id) ?? fail('shipment not found');
+      const bad = checkClaim({ kind, text }, p); if (bad) fail(bad);
+      p.claim = { kind, text: clean(text, 500), status: 'open', at: new Date().toISOString(), answer: null, refund: 0, decided_at: null }; save(); return true;
+    },
+    async qtDecideClaim(id, { accept = false, refund = 0, answer = '' } = {}, as = null) {
+      const me = await meOr(), s = load(), p = s.parcels.find(x => x.id === id) ?? fail('shipment not found');
+      if (!me.admin) { const a = await deskOf(null); if (![p.from_agent, p.to_agent].includes(a.id)) fail('shipment not found'); }
+      const d = { accept: !!accept, refund: accept ? Number(refund || 0) : 0, answer };
+      const bad = checkDecision(d, p); if (bad) fail(bad);
+      Object.assign(p.claim, { status: d.accept ? 'accepted' : 'refused', refund: d.refund, answer: clean(answer, 300), decided_at: new Date().toISOString(), by: me.admin ? 'admin' : 'agent' }); save(); return true;
+    },
+
+    // ----- paying agents their shares (admin) -----
+    async qtPayout(agentId, key = null) {
+      const me = await meOr(); if (!me.admin) fail('admins only');
+      const s = load(), rows = ledgerFor(agentId, s.parcels).filter(r => !r.paid_at && (!key || r.key === key));
+      if (!rows.length) fail('nothing to mark paid');
+      const now = new Date().toISOString();
+      for (const r of rows) { const p = s.parcels.find(x => x.id === r.parcel); p.payout = { ...p.payout, [r.role]: now }; }
+      save(); return rows.length;
     },
   });
 }

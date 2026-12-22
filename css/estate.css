@@ -46,3 +46,51 @@
 .es-wish > .grow { flex: 1 1 240px; min-width: 0; }      /* the place line is long: the badge and button go under it on phones */
 /* cities cut differently: Dire Dawa has kebeles only; Harar names its woredas, so the numbered woreda box goes */
 .es-place[data-first="none"] :is(.es-f-sub, .es-f-woreda), .es-place[data-first="woreda"] .es-f-woreda { display: none; }
+
+/* ---------- the project's own pages (2026-12-22): votes, payments, members, papers ---------- */
+.es-tabs { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; } .es-tabs::-webkit-scrollbar { display: none; }
+.es-tabs .tab { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; flex: none; }
+/* which home: the plan floor by floor, each home a box to tick */
+.es-homes { display: grid; gap: 10px; border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin: 0; }
+.es-homes legend { font-weight: 600; padding: 0 4px; }
+.es-floor { display: grid; gap: 6px; } .es-floor > b { font-size: .92rem; }
+.es-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.es-home { position: relative; display: grid; justify-items: center; align-content: center; gap: 0; min-width: 64px; min-height: 48px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); cursor: pointer; font-weight: 600; }
+.es-home input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+.es-home small { font-weight: 400; font-size: 13px; color: var(--muted); }
+.es-home:has(input:checked) { border-color: var(--pine); box-shadow: inset 0 0 0 1px var(--pine); background: var(--surface-2); }
+.es-home:has(input:focus-visible) { outline: 2px solid var(--primary); outline-offset: 2px; }
+.es-home.is-taken, .es-home.is-owner { cursor: not-allowed; background: var(--surface-2); color: var(--muted); border-style: dashed; }
+.es-home.is-taken input, .es-home.is-owner input { cursor: not-allowed; }
+/* votes */
+.es-vote h3 { margin: 0; font-size: 1.05rem; overflow-wrap: anywhere; } .es-vote .row { gap: 8px; flex-wrap: wrap; }
+.es-opts { border: 0; margin: 0; padding: 0; display: grid; gap: 4px; } .es-opts label { min-height: 44px; align-items: center; }
+.es-result { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; } .es-result .row { gap: 8px; } .es-result b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.es-result li.won > .row > span:first-child { font-weight: 600; }
+.es-new > summary { display: flex; align-items: center; gap: 8px; min-height: 44px; cursor: pointer; font-weight: 600; color: var(--accent-text); }
+.es-new > summary svg.i { width: 18px; height: 18px; } .es-new[open] > summary { margin-bottom: 8px; }
+.es-place-card .es-new { border-top: 1px solid var(--line); padding-top: 4px; }
+/* payments */
+.es-totals dd { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.es-stages { list-style: none; margin: 0; padding: 0; display: grid; } .es-stages > li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 12px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.es-stages small { display: block; font-size: 13px; } .es-amt { display: flex; align-items: center; gap: 8px; } .es-amt b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.es-call .row { gap: 10px; flex-wrap: wrap; align-items: end; }
+.es-book { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.es-book > li { padding: 4px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+.es-book details[open] > summary { margin-bottom: 8px; } .es-book details > ol { margin-bottom: 8px; }
+.es-bk-who { display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: center; min-height: 44px; cursor: pointer; list-style-position: inside; } .es-bk-who small { font-size: 13px; }
+.es-bk-st { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.es-bk-st > li { display: grid; gap: 4px; align-content: start; justify-items: start; padding: 8px; border-radius: 10px; background: var(--surface-2); }
+.es-bk-st b { font-variant-numeric: tabular-nums; } .es-bk-st .btn { min-height: 40px; }
+@media (min-width: 720px) { .es-bk-st { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+/* papers and building photos */
+.es-docs { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.es-docs > li { display: flex; gap: 12px; align-items: flex-start; } .es-docs img { width: 96px; height: 96px; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); flex: none; }
+.es-docs .row { gap: 8px; flex-wrap: wrap; } .es-docs .small { overflow-wrap: anywhere; }
+.es-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 6px; margin: 6px 0; }
+.es-shots img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 8px; border: 1px solid var(--line); }
+.es-news > li { display: grid; gap: 4px; }
+.es form.busy { opacity: .6; pointer-events: none; }
+html[lang="am"] .es-home small, html[lang="am"] .es-stages small, html[lang="am"] .es-bk-who small { font-size: 13px; }
+/* night: the shared tab pills are too faint on the dark page; keep the project's own tabs readable */
+[data-theme="mahlet"] .es-tabs .tab:not([aria-current="true"]) { background: var(--surface); color: var(--text); border: 1px solid var(--line); }

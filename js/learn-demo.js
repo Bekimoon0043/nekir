@@ -12,7 +12,7 @@
 //     fail,    // fail(message) throws an Error
 //     id,      // id(prefix) -> a new unique id
 //   }
-import { learnKind, checkFile } from './learn.js?v=4a5985a56f';
+import { learnKind, checkFile, checkQuiz, gradeQuiz, checkReview, checkQuestion, checkAnswer, LESSON_KINDS, L } from './learn.js?v=c2c4555402';
 
 const PAID = ['paid', 'delivered', 'settled'];
 
@@ -73,7 +73,14 @@ export function extendDemo(demo, helpers) {
   const files = new Map();          // id -> { id, post_id, owner_id, role, name, mime, size, bytes|blob, rights_confirmed(_at), blocked, url }
   const lessons = [];               // { id, post_id, position, title, kind, body, video_url, file_id, minutes, free_preview }
   const seats = {};                 // what each person has enrolled in and finished
-  const seat = () => (seats[me()] ??= { enrolments: new Map(), done: new Set() });
+  const seatOf = uid => (seats[uid] ??= { enrolments: new Map(), done: new Set(), quiz: new Map(), last: null, shelf: new Map() });
+  const seat = () => seatOf(me());
+  const reviews = [];               // { id, post_id, author_id, stars, comment, created_at }
+  const questions = [];             // { id, post_id, author_id, text, answer, created_at, answered_at }
+  const nameOf = uid => (uid === me() ? helpers.ME.name : Object.values(people).find(x => x?.id === uid)?.name) ?? '';
+  const signedIn = () => me() !== 'u-guest';
+  const flags = [];                 // { kind, item_id, post_id, reporter_id, reason, status, created_at }
+  const shown = x => !x.hidden_at;
   // postId -> { source, completed_at }, and finished lesson ids, for whoever is signed in
   const enrolments = { get: k => seat().enrolments.get(k), has: k => seat().enrolments.has(k), set: (k, v) => seat().enrolments.set(k, v) };
   const done = { has: k => seat().done.has(k), add: k => seat().done.add(k), delete: k => seat().done.delete(k) };
@@ -110,7 +117,8 @@ export function extendDemo(demo, helpers) {
              enrolled: !!e, completed_at: e?.completed_at ?? null };
   };
   const checkLesson = (pid, o) => {
-    if (!['video', 'pdf', 'text'].includes(o.kind)) fail('choose video, PDF or text');
+    if (!LESSON_KINDS.includes(o.kind)) fail('choose video, PDF, text or quiz');
+    if (o.kind === 'quiz') o.quiz = checkQuiz(o.quiz);
     const title = String(o.title ?? '').trim();
     if (title.length < 2 || title.length > 140) fail('the lesson title must be 2 to 140 characters');
     if (o.kind === 'video' && !/^https:\/\/((www|m)\.)?(youtube\.com\/(watch\?v=|embed\/|shorts\/|live\/)|youtu\.be\/|youtube-nocookie\.com\/embed\/)[A-Za-z0-9_-]{11}([?&#/]\S*)?$|^https:\/\/(www\.|player\.)?vimeo\.com\/(video\/)?\d{6,12}([?#/]\S*)?$/.test(o.video_url ?? '')) fail('use a YouTube or Vimeo link');
@@ -120,9 +128,25 @@ export function extendDemo(demo, helpers) {
     const m = Number(o.minutes ?? 0);
     if (!(m >= 0 && m <= 600)) fail('minutes must be between 0 and 600');
   };
+  // learners get the questions without the answers; the author gets everything
+  const quizFor = (l, edit) => (l.kind !== 'quiz' || !l.quiz ? null
+    : edit ? l.quiz : { pass: l.quiz.pass, questions: l.quiz.questions.map(x => ({ q: x.q, options: [...x.options] })) });
   const shape = l => ({ id: l.id, post_id: l.post_id, position: l.position, title: l.title, kind: l.kind, body: l.body ?? null,
     video_url: l.video_url ?? null, file_id: l.file_id ?? null, file_name: files.get(l.file_id)?.name ?? null,
-    minutes: l.minutes ?? 0, free_preview: !!l.free_preview, done: done.has(l.id) });
+    minutes: l.minutes ?? 0, free_preview: !!l.free_preview, done: done.has(l.id),
+    ...(l.kind === 'quiz' ? { quiz: quizFor(l, mine(raw(l.post_id))), result: seat().quiz.get(l.id) ?? null } : {}) });
+  // after a lesson is done (or a quiz passed): enrol a free learner, record completion once every lesson is done
+  const finish = (p, isDone) => {
+    const pr = progress(p.id);
+    const e = enrolments.get(p.id);
+    if (isDone && e && pr.total && pr.done === pr.total) {
+      const was = e.completed_at;
+      e.completed_at ??= new Date().toISOString();
+      return { ...pr, completed_at: e.completed_at, completed_now: !was };
+    }
+    return pr;
+  };
+  const touch = l => { if (signedIn()) seat().last = { post_id: l.post_id, lesson_id: l.id, at: Date.now() }; };
 
   function store(pid, role, { name, mime, bytes, blob, size }, rights, owner = me()) {
     if (role === 'book' || role === 'cover') for (const [k, f] of files) if (f.post_id === pid && f.role === role) files.delete(k);
@@ -159,7 +183,7 @@ export function extendDemo(demo, helpers) {
         cover: cover && (!cover.blocked || edit) ? { id: cover.id } : null,
         lessons: ordered(pid).map(l => ({ id: l.id, position: l.position, title: l.title, kind: l.kind, minutes: l.minutes ?? 0,
           free_preview: !!l.free_preview, can_open: read || !!l.free_preview, done: done.has(l.id),
-          ...(edit ? { body: l.body ?? null, video_url: l.video_url ?? null, file_id: l.file_id ?? null, file_name: files.get(l.file_id)?.name ?? null } : {}) })),
+          ...(edit ? { body: l.body ?? null, video_url: l.video_url ?? null, file_id: l.file_id ?? null, file_name: files.get(l.file_id)?.name ?? null, quiz: quizFor(l, true) } : {}) })),
         progress: progress(pid),
       };
     },
@@ -167,6 +191,8 @@ export function extendDemo(demo, helpers) {
     async fileUrl(fid) {
       const f = files.get(fid) ?? fail('file not found');
       if (!canReadFile(f)) fail(f.blocked ? 'this file was removed after a copyright report' : 'you do not have access to this file yet');
+      const p = raw(f.post_id);
+      if (f.role === 'book' && p && !mine(p) && signedIn() && p.category === 'books') seat().shelf.set(p.id, Date.now());   // "your books"
       return urlFor(f);
     },
 
@@ -209,6 +235,7 @@ export function extendDemo(demo, helpers) {
       const l = lessons.find(x => x.id === lid);
       if (!l || !visible(raw(l.post_id))) fail('lesson not found');
       if (!lessonOpen(l)) fail('enrol in this course to open this lesson');
+      touch(l);
       return shape(l);
     },
 
@@ -217,17 +244,157 @@ export function extendDemo(demo, helpers) {
       if (!lessonOpen(l)) fail('enrol in this course to open this lesson');
       const p = raw(l.post_id);
       if (isDone) {
+        if (l.kind === 'quiz' && !seat().quiz.get(lid)?.ever_passed) fail(L('needPass'));
         if (!enrolled(p) && free(p) && !mine(p)) enrolments.set(p.id, { source: 'free', completed_at: null });
         done.add(lid);
+        touch(l);
       } else done.delete(lid);
-      const pr = progress(p.id);
-      const e = enrolments.get(p.id);
-      if (isDone && e && pr.total && pr.done === pr.total) {
-        const was = e.completed_at;
-        e.completed_at ??= new Date().toISOString();
-        return { ...pr, completed_at: e.completed_at, completed_now: !was };
+      return finish(p, isDone);
+    },
+
+    // grades on this side, so the answers never reach the learner; passing marks the lesson done
+    async submitQuiz(lid, answers) {
+      const l = lessons.find(x => x.id === lid) ?? fail('lesson not found');
+      if (l.kind !== 'quiz' || !l.quiz) fail('this lesson is not a quiz');
+      if (!lessonOpen(l)) fail('enrol in this course to open this lesson');
+      if (!signedIn()) fail('sign in to take the quiz');
+      const before = seat().quiz.get(lid);
+      const r = { ...gradeQuiz(l.quiz, answers), at: new Date().toISOString() };
+      r.ever_passed = !!(r.passed || before?.ever_passed);          // passing once is enough; a later lower score keeps the lesson done
+      seat().quiz.set(lid, r);
+      const p = raw(l.post_id);
+      touch(l);
+      if (!r.passed) return { ...r, progress: progress(p.id) };
+      if (!enrolled(p) && free(p) && !mine(p)) enrolments.set(p.id, { source: 'free', completed_at: null });
+      done.add(lid);
+      const pr = finish(p, true);
+      return { ...r, completed_now: !!pr.completed_now, progress: pr };
+    },
+
+    // "My learning": the lesson opened last, enrolled courses with progress, and books bought or started
+    async myLearning() {
+      if (!signedIn()) return null;
+      const s = seat();
+      const courses = [...s.enrolments.entries()]
+        .map(([pid, e]) => ({ p: raw(pid), e }))
+        .filter(({ p }) => visible(p) && learnKind(p.category) === 'course' && !mine(p))
+        .map(({ p, e }) => ({ id: p.id, title: p.title, free: free(p), progress: progress(p.id), completed_at: e.completed_at ?? null,
+                              at: s.last?.post_id === p.id ? s.last.at : 0 }))
+        .sort((a, b) => (b.at - a.at) || (a.completed_at ? 1 : 0) - (b.completed_at ? 1 : 0));
+      // paid deals enrol you too, even if you have not opened the course yet
+      for (const p of posts) if (visible(p) && !mine(p) && learnKind(p.category) === 'course' && !s.enrolments.has(p.id) && paid(p)) {
+        enrolled(p); courses.push({ id: p.id, title: p.title, free: false, progress: progress(p.id), completed_at: null, at: 0 });
       }
-      return pr;
+      const bookIds = new Set([...s.shelf.keys()]);
+      for (const p of posts) if (p.category === 'books' && visible(p) && !mine(p) && (s.enrolments.has(p.id) || paid(p))) bookIds.add(p.id);
+      const books = [...bookIds].map(raw).filter(p => visible(p) && p.category === 'books').map(p => {
+        const f = [...files.values()].find(x => x.post_id === p.id && x.role === 'book');
+        return { id: p.id, title: p.title, name: f?.name ?? null, source: free(p) ? 'free' : 'deal', at: s.shelf.get(p.id) ?? 0 };
+      }).sort((a, b) => b.at - a.at);
+      let last = null;
+      const ll = s.last && lessons.find(x => x.id === s.last.lesson_id);
+      if (ll && visible(raw(ll.post_id)) && lessonOpen(ll)) {
+        const ls = ordered(ll.post_id);
+        // the lesson to go back to: the one opened last, or the next one if it is already done
+        const go = done.has(ll.id) ? (ls.find(x => x.position > ll.position && !done.has(x.id)) ?? ls.find(x => !done.has(x.id)) ?? ll) : ll;
+        last = { course_id: ll.post_id, course_title: raw(ll.post_id).title, lesson_id: go.id, lesson_title: go.title, position: go.position, total: ls.length };
+      }
+      return { last, courses, books };
+    },
+
+    // ---------- reviews: one per enrolled learner, not by the author ----------
+    async courseReviews(pid) {
+      const p = courseOf(pid);
+      const mineR = reviews.find(r => r.post_id === p.id && r.author_id === me());
+      const list = reviews.filter(r => r.post_id === p.id && shown(r)).sort((a, b) => b.created_at.localeCompare(a.created_at));
+      return { count: list.length, average: list.length ? list.reduce((a, r) => a + r.stars, 0) / list.length : 0,
+               mine: mineR ? { stars: mineR.stars, comment: mineR.comment, hidden: !!mineR.hidden_at } : null,
+               list: list.map(r => ({ id: r.id, name: nameOf(r.author_id), stars: r.stars, comment: r.comment, created_at: r.created_at, own: r.author_id === me() })) };
+    },
+    async reviewCourse(pid, o) {
+      const p = courseOf(pid);
+      if (!signedIn()) fail('sign in first');
+      if (mine(p)) fail(L('noSelfReview'));
+      if (!enrolments.has(p.id) && !paid(p)) fail(L('reviewWho'));
+      const { stars, comment } = checkReview(o);
+      const old = reviews.find(r => r.post_id === p.id && r.author_id === me());
+      if (old) Object.assign(old, { stars, comment, created_at: new Date().toISOString() });
+      else reviews.push({ id: id('rev'), post_id: p.id, author_id: me(), stars, comment, created_at: new Date().toISOString() });
+      return true;
+    },
+
+    // ---------- questions: anyone signed in asks, the course author answers ----------
+    async courseQuestions(pid) {
+      const p = courseOf(pid);
+      return questions.filter(x => x.post_id === p.id && shown(x)).sort((a, b) => b.created_at.localeCompare(a.created_at))
+        .map(x => ({ id: x.id, name: nameOf(x.author_id), text: x.text, answer: x.answer, created_at: x.created_at, answered_at: x.answered_at, own: x.author_id === me() }));
+    },
+    async askQuestion(pid, text) {
+      const p = courseOf(pid);
+      if (!signedIn()) fail('sign in first');
+      if (questions.filter(x => x.author_id === me() && x.post_id === p.id && !x.answer).length >= 5) fail('wait for answers to your earlier questions first');
+      const q = { id: id('q'), post_id: p.id, author_id: me(), text: checkQuestion(text), answer: null, created_at: new Date().toISOString(), answered_at: null };
+      questions.push(q);
+      return q.id;
+    },
+    async answerQuestion(qid, text) {
+      const q = questions.find(x => x.id === qid) ?? fail('question not found');
+      if (!mine(raw(q.post_id))) fail(L('onlyAuthorAns'));
+      q.answer = checkAnswer(text);
+      q.answered_at = new Date().toISOString();
+      return true;
+    },
+
+    // ---------- keeping reviews and questions clean (as 0029_learn_moderation.sql) ----------
+    async removeCourseItem(kind, itemId) {
+      if (!signedIn()) fail('sign in first');
+      const list = kind === 'review' ? reviews : kind === 'question' ? questions : fail('unknown kind');
+      const x = list.find(y => y.id === itemId) ?? fail('not found');
+      const open = f => f.kind === kind && f.item_id === itemId && f.status === 'open';
+      if (x.author_id === me()) {
+        list.splice(list.indexOf(x), 1);
+        for (let i = flags.length - 1; i >= 0; i--) if (flags[i].kind === kind && flags[i].item_id === itemId) flags.splice(i, 1);
+        return 'deleted';
+      }
+      if (helpers.ME.admin) { Object.assign(x, { hidden_at: x.hidden_at ?? new Date().toISOString(), hidden_why: 'admin' }); for (const f of flags.filter(open)) f.status = 'removed'; return 'hidden'; }
+      if (kind === 'question' && mine(raw(x.post_id))) { Object.assign(x, { hidden_at: new Date().toISOString(), hidden_why: 'author' }); return 'hidden'; }
+      fail(L('modNotAllowed'));
+    },
+    async flagCourseItem(kind, itemId, reason) {
+      if (!signedIn()) fail('sign in first');
+      const list = kind === 'review' ? reviews : kind === 'question' ? questions : fail('unknown kind');
+      const x = list.find(y => y.id === itemId && shown(y)) ?? fail('not found');
+      if (x.author_id === me()) fail(L('modSelfReport'));
+      if (!['rude', 'spam', 'false', 'other'].includes(reason)) fail('choose a reason');
+      const day = Date.now() - 864e5;
+      if (flags.filter(f => f.reporter_id === me() && Date.parse(f.created_at) > day).length >= 20) fail(L('modTooMany'));
+      if (!flags.some(f => f.kind === kind && f.item_id === itemId && f.reporter_id === me()))
+        flags.push({ kind, item_id: itemId, post_id: x.post_id, reporter_id: me(), reason, status: 'open', created_at: new Date().toISOString() });
+      const n = new Set(flags.filter(f => f.kind === kind && f.item_id === itemId && f.status === 'open').map(f => f.reporter_id)).size;
+      if (n >= 3) { Object.assign(x, { hidden_at: new Date().toISOString(), hidden_why: 'reports' }); return 'hidden'; }
+      return 'reported';
+    },
+    async adminCourseFlags() {
+      if (!helpers.ME.admin) fail('admins only');
+      const groups = new Map();
+      for (const f of flags.filter(y => y.status === 'open')) {
+        const k = f.kind + ':' + f.item_id, g = groups.get(k) ?? { kind: f.kind, id: f.item_id, post_id: f.post_id, reports: 0, reasons: {}, last: f.created_at };
+        g.reports++; g.reasons[f.reason] = (g.reasons[f.reason] ?? 0) + 1; if (f.created_at > g.last) g.last = f.created_at;
+        groups.set(k, g);
+      }
+      return [...groups.values()].map(g => {
+        const x = (g.kind === 'review' ? reviews : questions).find(y => y.id === g.id);
+        return { ...g, course: raw(g.post_id)?.title ?? '', text: x ? (g.kind === 'review' ? x.comment || `${x.stars} ★` : x.text) : '', stars: g.kind === 'review' ? x?.stars ?? null : null,
+                 writer: x ? nameOf(x.author_id) : '', hidden: !!x?.hidden_at };
+      }).sort((a, b) => b.last.localeCompare(a.last));
+    },
+    async decideCourseItem(kind, itemId, keep) {
+      if (!helpers.ME.admin) fail('admins only');
+      const x = (kind === 'review' ? reviews : questions).find(y => y.id === itemId) ?? fail('not found');
+      if (!keep) { await this.removeCourseItem(kind, itemId); return true; }
+      if (x.hidden_why === 'reports') Object.assign(x, { hidden_at: null, hidden_why: null });
+      for (const f of flags.filter(y => y.kind === kind && y.item_id === itemId && y.status === 'open')) f.status = 'kept';
+      return true;
     },
 
     async courseProgress(pid) { return visible(raw(pid)) ? progress(pid) : null; },
@@ -237,7 +404,7 @@ export function extendDemo(demo, helpers) {
       if (ordered(pid).length >= 200) fail('a course can have at most 200 lessons');
       const l = { kind: o.kind, title: String(o.title ?? '').trim(), body: o.body || null,
                   video_url: o.kind === 'video' ? String(o.video_url ?? '').trim() : null, file_id: o.kind === 'pdf' ? o.file_id : null,
-                  minutes: Number(o.minutes) || 0, free_preview: !!o.free_preview };
+                  minutes: Number(o.minutes) || 0, free_preview: !!o.free_preview, quiz: o.kind === 'quiz' ? o.quiz : null };
       checkLesson(pid, l);
       const row = { id: id('les'), post_id: pid, position: ordered(pid).length + 1, ...l };
       lessons.push(row);
@@ -253,6 +420,7 @@ export function extendDemo(demo, helpers) {
         video_url: kind !== 'video' ? null : 'video_url' in o ? String(o.video_url ?? '').trim() : l.video_url,
         file_id: kind !== 'pdf' ? null : o.file_id || l.file_id,
         minutes: 'minutes' in o ? Number(o.minutes) || 0 : l.minutes, free_preview: 'free_preview' in o ? !!o.free_preview : l.free_preview,
+        quiz: kind !== 'quiz' ? null : 'quiz' in o ? o.quiz : l.quiz,
       };
       checkLesson(l.post_id, next);
       Object.assign(l, next);
@@ -292,7 +460,7 @@ export function extendDemo(demo, helpers) {
     posts.push(book);
     store(book.id, 'book', { name: 'sample-shop-ledger.pdf', mime: 'application/pdf', bytes: makePdf(SAMPLE_BOOK) }, true, bookAuthor.id);
 
-    const course = post(courseAuthor, { pics: ['notebook'], category: 'elearning', title: 'ናሙና ኮርስ፦ ለትንሽ ሱቅ መሠረታዊ ሂሳብ (3 ክፍሎች)', h: 22, negotiable: false,
+    const course = post(courseAuthor, { pics: ['notebook'], category: 'elearning', title: 'ናሙና ኮርስ፦ ለትንሽ ሱቅ መሠረታዊ ሂሳብ (4 ክፍሎች)', h: 22, negotiable: false,
       body: 'ለማሳያ የተዘጋጀ ነጻ ናሙና ኮርስ ነው። የጽሑፍ እና የPDF ክፍሎች አሉት።\nSample course written for the Nekir demo.' });
     posts.push(course);
     const sheet = store(course.id, 'lesson', { name: 'sample-ledger-page.pdf', mime: 'application/pdf', bytes: makePdf(SAMPLE_SHEET) }, true, courseAuthor.id);
@@ -303,6 +471,27 @@ export function extendDemo(demo, helpers) {
     add('የመዝገብ ቅጽ (PDF)', { kind: 'pdf', minutes: 3, file_id: sheet, body: 'ቅጹን ያትሙት ወይም በደብተርዎ ይቅዱት። (ናሙና)' });
     add('የሳምንቱ ማጠቃለያ', { kind: 'text', minutes: 6,
       body: 'በሳምንቱ መጨረሻ፦\n1. የሽያጩን ድምር ያውጡ።\n2. የግዢውን ድምር ያውጡ።\n3. ሽያጭ ሲቀነስ ግዢ — ከኪራይ እና ከደሞዝ በፊት ያለው ገቢ ነው።\n\nምሳሌ፦ ሽያጭ 12,000 ብር፣ ግዢ 9,500 ብር → 2,500 ብር።\n\n(ናሙና ትምህርት።)' });
+    add('አጭር ፈተና', { kind: 'quiz', minutes: 3, body: 'ሦስቱን ክፍሎች ካነበቡ በኋላ ይሞክሩት።',
+      quiz: { pass: 60, questions: [
+        { q: 'ዕለታዊ ሽያጭ መቼ መጻፍ አለበት?', options: ['በዚያው ቀን', 'በሳምንቱ መጨረሻ', 'በወሩ መጨረሻ'], answer: 0 },
+        { q: 'በአንድ ሳምንት ሽያጭ 12,000 ብር፣ ግዢ 9,500 ብር ከሆነ ከኪራይና ከደሞዝ በፊት ያለው ገቢ ስንት ነው?', options: ['21,500 ብር', '2,500 ብር', '9,500 ብር'], answer: 1 },
+        { q: 'ካዝናውን መቁጠርና ከመዝገቡ ጋር ማወዳደር የሚመከረው መቼ ነው?', options: ['በዓመት አንድ ጊዜ', 'ገንዘብ ሲጠፋ ብቻ', 'ማታ ማታ'], answer: 2 },
+      ] } });
+
+    // what earlier learners said and asked (people from the sample list, never the course author)
+    const learners = Object.values(people).filter(x => x?.id && x.id !== courseAuthor.id && x.id !== me() && x.id !== 'u-guest');
+    const daysAgo = n => new Date(Date.now() - n * 864e5).toISOString();
+    const [l1, l2, l3] = [people.almaz, people.dawit, people.selam].map((x, i) => x ?? learners[i]);
+    for (const x of [l1, l2, l3]) if (x) seatOf(x.id).enrolments.set(course.id, { source: 'free', completed_at: null });
+    if (l1) reviews.push({ id: id('rev'), post_id: course.id, author_id: l1.id, stars: 5, created_at: daysAgo(12),
+      comment: 'ቀላልና ግልጽ ነው። የመዝገብ ቅጹን አትሜ በሱቄ እየተጠቀምኩበት ነው።' });
+    if (l2) reviews.push({ id: id('rev'), post_id: course.id, author_id: l2.id, stars: 4, created_at: daysAgo(5),
+      comment: 'የሳምንቱ ማጠቃለያ ጠቃሚ ነው። ስለ ዱቤ ሽያጭ ተጨማሪ ምሳሌ ቢኖር ጥሩ ነበር።' });
+    if (l3) questions.push({ id: id('q'), post_id: course.id, author_id: l3.id, created_at: daysAgo(4), answered_at: daysAgo(3),
+      text: 'የመዝገብ ቅጹን በስልኬ በኤክሴል ወይም በጉግል ሺትስ መጠቀም እችላለሁ?',
+      answer: 'አዎ። ዓምዶቹን (ቀን፣ ዕቃ፣ ብዛት፣ ዋጋ፣ ድምር) እንዳሉ ይቅዱ፤ ድምሩን ስልኩ ራሱ ያሰላልዎታል።' });
+    if (l1) questions.push({ id: id('q'), post_id: course.id, author_id: l1.id, created_at: daysAgo(1), answered_at: null, answer: null,
+      text: 'የዱቤ ሽያጭን በዚሁ መዝገብ ውስጥ እንዴት እጽፈዋለሁ?' });
   }
   return demo;
 }

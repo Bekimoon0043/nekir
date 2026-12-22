@@ -1,5 +1,5 @@
 // Words for Nekir Real Estate: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=4a5985a56f';
+import { getLang } from './i18n.js?v=c2c4555402';
 const S = {
   name: ['ነኪር ሪል እስቴት', 'Nekir Real Estate'], back: ['ነኪር ሪል እስቴት', 'Nekir Real Estate'],
   title: ['ከአካባቢዎ ሰዎች ጋር በአንድ ላይ ቤት ይሥሩ', 'Build your home together with people near you'],
@@ -80,6 +80,59 @@ const S = {
   notFound: ['ፕሮጀክቱ አልተገኘም።', 'Project not found.'], choose: ['ይምረጡ', 'Choose'], all: ['ሁሉም', 'All'], code: ['ቁጥር', 'Number'], done: ['ተሠርቷል', 'Done'], saved: ['ተቀምጧል', 'Saved'],
   legal: ['ከመጀመሩ በፊት', 'Before launch'], legalText: ['የቡድኑ አመሠራረት (የቤት ሥራ ማኅበር ወይም ኩባንያ)፣ የባለ መሬቱ እና የአባላቱ ውል፣ እና የሊዝ መሬት ማስተላለፍ ደንቦች በጠበቃ መታየት አለባቸው።',
     'How the group is set up (a housing association or a company), the contract between the landholder and the members, and the rules on transferring lease land must be checked by a lawyer.'],
+  // ---------- added 2026-12-22: the project's own pages ----------
+  v_ov: ['አጠቃላይ', 'Overview'], v_votes: ['ድምፅ', 'Votes'], v_pay: ['ክፍያ', 'Payments'], v_group: ['አባላት', 'Members'], v_docs: ['ሰነዶች', 'Papers'], projectPages: ['የፕሮጀክቱ ገጾች', 'Project pages'],
+  // which home
+  pickHomes: ['የትኛውን ቤት ይፈልጋሉ?', 'Which home do you want?'], pickHint: ['የሚይዙትን ያህል ቤት ይምረጡ። ካልመረጡ ነኪር ቀጣዮቹን ነፃ ቤቶች ይሰጥዎታል።', 'Choose as many homes as you take. If you choose none, Nekir gives you the next free homes.'],
+  floorG: ['ምድር ቤት', 'Ground floor'], floorN: n => [`${n}ኛ ፎቅ`, `Floor ${n}`], villasAll: ['ቪላዎቹ', 'The villas'],
+  h_free: ['ነፃ', 'free'], h_taken: ['የተያዘ', 'taken'], h_owner: ['የባለ መሬቱ', 'landholder\'s'], h_mine: ['የእርስዎ', 'yours'], h_shop: ['ሱቅ', 'shop'],
+  yourHomes: ['የእርስዎ ቤቶች', 'Your homes'], homeNo: ['ቤት', 'Home'], homesLegend: ['ነፃ ቤቶች ብቻ መመረጥ ይችላሉ።', 'Only free homes can be chosen.'],
+  // waiting list
+  full: ['ቤቶቹ በሙሉ ተይዘዋል', 'All the homes are taken'], fullText: ['በተጠባባቂ ዝርዝሩ ይግቡ። አንድ አባል ሲወጣ በመጡበት ተራ ይገባሉ፤ ነኪርም ይደውልልዎታል።', 'Join the waiting list. When a member leaves, people on the list are moved in, in the order they came, and Nekir calls them.'],
+  waitJoin: ['በተጠባባቂ ዝርዝሩ ግባ', 'Join the waiting list'], waitN: n => [`${n} ሰው በተጠባባቂ`, `${n} waiting`], waitPos: n => [`በተጠባባቂ ዝርዝሩ ላይ ${n}ኛ ነዎት።`, `You are number ${n} on the waiting list.`],
+  waitLeave: ['ከተጠባባቂ ዝርዝሩ ውጣ', 'Leave the waiting list'], waited: ['በተጠባባቂ ዝርዝሩ ገብተዋል', 'You are on the waiting list'], waitList: ['ተጠባባቂ ዝርዝር', 'Waiting list'], noWait: ['ማንም አይጠብቅም።', 'Nobody is waiting.'],
+  movedIn: ['አንድ አባል ስለወጣ ከተጠባባቂ ዝርዝሩ ወደ ፕሮጀክቱ ገብተዋል። ቤቶችዎን ማየት እና መቀየር ይችላሉ።', 'A member left, so you were moved in from the waiting list. You can see and change your homes.'],
+  sureUnwait: ['ከተጠባባቂ ዝርዝሩ ይወጣሉ?', 'Leave the waiting list?'],
+  // transfer
+  yourPlace: ['የእርስዎ ቦታ', 'Your place'], transfer: ['ቦታዬን ለሌላ ሰው አስተላልፍ', 'Transfer my place'],
+  transferText: ['ቡድኑ ከተመሠረተ በኋላ ቦታዎን ለሌላ የተረጋገጠ ሰው ማስተላለፍ ይችላሉ። ነኪር ካጸደቀ በኋላ ቤቶቹ፣ የተመዘገቡ ክፍያዎች እና ድምፆቹ ወደ አዲሱ ሰው ይሄዳሉ። የከፈሉትን ገንዘብ በመካከላችሁ ትጨራረሳላችሁ።',
+    'After the group is formed you can hand your place to another verified person. Once Nekir approves, the homes, the payments recorded and your votes go to the new person. What you paid is settled between the two of you.'],
+  transferTo: ['የአዲሱ ሰው የነኪር ገጽ አድራሻ ወይም የመለያ ቁጥር', 'The new person\'s Nekir page link or account number'], transferToHint: ['ከገጻቸው ይጠይቋቸው (ለምሳሌ u-almaz)።', 'Ask them for it from their page (for example u-almaz).'],
+  transferPhone: ['የአዲሱ ሰው ስልክ', 'The new person\'s phone'], transferNote: ['ማስታወሻ ለነኪር (ካለ)', 'A note for Nekir (optional)'], transferSend: ['ለነኪር ላክ', 'Send to Nekir'],
+  transferAsked: name => [`ቦታዎን ለ${name} ለማስተላለፍ ጠይቀዋል። ነኪር እስኪያጸድቅ ይጠብቁ።`, `You asked to transfer your place to ${name}. Waiting for Nekir to approve.`], transferCancel: ['ጥያቄውን ሰርዝ', 'Cancel the request'],
+  transferRefused: ['የማስተላለፍ ጥያቄዎ ተቀባይነት አላገኘም', 'Your transfer request was refused'], transferSent: ['ጥያቄው ተልኳል', 'Request sent'], transferFrom: name => [`ከ${name} የተላለፈ`, `Transferred from ${name}`],
+  transfers: ['የማስተላለፍ ጥያቄዎች', 'Transfer requests'], transferRow: (a, b) => [`${a} → ${b}`, `${a} → ${b}`], approveT: ['አጽድቅ', 'Approve'], refuseT: ['አትቀበል', 'Refuse'], refuseTWhy: ['ለምን? (አባሉ ያየዋል)', 'Why? (the member sees it)'],
+  sureTransfer: ['ቦታዎን ማስተላለፍ ይፈልጋሉ? ነኪር ሲያጸድቅ ወደ ኋላ አይመለስም።', 'Transfer your place? Once Nekir approves, it cannot be undone.'],
+  // members' list
+  groupTitle: ['የቡድኑ አባላት', 'The group\'s members'], groupNote: ['ስሞች፣ የያዙት ቤቶች እና ደብራቸው ብቻ ይታያሉ፤ ስልክ ቁጥር አይታይም።', 'Only names, homes held and parish are shown; no phone numbers.'],
+  parish: ['ደብር', 'Parish'], you: ['እርስዎ', 'you'], homesN: n => [`${n} ቤት`, n === 1 ? '1 home' : `${n} homes`], phones: ['ለነኪር ብቻ፦ ስልኮች', 'For Nekir only: phones'],
+  // votes
+  votes: ['የአባላት ድምፅ', 'Members\' votes'], votesNote: ['እያንዳንዱ አባል አንድ ጊዜ ይመርጣል፤ ድምፁ በያዘው ቤት ልክ ይቆጠራል። ባለ መሬቱ ውጤቱን ያያል፤ አይመርጥም።', 'Each member votes once, and the vote counts once for each home they hold. The landholder sees the results but does not vote.'],
+  voteNew: ['ድምፅ ክፈት', 'Open a vote'], topic: ['ስለ ምን?', 'About'], vt_design: ['ዲዛይን', 'Design'], vt_builder: ['ተቋራጭ', 'Builder'], vt_stage: ['የደረጃ ለውጥ', 'Stage change'], vt_other: ['ሌላ', 'Other'],
+  question: ['ጥያቄው', 'The question'], options: ['ምርጫዎቹ (በየመስመሩ አንድ፣ ከ2 እስከ 6)', 'The options (one on each line, 2 to 6)'], closes: ['የሚዘጋበት ቀን', 'Closes on'],
+  voteSend: ['ድምፅ ክፈት', 'Open the vote'], voteCast: ['ምረጥ', 'Vote'], voted: ['ድምፅዎ ተቆጥሯል', 'Your vote is counted'], youVoted: ['የመረጡት', 'Your vote'],
+  voteClose: ['አሁን ዝጋ', 'Close now'], sureVoteClose: ['ይህን ድምፅ አሁን ይዝጉት?', 'Close this vote now?'], openUntil: ['እስከ', 'Open until'], closedOn: ['የተዘጋው', 'Closed'],
+  byNekir: ['ነኪር', 'Nekir'], openedBy: ['የከፈተው', 'Opened by'], homesVoted: (a, b) => [`ከ${b} ቤቶች ${a}ቱ ድምፅ ሰጥተዋል`, `${a} of ${b} homes have voted`], winner: ['አሸናፊ', 'Chosen'], tied: ['እኩል ሆኗል', 'Tied'],
+  noVotes: ['እስካሁን ድምፅ አልተከፈተም።', 'No vote has been opened yet.'], v_open: ['ክፍት', 'Open'], v_closed: ['ተዘግቷል', 'Closed'], voteOpened: ['ድምፁ ተከፍቷል', 'The vote is open'],
+  homesCount: n => [`${n} ቤት`, n === 1 ? '1 home' : `${n} homes`], onlyMembersVote: ['ድምፅ የሚሰጡት አባላት ብቻ ናቸው።', 'Only members vote.'],
+  // payments
+  payTitle: ['የእርስዎ ክፍያዎች', 'Your payments'], payNote: ['ክፍያው ወደ ቡድኑ የባንክ ሂሳብ ይገባል። ደረሰኙን ለነኪር ሲያሳዩ ነኪር “ተከፍሏል” ብሎ ይመዘግባል።', 'You pay into the group\'s bank account. When you show Nekir the receipt, Nekir marks it paid.'],
+  totalAll: ['በጠቅላላ', 'In all'], totalPaid: ['የተከፈለ', 'Paid'], totalDue: ['አሁን የሚከፈል', 'Due now'], totalOverdue: ['ጊዜው ያለፈበት', 'Overdue'], totalLater: ['ወደፊት', 'Later'],
+  p_paid: ['ተከፍሏል', 'Paid'], p_due: ['የሚከፈል', 'Due'], p_overdue: ['ጊዜው አልፏል', 'Overdue'], p_later: ['ገና አልተጠራም', 'Not called yet'],
+  payBy: ['የሚከፈልበት', 'Pay by'], paidOn: ['የተከፈለበት', 'Paid on'], receipt: ['ደረሰኝ', 'Receipt'], stage: ['ደረጃ', 'Stage'], amount: ['መጠን', 'Amount'],
+  payLater: ['ክፍያው የሚጠራው ቡድኑ ሲመሠረት ነው።', 'Payments are called once the group is formed.'],
+  groupMoney: ['የቡድኑ ገንዘብ', 'The group\'s money'], collected: ['የተሰበሰበ', 'Collected'], lateN: n => [`${n} አባላት ጊዜው ያለፈበት ክፍያ አለባቸው`, n === 1 ? '1 member is overdue' : `${n} members are overdue`],
+  callStage: ['ቀጣዩን ክፍያ ጥራ', 'Call the next payment'], callSend: ['ጥራ', 'Call'], called: ['ተጠርቷል', 'Called'], allCalled: ['ሁሉም ደረጃዎች ተጠርተዋል።', 'Every stage has been called.'],
+  payBook: ['የክፍያ መዝገብ', 'Payment record'], markPaid: ['ደርሷል', 'Received'], unmark: ['መልስ', 'Undo'], receiptAsk: ['የባንክ ደረሰኝ ቁጥር (ካለ)', 'Bank receipt number (optional)'], sureUnmark: ['ይህን ክፍያ ከ“ተከፍሏል” ላንሳው?', 'Mark this payment as not received?'],
+  // papers
+  docsTitle: ['የመሬቱ ሰነዶች', 'Land papers'], docsNote: ['የካርታው ቅጂ እና የቦታው ፕላን የሚታዩት ለባለ መሬቱ፣ ለአባላት እና ለነኪር ብቻ ነው።', 'The certificate scan and the site plan are seen only by the landholder, the members and Nekir.'],
+  d_certificate: ['የካርታ ቅጂ', 'Land certificate scan'], d_plan: ['የቦታ ፕላን', 'Site plan'], d_other: ['ሌላ ሰነድ', 'Other paper'], docKind: ['ምን ሰነድ ነው?', 'What paper is it?'],
+  docFile: ['ፎቶ ወይም PDF (PDF እስከ 1 ሜባ)', 'Photo or PDF (a PDF up to 1 MB)'], docAdd: ['ሰነድ ጨምር', 'Add a paper'], docAdded: ['ሰነዱ ተጨምሯል', 'Paper added'], noDocs: ['እስካሁን ሰነድ አልተጫነም።', 'No papers yet.'],
+  docOpen: ['ክፈት', 'Open'], docRemove: ['አስወግድ', 'Remove'], sureDoc: ['ይህን ሰነድ ላስወግደው?', 'Remove this paper?'], addedBy: ['የጫነው', 'Added by'], by_owner: ['ባለ መሬቱ', 'the landholder'], by_admin: ['ነኪር', 'Nekir'],
+  postDocs: ['የካርታ ቅጂ እና የቦታ ፕላን (ካለዎት)', 'Certificate scan and site plan (if you have them)'], postDocsHint: ['ነኪር ካርታውን ለማረጋገጥ ይረዳዋል። ለአባላት እና ለነኪር ብቻ ይታያሉ።', 'They help Nekir check the land. Only members and Nekir see them.'],
+  certFile: ['የካርታ ቅጂ', 'Certificate scan'], planFile: ['የቦታ ፕላን', 'Site plan'], docsFailed: ['መሬቱ ደርሷል፤ ግን አንድ ሰነድ አልተጫነም። ከፕሮጀክቱ ገጽ እንደገና ይሞክሩ።', 'The land was received, but a paper did not upload. Try again from the project page.'],
+  // progress photos
+  newsPhotos: ['የግንባታ ፎቶዎች (እስከ 4)', 'Building photos (up to 4)'], newsPhoto: n => [`የግንባታ ፎቶ ${n}`, `Building photo ${n}`], reading: ['በመጫን ላይ…', 'Uploading…'],
 };
 export const R = (k, ...a) => { const v = S[k]; if (!v) return k; const pair = typeof v === 'function' ? v(...a) : v; return getLang() === 'en' ? pair[1] : pair[0]; };
 
@@ -102,6 +155,22 @@ const E = {
   'this land was already decided': 'በዚህ መሬት ላይ ውሳኔ ተሰጥቷል', 'check the land certificate with the city land office first': 'መጀመሪያ ካርታውን ከከተማው መሬት ጽ/ቤት ያረጋግጡ', 'say why the land is refused': 'መሬቱ ለምን ተቀባይነት እንዳላገኘ ይግለጹ',
   'this person is not near this land, or wants something else': 'ይህ ሰው በዚህ መሬት አቅራቢያ አይደለም ወይም ሌላ ነገር ይፈልጋል', 'the building has not started': 'ግንባታው አልተጀመረም', 'the progress is a number from 0 to 99': 'ሂደቱ ከ0 እስከ 99 ያለ ቁጥር ነው',
   'write the news (600 letters at most)': 'ዜናውን ይጻፉ (ቢበዛ 600 ፊደል)', 'this project is closed': 'ይህ ፕሮጀክት ተዘግቷል', 'say why the project is closed': 'ፕሮጀክቱ ለምን እንደሚዘጋ ይግለጹ',
+  // added 2026-12-22
+  'choose as many homes as you take': 'የሚይዙትን ያህል ቤት ይምረጡ', 'that home is not for members': 'ያ ቤት ለአባላት አይደለም', 'that home is already taken': 'ያ ቤት ተይዟል',
+  'there are homes left: take one': 'ቤቶች አሉ፤ ቤት ይያዙ', 'you are already in this project': 'በዚህ ፕሮጀክት ውስጥ ነዎት', 'you are already on the waiting list': 'በተጠባባቂ ዝርዝሩ ላይ ነዎት', 'you are not on the waiting list': 'በተጠባባቂ ዝርዝሩ ላይ የሉም',
+  'before the group is formed, leave instead': 'ቡድኑ ከመመሥረቱ በፊት ከፕሮጀክቱ መውጣት ይችላሉ', 'you already asked to transfer your place': 'ቦታዎን ለማስተላለፍ አስቀድመው ጠይቀዋል',
+  'no Nekir account has this number': 'በዚህ ቁጥር የነኪር መለያ የለም', 'you cannot transfer your place to yourself': 'ቦታዎን ለራስዎ ማስተላለፍ አይችሉም', 'the new person must have a verified account': 'አዲሱ ሰው የተረጋገጠ መለያ ሊኖረው ይገባል',
+  'the landholder cannot take the place of a member': 'ባለ መሬቱ የአባል ቦታ መውሰድ አይችልም', 'this person is already in this project': 'ይህ ሰው በዚህ ፕሮጀክት ውስጥ አለ', 'the phone number of the new person is not right': 'የአዲሱ ሰው ስልክ ቁጥር ትክክል አይደለም',
+  'say why the transfer is refused': 'ማስተላለፉ ለምን ተቀባይነት እንዳላገኘ ይግለጹ', 'this person is not a member': 'ይህ ሰው አባል አይደለም',
+  'choose what the vote is about': 'ድምፁ ስለ ምን እንደሆነ ይምረጡ', 'write the question (5 to 200 letters)': 'ጥያቄውን ይጻፉ (ከ5 እስከ 200 ፊደል)', 'give 2 to 6 options, one on each line': 'ከ2 እስከ 6 ምርጫዎችን በየመስመሩ አንድ አንድ ይጻፉ',
+  'an option is too long (80 letters at most)': 'አንድ ምርጫ በጣም ረጅም ነው (ቢበዛ 80 ፊደል)', 'two options are the same': 'ሁለት ምርጫዎች አንድ ናቸው', 'the vote closes 1 to 60 days from today': 'ድምፁ ከነገ ጀምሮ እስከ 60 ቀን ውስጥ መዝጋት አለበት',
+  'only members vote': 'ድምፅ የሚሰጡት አባላት ብቻ ናቸው', 'this vote is closed': 'ይህ ድምፅ ተዘግቷል', 'you already voted': 'አስቀድመው መርጠዋል', 'choose one of the options': 'ከምርጫዎቹ አንዱን ይምረጡ',
+  'only members and Nekir open a vote': 'ድምፅ የሚከፍቱት አባላት እና ነኪር ብቻ ናቸው', 'five votes are open already; wait for one to close': 'አምስት ድምፆች ክፍት ናቸው፤ አንዱ እስኪዘጋ ይጠብቁ', 'only Nekir or the one who opened it can close a vote': 'ድምፁን መዝጋት የሚችሉት ነኪር ወይም የከፈተው ብቻ ናቸው',
+  'choose the stage': 'ደረጃውን ይምረጡ', 'payments are called after the group is formed': 'ክፍያ የሚጠራው ቡድኑ ከተመሠረተ በኋላ ነው', 'call the stages in order': 'ደረጃዎቹን በቅደም ተከተል ይጥሩ',
+  'the day to pay by is from today to 120 days ahead': 'የመክፈያው ቀን ከዛሬ እስከ 120 ቀን ውስጥ መሆን አለበት', 'the receipt number is too long (40 letters at most)': 'የደረሰኙ ቁጥር በጣም ረጅም ነው (ቢበዛ 40 ፊደል)', 'this stage has not been called': 'ይህ ደረጃ ገና አልተጠራም',
+  'say what the paper is': 'ሰነዱ ምን እንደሆነ ይግለጹ', 'a project keeps 8 papers at most; remove one first': 'አንድ ፕሮጀክት ቢበዛ 8 ሰነዶች ይይዛል፤ መጀመሪያ አንዱን ያስወግዱ', 'choose a photo or a PDF': 'ፎቶ ወይም PDF ይምረጡ',
+  'the file is too large (a PDF up to 1 MB)': 'ፋይሉ በጣም ትልቅ ነው (PDF እስከ 1 ሜባ)', 'the file name is too long': 'የፋይሉ ስም በጣም ረጅም ነው', 'up to 4 photos with one news': 'በአንድ ዜና እስከ 4 ፎቶ', 'choose photos only': 'ፎቶ ብቻ ይምረጡ', 'a photo is too large': 'ፎቶው በጣም ትልቅ ነው',
+  'only the landholder or Nekir adds papers': 'ሰነድ የሚጨምሩት ባለ መሬቱ ወይም ነኪር ብቻ ናቸው', 'there is no room for more files on this phone; remove some first': 'በዚህ ስልክ ላይ ለተጨማሪ ፋይል ቦታ የለም፤ መጀመሪያ አንዳንዱን ያስወግዱ',
 };
 export const sayRError = msg => (getLang() === 'en' ? msg : E[msg] ?? msg);
 export const rErrors = E;

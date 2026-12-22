@@ -1,10 +1,11 @@
-// Supabase version of the library and e-learning methods (rules: supabase/migrations/0009_library.sql).
+// Supabase version of the library and e-learning methods (rules: supabase/migrations/0009_library.sql,
+// and 0022_learn_more.sql for quizzes, my learning, reviews and questions).
 // Files go to the private Storage bucket 'library' under <my id>/<post id>/<random>.<ext>; reading uses
 // signed URLs, which Storage creates only when private.can_read_object() allows it.
 // NOTE: written against the schema and the supabase-js v2 Storage API, not yet run against a live project.
 //
 // extendApi(api, { sb, rpc, must, uid }) — the same helpers api.js builds inside supabaseApi().
-import { checkFile } from './learn.js?v=4a5985a56f';
+import { checkFile, checkReview, checkQuestion, checkAnswer } from './learn.js?v=c2c4555402';
 
 const BUCKET = 'library';
 const URL_SECONDS = 60 * 60;              // a signed URL works for one hour
@@ -51,6 +52,27 @@ export function extendApi(api, { sb, rpc, uid }) {
     editLesson: (lessonId, o) => rpc('edit_lesson', { p_lesson: lessonId, p: o }),
     reorderLessons: (postId, ids) => rpc('reorder_lessons', { p_post: postId, p_ids: ids }),
     deleteLesson: lessonId => rpc('delete_lesson', { p_lesson: lessonId }),
+
+    // 0022_learn_more.sql: quizzes graded on the server, my learning, reviews, questions and answers
+    submitQuiz: (lessonId, answers) => rpc('submit_quiz', { p_lesson: lessonId, p_answers: Array.isArray(answers) ? answers : [] }),
+    myLearning: () => rpc('my_learning', {}),
+    courseReviews: postId => rpc('course_reviews', { p_post: postId }),
+    async reviewCourse(postId, o) {
+      const { stars, comment } = checkReview(o);
+      await rpc('review_course', { p_post: postId, p_stars: stars, p_comment: comment });
+      return true;
+    },
+    courseQuestions: postId => rpc('course_questions', { p_post: postId }),
+    askQuestion: (postId, text) => rpc('ask_question', { p_post: postId, p_text: checkQuestion(text) }),
+    async answerQuestion(questionId, text) {
+      await rpc('answer_question', { p_question: questionId, p_text: checkAnswer(text) });
+      return true;
+    },
+    // 0029_learn_moderation.sql: delete your own, hide (course author, questions), remove (admin), report
+    removeCourseItem: (kind, id) => rpc('remove_course_item', { p_kind: kind, p_id: id }),
+    flagCourseItem: (kind, id, reason) => rpc('flag_course_item', { p_kind: kind, p_id: id, p_reason: reason }),
+    adminCourseFlags: () => rpc('admin_course_flags', {}),
+    async decideCourseItem(kind, id, keep) { await rpc('decide_course_item', { p_kind: kind, p_id: id, p_keep: !!keep }); return true; },
   });
 }
 
