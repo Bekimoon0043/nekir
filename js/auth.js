@@ -14,9 +14,9 @@
 //   completeProfile({name,city,locale})   updateProfile({display_name?,city?,locale?,use_telegram_name?})
 //   linkTelegram({code})   linkTelegramWidget(user)   addEmailLogin(email, password)   authReady()
 //   me() -> {..., account: {avatar, username, telegramLinked, methods[], email, pendingEmail, city, locale, nameSource, needsProfile}}
-import { esc, getLang } from './i18n.js?v=84ba8b5f84';
-import { icon } from './icons.js?v=84ba8b5f84';
-import { Y } from './foryou.js?v=84ba8b5f84';
+import { esc, getLang } from './i18n.js?v=c65565385f';
+import { icon } from './icons.js?v=c65565385f';
+import { Y } from './foryou.js?v=c65565385f';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {

@@ -4,7 +4,7 @@
 //
 // Each account sits in its own person in demo.js (demo.takeSeat), so what one person posts, saves or sells is theirs.
 // Nobody is signed in on the first visit: browsing is open, and doing something needs an account.
-import { checkSignUp, checkEmail, checkPassword, checkName, A } from './auth.js?v=84ba8b5f84';
+import { checkSignUp, checkEmail, checkPassword, checkName, A } from './auth.js?v=c65565385f';
 
 const ACCOUNTS = 'nekir_demo_accounts_v1', WORLD = 'nekir_demo_world_v1';
 const fail = msg => { throw new Error(msg); };
@@ -67,6 +67,7 @@ export function extendDemo(demo, { storage = browserStorage() } = {}) {
     if (!write(WORLD, w)) write(WORLD, { ...w, posts: w.posts.map(p => ({ ...p, photos: [] })) });
   };
   demo.changed = () => setTimeout(saveWorld, 0);
+  demo.forgetWorld = () => { try { storage?.removeItem(WORLD); } catch { /* nothing kept */ } };      // the admin's "start again"
   if (storage) { demo.keepPhotos = typeof FileReader !== 'undefined'; demo.startRules({ auto_approve_posts: false }); try { demo.restore(read(WORLD)); } catch (e) { console.warn('saved demo data not used', e); } }
   const sit = a => {
     current = a;

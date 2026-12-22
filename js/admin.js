@@ -2,16 +2,18 @@
 // settle disputes, change the rules. Loaded only when an admin opens it. Hiding the page is not the protection:
 // every function it calls checks the admin right again (supabase/migrations/0015_admin.sql).
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { agentQueue } from './qatera.js?v=84ba8b5f84';
-import { globalQueue } from './global.js?v=84ba8b5f84';
-import { estateQueue } from './estate.js?v=84ba8b5f84';
-import { sitesQueue } from './sites.js?v=84ba8b5f84';
-import { Q as qT } from './qatera-text.js?v=84ba8b5f84';
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=84ba8b5f84';
-import { icon } from './icons.js?v=84ba8b5f84';
-import { emptyIcon, noPhoto, small } from './pics.js?v=84ba8b5f84';
-import { catBySlug } from './categories.js?v=84ba8b5f84';
-import { reasonText, reasonOptions } from './report.js?v=84ba8b5f84';
+import { agentQueue } from './qatera.js?v=c65565385f';
+import { globalQueue } from './global.js?v=c65565385f';
+import { estateQueue } from './estate.js?v=c65565385f';
+import { sitesQueue } from './sites.js?v=c65565385f';
+import { Q as qT } from './qatera-text.js?v=c65565385f';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=c65565385f';
+import { icon } from './icons.js?v=c65565385f';
+import { emptyIcon, noPhoto, small } from './pics.js?v=c65565385f';
+import { catBySlug, CATEGORIES, DOORS } from './categories.js?v=c65565385f';
+import { cleanSite, applySite, bannerHtml, SECTIONS, sectionName, WORD_KEYS, TONES, baseCategory } from './site.js?v=c65565385f';
+import { shipped } from './i18n.js?v=c65565385f';
+import { reasonText, reasonOptions } from './report.js?v=c65565385f';
 
 const S = {
   admin: ['አስተዳዳሪ', 'Admin'], home: ['አጠቃላይ', 'Overview'], approve: ['ማጽደቅ', 'Approvals'], people: ['ሰዎች', 'People'], posts: ['ልጥፎች', 'Posts'], shops: ['ሱቆች', 'Shops'],
@@ -44,14 +46,43 @@ const S = {
   rules: ['ደንቦች', 'Rules'], checkPosts: ['አዲስ ልጥፍ ከመውጣቱ በፊት አስተዳዳሪ ያጽድቀው', 'An admin approves each new post before it shows'], fee: ['የጥበቃ ክፍያ (%)', 'Protected payment fee (%)'], limit: ['የጥበቃ ክፍያ ጣሪያ (ብር)', 'Largest protected payment (ETB)'], release: ['ገዢው ዝም ካለ ለሻጩ የሚለቀቀው (በቀን)', 'Days until an unanswered payment goes to the seller'],
   parishes: ['ደብሮች', 'Parishes'], parishHint: ['ሰዎች ማረጋገጫ ሲጠይቁ የሚመርጡት።', 'What people choose from when they ask to be verified.'], on: ['በርቷል', 'On'], turnOn: ['አብራ', 'Turn on'], turnOff: ['አጥፋ', 'Turn off'], addParish: ['ደብር ጨምር', 'Add a parish'], nameAm: ['ስም በአማርኛ', 'Name in Amharic'], nameEn: ['ስም በእንግሊዝኛ', 'Name in English'], nPeople: ['ሰዎች', 'people'],
   noLog: ['እስካሁን ምንም ውሳኔ የለም', 'No decisions yet'], saved: ['ተቀምጧል', 'Saved'], done: ['ተከናውኗል', 'Done'],
+  // groups of the menu
+  g_daily: ['የዕለት ሥራ', 'Daily work'], g_content: ['ሰዎች እና ይዘት', 'People and content'], g_site: ['ድረ-ገጹ', 'The site'], g_records: ['መዛግብት', 'Records'],
+  // the site
+  site: ['ድረ-ገጽ', 'Site'], words: ['ቃላት', 'Words'], categories: ['ምድቦች', 'Categories'], notices: ['ማሳሰቢያዎች', 'Notices'], data: ['መረጃ', 'Data'],
+  banner: ['ማስታወቂያ ከላይ', 'Announcement at the top'], bannerHint: ['በእያንዳንዱ ገጽ ላይ ከላይ ለሁሉም የሚታይ አንድ መስመር። ለምሳሌ፦ የበዓል ሰላምታ፣ የጥገና ጊዜ፣ አዲስ ነገር።', 'One line every visitor sees above every page: a feast greeting, a pause for repairs, something new.'],
+  bannerOn: ['ማስታወቂያውን አሳይ', 'Show the announcement'], textAm: ['በአማርኛ', 'In Amharic'], textEn: ['በእንግሊዝኛ', 'In English'], tone: ['ቀለም', 'Colour'], tone_honey: ['ማር', 'Honey'], tone_pine: ['አረንጓዴ', 'Green'], tone_wine: ['ቀይ', 'Red'],
+  bannerLink: ['ወደ ገጽ የሚወስድ (ግዴታ አይደለም)፣ ለምሳሌ #/shops', 'Link to a page (optional), e.g. #/shops'], preview: ['እንዲህ ይታያል', 'How it looks'], nothingShown: ['አሁን ምንም አይታይም', 'Nothing is shown now'],
+  sections: ['የNekir ክፍሎች', 'Parts of Nekir'], sectionsHint: ['የተዘጋ ክፍል ለጎብኚዎች ይደበቃል፤ አድራሻውን የከፈተ «ለጊዜው ተዘግቷል» ያያል። እርስዎ እንደ አስተዳዳሪ ማየትዎን ይቀጥላሉ።', 'A closed part is hidden from visitors; anyone who opens its address reads "closed for now". As an admin you still see it.'],
+  isOpen: ['ክፍት', 'Open'], isClosed: ['ዝግ', 'Closed'], ridesHint: ['ሲጠፋ «በቅርቡ» ይላል', 'When off it says "coming soon"'],
+  wordsHint: ['የመነሻ ገጹ ዋና ቃላት። ባዶ የተተወው የNekir የራሱን ቃል ይጠቀማል። በ*ኮከብ* መካከል ያለው ቃል በቀለም ይጻፋል።', 'The main words of the home page. Anything left empty uses Nekir\'s own words. A word between *stars* is written in colour.'],
+  nowSays: ['አሁን', 'Now'], resetWords: ['ሁሉንም ወደ Nekir ቃላት መልስ', 'Put back all of Nekir\'s words'],
+  w_heroTitle: ['ዋና ርዕስ', 'Headline'], w_heroLine: ['ከርዕሱ ስር', 'Under the headline'], w_tagline: ['መፈክር (ግርጌ)', 'Tagline (footer)'], w_heroSub: ['አጭር መግለጫ', 'Short description'],
+  w_trust1: ['እምነት 1', 'Trust line 1'], w_trust2: ['እምነት 2', 'Trust line 2'], w_trust3: ['እምነት 3', 'Trust line 3'], w_openTitle: ['«ሱቅ ይክፈቱ» ርዕስ', '"Open a shop" title'], w_openSub: ['«ሱቅ ይክፈቱ» መግለጫ', '"Open a shop" text'],
+  catsHint: ['የጠፋ ምድብ ልጥፍ ሲጻፍ አይመረጥም፣ በምርጫዎችም አይታይም። ስሙን መቀየር ይችላሉ፤ ባዶ የተተወው የመጀመሪያውን ስም ይይዛል።', 'A category that is off cannot be chosen for a new post and is not offered in lists. You can rename it; an empty name keeps the original.'],
+  rename: ['ስም ቀይር', 'Rename'], allOn: ['ሁሉንም አብራ', 'Turn all on'],
+  sendNotice: ['ማሳሰቢያ ላክ', 'Send a notice'], noticeHint: ['በገቢ መልእክት ሳጥናቸው ላይ «ከNekir» ተብሎ ይታያል፤ በቴሌግራምም ይላካል።', 'It appears in their inbox as "From Nekir", and is also sent on Telegram.'],
+  to: ['ለማን', 'To'], to_all: ['ለሁሉም', 'Everyone'], to_sellers: ['ለሻጮች', 'Sellers'], to_unverified: ['ላልተረጋገጡ', 'Not verified yet'], to_admins: ['ለአስተዳዳሪዎች', 'Admins'],
+  sent: ['የተላኩ', 'Sent'], noNotices: ['እስካሁን ምንም ማሳሰቢያ አልተላከም', 'No notices sent yet'], remove: ['አስወግድ', 'Remove'], send: ['ላክ', 'Send'], toPerson: ['ለዚህ ሰው', 'To this person'],
+  exportTitle: ['ሁሉንም አውርድ', 'Download everything'], exportHint: ['ሰዎች፣ ልጥፎች፣ ቅንብሮች እና መዝገቡ በአንድ ፋይል (JSON)። የግል መልእክቶች አይካተቱም።', 'People, posts, settings and the log in one file (JSON). Private messages are not included.'],
+  download: ['አውርድ', 'Download'], resetTitle: ['ናሙናውን እንደ አዲስ ጀምር', 'Start the sample again'], resetHint: ['በዚህ አሳሽ ውስጥ የተደረገው ሁሉ ይጠፋል፣ የናሙና መረጃው እንደ መጀመሪያው ይመለሳል። መለያዎች ይቀራሉ።', 'Everything done in this browser is lost and the sample data comes back as it was. Accounts stay.'],
+  resetSure: ['አዎ፣ እንደ አዲስ ጀምር', 'Yes, start again'], resetDemoOnly: ['ይህ በናሙና (demo) ብቻ ይሠራል።', 'This works only in the demo.'], nowIn: ['አሁን በNekir', 'In Nekir now'],
+  edit: ['አስተካክል', 'Edit'], title: ['ርዕስ', 'Title'], price: ['ዋጋ (ብር)', 'Price (ETB)'], category: ['ምድብ', 'Category'], body: ['መግለጫ', 'Description'],
+  feature: ['ቀድሞ አሳይ', 'Show first'], unfeature: ['ቀድሞ ማሳየት አቁም', 'Stop showing first'], featured: ['ቀድሞ የሚታይ', 'Shown first'],
+  delete: ['ለዘለቄታው ሰርዝ', 'Delete for good'], deleteSure: ['ይህ አይቀለበስም። ስምምነት ያለው ልጥፍ መሰረዝ አይቻልም፤ ያውርዱት።', 'This cannot be undone. A post with a deal cannot be deleted; take it down instead.'], deleteYes: ['አዎ፣ ሰርዝ', 'Yes, delete'],
+  name: ['ስም', 'Name'], renamePerson: ['ስሙን ቀይር', 'Change the name'],
+  t_banner: ['ማስታወቂያውን', 'the announcement'], t_closed: ['የተዘጉ ክፍሎችን', 'which parts are open'], t_rides: ['ጉዞን', 'rides'], t_words: ['ቃላቱን', 'the words'], t_cats: ['ምድቦቹን', 'the categories'],
 };
 const A = {
   'verification.approve': ['ማረጋገጫ አጸደቀ', 'verified'], 'verification.first_approval': ['መጀመሪያ አጸደቀ', 'gave the first yes to'], 'verification.reject': ['ማረጋገጫ አልተቀበለም', 'refused to verify'], 'post.yes': ['ልጥፍ አጸደቀ', 'approved the post'], 'post.no': ['ልጥፍ አወረደ', 'took down the post'],
   'person.block': ['አገደ', 'blocked'], 'person.unblock': ['እገዳ አነሳ', 'unblocked'], 'person.badge': ['ደረጃ ሰጠ', 'gave a badge to'], 'person.badge_off': ['ደረጃ አነሳ', 'took the badge from'], 'person.admin': ['አስተዳዳሪ አደረገ', 'made admin'], 'person.admin_off': ['የአስተዳዳሪ መብት አነሳ', 'took the admin right from'], 'person.verifier': ['አረጋጋጭ አደረገ', 'made verifier'], 'person.verifier_off': ['የአረጋጋጭ መብት አነሳ', 'took the verifier right from'],
   'courier.add': ['አድራሽ አደረገ', 'made courier'], 'courier.pause': ['የአድራሽ መብት አነሳ', 'took the courier right from'], 'shop.suspend': ['ሱቅ ዘጋ', 'closed the shop'], 'shop.reopen': ['ሱቅ ከፈተ', 'reopened the shop'], 'report.upheld': ['ጥቆማ ተቀበለ', 'agreed with a report about'], 'report.dismissed': ['ጥቆማ ዘጋ', 'found no problem with'],
   'file.report.upheld': ['ፋይል አገደ', 'blocked a file in'], 'file.report.dismissed': ['የቅጂ መብት ጥቆማ ዘጋ', 'found no copyright problem in'], 'dispute.resolve': ['ክርክር ፈታ', 'settled the dispute on'], 'settings.save': ['ቅንብር ቀየረ', 'changed the setting'], 'parish.save': ['ደብር ቀየረ', 'changed the parish'],
+  'site.save': ['ቀየረ', 'changed'], 'post.edit': ['ልጥፍ አስተካከለ', 'edited the post'], 'post.feature': ['ቀድሞ እንዲታይ አደረገ', 'put first'], 'post.unfeature': ['ቀድሞ ማሳየት አቆመ', 'stopped putting first'],
+  'post.delete': ['ልጥፍ ሰረዘ', 'deleted the post'], 'person.rename': ['ስም ቀየረ', 'renamed'], 'notice.send': ['ማሳሰቢያ ላከ', 'sent a notice to'], 'notice.delete': ['ማሳሰቢያ አስወገደ', 'removed a notice'], 'data.export': ['መረጃ አወረደ', 'downloaded the data'],
 };
-const E = { 'admins only': 'ለአስተዳዳሪ ብቻ', 'already decided': 'ቀድሞ ተወስኗል', 'you cannot verify yourself': 'ራስዎን ማረጋገጥ አይችሉም', 'you cannot block yourself': 'ራስዎን ማገድ አይችሉም', 'take away the admin right first': 'መጀመሪያ የአስተዳዳሪ መብቱን ያንሱ', 'write a reason': 'ምክንያት ይጻፉ', 'choose a parish': 'ደብር ይምረጡ',
+const E = { 'admins only': 'ለአስተዳዳሪ ብቻ', 'the title needs 3 to 120 letters': 'ርዕሱ ከ3 እስከ 120 ፊደል ይሁን', 'choose a category': 'ምድብ ይምረጡ', 'the price is not valid': 'ዋጋው ትክክል አይደለም',
+  'this post has a deal: take it down instead': 'ይህ ልጥፍ ስምምነት አለው፤ ያውርዱት እንጂ አይሰረዝም', 'the name needs 2 to 60 letters': 'ስሙ ከ2 እስከ 60 ፊደል ይሁን', 'write the notice': 'ማሳሰቢያውን ይጻፉ', 'only the demo can start again': 'ይህ በናሙና ብቻ ይሠራል', 'already decided': 'ቀድሞ ተወስኗል', 'you cannot verify yourself': 'ራስዎን ማረጋገጥ አይችሉም', 'you cannot block yourself': 'ራስዎን ማገድ አይችሉም', 'take away the admin right first': 'መጀመሪያ የአስተዳዳሪ መብቱን ያንሱ', 'write a reason': 'ምክንያት ይጻፉ', 'choose a parish': 'ደብር ይምረጡ',
   'another admin must do this': 'ይህን ሌላ አስተዳዳሪ ያድርገው', 'this account is blocked': 'መጀመሪያ እገዳውን ያንሱ', 'this person is not verified': 'ይህ ሰው አልተረጋገጠም', 'couriers need seller-level verification from their parish': 'አድራሽ የሻጭ ደረጃ ያስፈልገዋል', 'dispute not open': 'ክርክሩ ተዘግቷል',
   'a split needs a refund amount between 0 and the held amount': 'የሚመለሰው ገንዘብ ከ0 በላይ እና ከተያዘው በታች ይሁን', 'enter the name of the parish': 'የደብሩን ስም ያስገቡ' };
 export const W = k => (S[k] ? S[k][getLang() === 'en' ? 1 : 0] : k);
@@ -86,16 +117,26 @@ const personRow = p => `<a class="adm-row" href="${esc(personHref(p.id))}">${ini
 function postRow(p, { decide = false, author = true } = {}) {
   const c = catBySlug[p.category], acts = p.status === 'pending_review' ? button('post-ok', p.id, W('yes'), 'primary') + withReason('post-no', p.id, W('no'), NO_POST)
     : p.status === 'removed' ? button('post-ok', p.id, W('putBack')) : withReason('post-no', p.id, W('takeDown'), NO_TAKE);
-  return `<article class="adm-item">${thumb(p)}<div class="grow stack-s"><div><a class="title" href="#/post/${esc(p.id)}">${esc(p.title)}</a> ${decide ? '' : statusBadge(p.status)}</div>
+  const extra = decide ? '' : `${p.status === 'live' ? button(p.boosted ? 'post-unfeature' : 'post-feature', p.id, W(p.boosted ? 'unfeature' : 'feature')) : ''}${postEdit(p)}${postDelete(p)}`;
+  return `<article class="adm-item">${thumb(p)}<div class="grow stack-s"><div><a class="title" href="#/post/${esc(p.id)}">${esc(p.title)}</a> ${decide ? '' : statusBadge(p.status)}${p.boosted ? ` <span class="badge offer">${esc(W('featured'))}</span>` : ''}</div>
       <p class="small muted">${p.price_min != null ? `<b class="price">${esc(birr(p.price_min))}</b> · ` : ''}${esc(pick(c))}${author ? ` · <a class="link" href="${esc(personHref(p.author.id))}">${esc(p.author.name)}</a>` : ''} · ${esc(when(p.created_at))}</p>
       ${decide && p.body ? `<p class="small adm-body">${esc(p.body)}</p>` : ''}${p.review_note ? `<p class="small warn-text">${esc(reasonText(p.review_note))}</p>` : ''}${p.reports ? `<p class="small"><span class="badge request">${esc(W('reports'))}: ${esc(p.reports)}</span></p>` : ''}</div>
-    <div class="adm-acts">${acts}</div></article>`;
+    <div class="adm-acts">${acts}${extra}</div></article>`;
 }
+const catOptions = on => CATEGORIES.filter(c => c.door).map(c => `<option value="${esc(c.slug)}" ${c.slug === on ? 'selected' : ''}>${esc(pick(DOORS.find(d => d.id === c.door)) + ' › ' + pick(c))}</option>`).join('');
+const postEdit = p => `<details class="adm-no"><summary class="btn inline">${esc(W('edit'))}</summary>
+  <form class="card flat adm-edit" data-form="admin" data-do="post-edit" data-id="${esc(p.id)}">
+    <label>${esc(W('title'))}<input name="title" type="text" minlength="3" maxlength="120" required value="${esc(p.title)}"></label>
+    <div class="row wrap"><label>${esc(W('price'))}<input name="price_min" type="number" min="0" step="any" inputmode="decimal" value="${esc(p.price_min ?? '')}"></label><label>${esc(W('city'))}<input name="city" type="text" maxlength="60" value="${esc(p.city ?? '')}"></label></div>
+    <label>${esc(W('category'))}<select name="category">${catOptions(p.category)}</select></label>
+    <label>${esc(W('body'))}<textarea name="body" rows="4" maxlength="4000">${esc(p.body ?? '')}</textarea></label>
+    <button class="btn primary" type="submit">${esc(W('save'))}</button></form></details>`;
+const postDelete = p => `<details class="adm-no"><summary class="btn inline danger">${esc(W('delete'))}</summary><div class="card flat stack"><p class="small">${esc(W('deleteSure'))}</p>${button('post-delete', p.id, W('deleteYes'), 'danger')}</div></details>`;
 const logLine = l => {
   const key = l.action === 'post.moderate' ? (l.detail?.approve ? 'post.yes' : 'post.no') : l.action, label = A[key]?.[getLang() === 'en' ? 1 : 0] ?? l.action, d = l.detail ?? {};
   const set = { auto_approve_posts: 'checkPosts', protected_fee_pct: 'fee', protected_limit_etb: 'limit', auto_release_days: 'release' }[d.key];
-  const more = d.reason ? reasonText(d.reason) : d.level ? t('level_' + d.level) : d.outcome ? W('o_' + d.outcome) : set ? (typeof d.value === 'boolean' ? (d.value ? '—' : '✓') : String(d.value)) : '';
-  const what = set ? W(set) : l.what;
+  const more = l.action === 'person.rename' ? `← ${d.reason ?? ''}` : d.reason ? reasonText(d.reason) : d.level ? t('level_' + d.level) : d.outcome ? W('o_' + d.outcome) : set ? (typeof d.value === 'boolean' ? (d.value ? '—' : '✓') : String(d.value)) : '';
+  const what = set ? W(set) : /^site\./.test(d.key ?? '') ? W('t_' + d.key.slice(5)) : l.action === 'notice.send' && ['all', 'sellers', 'unverified', 'admins'].includes(l.what) ? W('to_' + l.what) : l.what;
   // Amharic puts the verb last
   return `<li><span class="grow">${getLang() === 'en' ? `<b>${esc(l.who)}</b> ${esc(label)} <b>${esc(what)}</b>` : `<b>${esc(l.who)}</b>፦ <b>${esc(what)}</b> — ${esc(label)}`}${more ? `<small class="muted">${esc(more)}</small>` : ''}</span><time class="small muted">${esc(when(l.created_at))}</time></li>`;
 };
@@ -144,6 +185,8 @@ async function person(api, id) {
         <label>${esc(W('parish'))}<select name="parish">${ps.map(x => `<option value="${esc(x.id)}" ${p.parish?.id === x.id ? 'selected' : ''}>${esc(pick(x))}</option>`).join('')}</select></label><button class="btn" type="submit">${esc(W('save'))}</button></div></form>
       ${right('courier', p.courier, 'courier')}${right('verifier', p.verifier, 'verifier')}${right('admin', p.admin, 'admin')}
       ${p.blocked_at ? button('unblock', p.id, W('unblock'), 'primary') : p.admin ? '' : withReason('block', p.id, W('block'), BLOCK, W('blockWhat'), 'danger')}`;
+  const extra = `<details class="adm-no"><summary class="btn inline">${esc(W('renamePerson'))}</summary><form class="card flat stack" data-form="admin" data-do="person-name" data-id="${esc(p.id)}"><label>${esc(W('name'))}<input name="name" type="text" minlength="2" maxlength="60" required value="${esc(p.name)}"></label><button class="btn" type="submit">${esc(W('save'))}</button></form></details>
+      <details class="adm-no"><summary class="btn inline">${esc(W('sendNotice'))}</summary>${noticeForm(p.id)}</details>`;
   return `${back}<header class="adm-who">${initial(p.name)}<div class="grow"><h1>${esc(p.name)}</h1><div class="row wrap">${personBadges(p)}</div></div><a class="btn ghost inline" href="#/page/${esc(p.id)}">${esc(W('openPage'))}</a></header>
     ${p.blocked_at ? `<p class="adm-alert"><b>${esc(W('blockedSince'))} · ${esc(when(p.blocked_at))}</b><span>${esc(reasonText(p.blocked_reason))}</span></p>` : ''}
     <div class="adm-cols"><div class="stack-lg">
@@ -152,7 +195,7 @@ async function person(api, id) {
       ${p.shop ? `<section class="stack"><h3>${esc(W('itsShop'))}</h3><div class="adm-right"><a class="grow link" href="#/shop/${esc(p.shop.handle)}">${esc(p.shop.name)}</a>${p.shop.suspended ? button('shop-on', p.shop.id, W('shopOpen')) : withReason('shop-off', p.shop.id, W('shopClose'), BLOCK)}</div></section>` : ''}
       ${p.post_list.length ? `<section class="stack"><h3>${esc(W('posts'))}</h3><div class="adm-list">${p.post_list.map(x => postRow(x, { author: false })).join('')}</div></section>` : ''}
       ${p.requests.length ? `<section class="stack"><h3>${esc(W('history'))}</h3><ul class="adm-log">${p.requests.map(r => `<li><span class="grow">${esc(r.level ? t('level_' + r.level) : W('noBadge'))}${r.reason ? `<small class="muted">${esc(reasonText(r.reason))}</small>` : ''}</span><span class="badge ${r.status === 'approved' ? 'ok' : r.status === 'pending' ? 'warn' : ''}">${esc(W('v_' + r.status))}</span></li>`).join('')}</ul></section>` : ''}
-    </div><section class="card stack adm-control"><h3>${esc(W('control'))}</h3>${control}</section></div>`;
+    </div><section class="card stack adm-control"><h3>${esc(W('control'))}</h3>${control}${extra}</section></div>`;
 }
 
 async function posts(api, q) {
@@ -207,14 +250,76 @@ async function log(api, q) {
   return list.length ? `<ul class="adm-log card">${list.map(logLine).join('')}</ul>${moreLink(list, n, 'log', {})}` : empty(W('noLog'));
 }
 
-const TABS = [['', 'home', 'home', overview], ['approve', 'approve', 'check', approve], ['people', 'people', 'user', people], ['posts', 'posts', 'bag', posts], ['shops', 'shops', 'shop', shops],
-  ['reports', 'reports', 'horn', reports], ['disputes', 'disputes', 'gavel', disputes], ['settings', 'settings', 'filter', settings], ['log', 'log', 'book', log]];
+// ---------- the whole site (site.js) ----------
+const toggle = (name, on, label) => `<input class="adm-toggle" type="checkbox" role="switch" name="${esc(name)}" ${on ? 'checked' : ''} aria-label="${esc(label)}">`;
+async function site(api) {
+  const x = cleanSite(await api.siteSettings()), bn = x.banner;
+  const tones = TONES.map(k => `<label><input class="sr-only" type="radio" name="tone" value="${k}" ${bn.tone === k ? 'checked' : ''}><i class="${k}"></i>${esc(W('tone_' + k))}</label>`).join('');
+  const preview = bannerHtml({ ...bn, on: true });
+  const row = k => {
+    const on = k === 'rides' ? x.rides ?? globalThis.NEKIR_CONFIG?.rides === true : !x.closed.includes(k);
+    return `<label class="adm-switch"><span class="grow"><b>${esc(sectionName(k))}</b><small>${esc(k === 'rides' ? W('ridesHint') : '#/' + SECTIONS[k][0])}</small></span><span class="badge ${on ? 'ok' : ''}">${esc(W(on ? 'isOpen' : 'isClosed'))}</span>${toggle('sec_' + k, on, sectionName(k))}</label>`;
+  };
+  return `<form class="card stack" data-form="admin" data-do="site-banner"><h2>${esc(W('banner'))}</h2><p class="small muted">${esc(W('bannerHint'))}</p>
+      <label class="adm-switch"><span class="grow"><b>${esc(W('bannerOn'))}</b></span>${toggle('on', bn.on, W('bannerOn'))}</label>
+      <div class="adm-pair"><label>${esc(W('textAm'))}<textarea name="am" rows="2" maxlength="240" lang="am">${esc(bn.am)}</textarea></label><label>${esc(W('textEn'))}<textarea name="en" rows="2" maxlength="240" lang="en">${esc(bn.en)}</textarea></label></div>
+      <fieldset class="stack-s"><legend class="small"><b>${esc(W('tone'))}</b></legend><div class="adm-tones">${tones}</div></fieldset>
+      <label>${esc(W('bannerLink'))}<input name="link" type="text" maxlength="120" pattern="#/.*" value="${esc(bn.link)}" autocomplete="off"></label>
+      <div class="adm-preview stack-s"><small class="muted">${esc(W('preview'))}${bn.on ? '' : ` · ${esc(W('nothingShown'))}`}</small>${preview || `<p class="small muted">—</p>`}</div>
+      <button class="btn primary" type="submit">${esc(W('save'))}</button></form>
+    <form class="card stack" data-form="admin" data-do="site-sections"><h2>${esc(W('sections'))}</h2><p class="small muted">${esc(W('sectionsHint'))}</p>
+      <div>${Object.keys(SECTIONS).map(row).join('')}</div><button class="btn primary" type="submit">${esc(W('save'))}</button></form>`;
+}
+
+async function words(api) {
+  const x = cleanSite(await api.siteSettings());
+  const one = k => { const was = shipped(k), now = x.words[k] ?? {};
+    return `<div class="adm-word"><h3>${esc(W('w_' + k))}</h3>
+      <div class="adm-pair"><label>${esc(W('textAm'))} <span class="was" lang="am">${esc(W('nowSays'))}: ${esc(was.am)}</span><input name="am_${k}" type="text" maxlength="200" lang="am" value="${esc(now.am ?? '')}" placeholder="${esc(was.am)}"></label>
+        <label>${esc(W('textEn'))} <span class="was">${esc(W('nowSays'))}: ${esc(was.en)}</span><input name="en_${k}" type="text" maxlength="200" lang="en" value="${esc(now.en ?? '')}" placeholder="${esc(was.en)}"></label></div></div>`; };
+  return `<form class="card stack" data-form="admin" data-do="site-words"><p class="small muted">${esc(W('wordsHint'))}</p>${WORD_KEYS.map(one).join('')}
+      <div class="row wrap"><button class="btn primary inline" type="submit">${esc(W('save'))}</button>${Object.keys(x.words).length ? button('words-reset', '', W('resetWords')) : ''}</div></form>`;
+}
+
+async function categories(api) {
+  const x = cleanSite(await api.siteSettings()), off = Object.values(x.cats).some(o => o.on === false);
+  const row = c => { const b = baseCategory(c.slug), o = x.cats[c.slug] ?? {}, on = typeof o.on === 'boolean' ? o.on : b.enabled;
+    return `<div class="adm-cat ${on ? '' : 'off'}">${toggle('on_' + c.slug, on, pick(c))}<span class="names"><b>${esc(pick(c))}</b><small>${esc(c.slug)}${o.am || o.en ? ` · ${esc(getLang() === 'en' ? b.en : b.am)}` : ''}</small></span>
+      <details><summary class="small link">${esc(W('rename'))}</summary><div class="adm-pair"><label>${esc(W('nameAm'))}<input name="am_${esc(c.slug)}" type="text" maxlength="80" lang="am" value="${esc(o.am ?? '')}" placeholder="${esc(b.am)}"></label><label>${esc(W('nameEn'))}<input name="en_${esc(c.slug)}" type="text" maxlength="80" lang="en" value="${esc(o.en ?? '')}" placeholder="${esc(b.en)}"></label></div></details></div>`; };
+  return `<form class="stack-lg" data-form="admin" data-do="site-cats"><p class="small muted">${esc(W('catsHint'))}</p>
+      ${DOORS.map(d => { const list = CATEGORIES.filter(c => c.door === d.id); return list.length ? `<section class="card adm-door"><h2>${esc(pick(d))}</h2><div class="adm-cats">${list.map(row).join('')}</div></section>` : ''; }).join('')}
+      <div class="row wrap adm-save"><button class="btn primary inline" type="submit">${esc(W('save'))}</button>${off ? button('cats-all-on', '', W('allOn')) : ''}</div></form>`;
+}
+
+const TO = ['all', 'sellers', 'unverified', 'admins'];
+const noticeForm = (person = '') => `<form class="card flat stack" data-form="admin" data-do="notice">${person ? `<input type="hidden" name="to" value="${esc(person)}">` : `<label>${esc(W('to'))}<select name="to">${TO.map(k => `<option value="${k}">${esc(W('to_' + k))}</option>`).join('')}</select></label>`}
+    <div class="adm-pair"><label>${esc(W('textAm'))}<textarea name="am" rows="3" maxlength="500" lang="am"></textarea></label><label>${esc(W('textEn'))}<textarea name="en" rows="3" maxlength="500" lang="en"></textarea></label></div>
+    <p class="small muted">${esc(W('noticeHint'))}</p><button class="btn primary" type="submit">${esc(W('send'))}</button></form>`;
+async function notices(api) {
+  const list = await api.adminNotices();
+  return `<section class="stack"><h2>${esc(W('sendNotice'))}</h2>${noticeForm()}</section>
+    <section class="stack"><h2>${esc(W('sent'))}</h2>${list.length ? `<div class="adm-list">${list.map(n => `<article class="adm-item"><div class="grow adm-notice"><p class="small muted"><b>${esc(n.to_name ?? W('to_' + n.to))}</b> · ${esc(n.by ?? '')} · ${esc(when(n.created_at))}</p>${n.am ? `<p lang="am">${esc(n.am)}</p>` : ''}${n.en ? `<p lang="en">${esc(n.en)}</p>` : ''}</div>
+      <div class="adm-acts">${button('notice-delete', n.id, W('remove'))}</div></article>`).join('')}</div>` : empty(W('noNotices'), 'horn')}</section>`;
+}
+
+async function data(api, _q, h) {
+  const stat = (k, v) => `<div class="stat"><span>${esc(W(k))}</span><b>${esc(v)}</b></div>`;
+  return `<section class="stack"><h2>${esc(W('nowIn'))}</h2><div class="stats">${stat('n_people', h.people)}${stat('n_posts', h.posts_live)}${stat('n_shops', h.shops)}${stat('n_blocked', h.blocked)}</div></section>
+    <section class="card stack"><h2>${esc(W('exportTitle'))}</h2><p class="small muted">${esc(W('exportHint'))}</p><div>${button('export', '', W('download'), 'primary')}</div></section>
+    <section class="card stack adm-danger"><h2>${esc(W('resetTitle'))}</h2><p class="small muted">${esc(api.isDemo ? W('resetHint') : W('resetDemoOnly'))}</p>${api.isDemo ? `<details class="adm-no"><summary class="btn inline danger">${esc(W('resetTitle'))}</summary><div class="card flat stack">${button('reset', '', W('resetSure'), 'danger')}</div></details>` : ''}</section>`;
+}
+
+// the menu, in four groups
+const TABS = [['', 'home', 'home', overview, 'daily'], ['approve', 'approve', 'check', approve, 'daily'], ['reports', 'reports', 'horn', reports, 'daily'], ['disputes', 'disputes', 'gavel', disputes, 'daily'],
+  ['people', 'people', 'user', people, 'content'], ['posts', 'posts', 'bag', posts, 'content'], ['shops', 'shops', 'shop', shops, 'content'], ['categories', 'categories', 'grid', categories, 'content'],
+  ['site', 'site', 'globe', site, 'site'], ['words', 'words', 'list', words, 'site'], ['notices', 'notices', 'chat', notices, 'site'], ['settings', 'settings', 'filter', settings, 'site'],
+  ['log', 'log', 'book', log, 'records'], ['data', 'data', 'box', data, 'records']];
 
 // the caller (views.js) has already checked that this person is an admin
 export async function adminScreen(api, sub, q) {
   const tab = TABS.find(x => x[0] === sub) ?? TABS[0], h = await api.adminHome();
   const n = { approve: h.waiting.people + h.waiting.posts + (await agentQueue(api)).n, reports: h.waiting.reports, disputes: h.waiting.disputes };
-  return `<div class="admin"><nav class="adm-nav tabs" aria-label="${esc(W('admin'))}">${TABS.map(([k, w, ic]) => `<a class="tab" aria-current="${k === tab[0]}" href="#/admin${k ? '/' + k : ''}">${icon(ic)}<span>${esc(W(w))}</span>${n[k] ? `<b class="adm-n">${esc(n[k])}</b>` : ''}</a>`).join('')}</nav>
+  return `<div class="admin"><nav class="adm-nav tabs" aria-label="${esc(W('admin'))}">${TABS.map(([k, w, ic, , g], i) => `${TABS[i - 1]?.[4] !== g ? `<span class="adm-group" aria-hidden="true">${esc(W('g_' + g))}</span>` : ''}<a class="tab" aria-current="${k === tab[0]}" href="#/admin${k ? '/' + k : ''}">${icon(ic)}<span>${esc(W(w))}</span>${n[k] ? `<b class="adm-n">${esc(n[k])}</b>` : ''}</a>`).join('')}</nav>
     <div class="stack-lg adm-main">${tab[0] === 'people' && q.id ? '' : `<h1>${esc(tab[0] ? W(tab[1]) : W('admin'))}</h1>`}${await tab[3](api, q, h)}</div></div>`;
 }
 
@@ -233,13 +338,37 @@ const DO = {
   settings: (api, _id, f) => api.saveSettings({ auto_approve_posts: !f.check.checked, protected_fee_pct: Number(f.protected_fee_pct.value), protected_limit_etb: Number(f.protected_limit_etb.value), auto_release_days: Number(f.auto_release_days.value) }),
   parish: (api, _id, f) => api.saveParish({ name_am: f.name_am.value.trim(), name_en: f.name_en.value.trim(), city: f.city.value.trim() }),
   'parish-on': (api, id) => api.saveParish({ id, is_active: true }), 'parish-off': (api, id) => api.saveParish({ id, is_active: false }),
+  'post-edit': (api, id, f) => api.adminEditPost(id, { title: f.title.value.trim(), price_min: f.price_min.value === '' ? null : Number(f.price_min.value), category: f.category.value, city: f.city.value.trim(), body: f.body.value.trim() }),
+  'post-feature': (api, id) => api.adminFeaturePost(id, true), 'post-unfeature': (api, id) => api.adminFeaturePost(id, false), 'post-delete': (api, id) => api.adminDeletePost(id),
+  'person-name': (api, id, f) => api.adminEditPerson(id, { name: f.name.value.trim() }),
+  notice: (api, _id, f) => api.adminNotice({ to: f.to.value, am: f.am.value.trim(), en: f.en.value.trim() }), 'notice-delete': (api, id) => api.adminDeleteNotice(id),
+  'site-banner': (api, _id, f) => api.adminSaveSite({ banner: { on: f.on.checked, am: f.am.value, en: f.en.value, tone: f.tone.value, link: f.link.value.trim() } }),
+  'site-sections': (api, _id, f) => api.adminSaveSite({ closed: Object.keys(SECTIONS).filter(k => k !== 'rides' && !f['sec_' + k].checked), rides: f.sec_rides.checked }),
+  'site-words': (api, _id, f) => api.adminSaveSite({ words: Object.fromEntries(WORD_KEYS.map(k => [k, { am: f['am_' + k].value, en: f['en_' + k].value }])) }),
+  'words-reset': api => api.adminSaveSite({ words: {} }),
+  'site-cats': (api, _id, f) => api.adminSaveSite({ cats: Object.fromEntries(CATEGORIES.map(c => { const b = baseCategory(c.slug), on = f['on_' + c.slug]?.checked ?? b.enabled, o = {};
+    if (on !== b.enabled) o.on = on; const am = f['am_' + c.slug]?.value.trim(), en = f['en_' + c.slug]?.value.trim(); if (am) o.am = am; if (en) o.en = en; return [c.slug, o]; }).filter(([, o]) => Object.keys(o).length)) }),
+  'cats-all-on': async api => { const x = cleanSite(await api.siteSettings()); return api.adminSaveSite({ cats: Object.fromEntries(Object.entries(x.cats).map(([k, o]) => [k, { ...o, on: true }])) }); },
 };
+const SAVES = ['settings', 'level', 'parish', 'post-edit', 'person-name', 'site-banner', 'site-sections', 'site-words', 'words-reset', 'site-cats', 'cats-all-on'];
+const SITE = ['site-banner', 'site-sections', 'site-words', 'words-reset', 'site-cats', 'cats-all-on'];
+// the whole record as a file the admin keeps
+async function download(api) {
+  const d = await api.adminExport(), doc = globalThis.document, blob = new Blob([JSON.stringify(d, null, 2)], { type: 'application/json' });
+  const a = doc.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `nekir-${new Date().toISOString().slice(0, 10)}.json`;
+  doc.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
 // el is the button pressed, or the form sent
 export async function adminDo(el, ctx) {
   const what = el.dataset.do;
   if (what === 'find') { ctx.go(link(el.dataset.tab, { q: el.q.value.trim(), f: el.elements?.f?.value, s: el.elements?.s?.value })); return; }
-  try { await DO[what](ctx.api, el.dataset.id, el); } catch (e) { throw new Error(say(e?.message ?? '')); }
-  ctx.toast(W(['settings', 'level', 'parish'].includes(what) ? 'saved' : 'done'));
+  if (what === 'export') { await download(ctx.api); ctx.toast(W('done')); return; }
+  if (what === 'reset') { await ctx.api.adminReset(); globalThis.location?.reload(); return; }
+  let out;
+  try { out = await DO[what](ctx.api, el.dataset.id, el); } catch (e) { throw new Error(say(e?.message ?? '')); }
+  if (SITE.includes(what)) applySite(out && typeof out === 'object' ? out : await ctx.api.siteSettings());      // every visitor's page follows; this one at once
+  if (what === 'notice') el.reset?.();
+  ctx.toast(W(SAVES.includes(what) ? 'saved' : what === 'notice' ? 'sent' : 'done'));
   globalThis.document?.activeElement?.blur?.();          // a page being typed in is not redrawn
   await ctx.route(true);
 }

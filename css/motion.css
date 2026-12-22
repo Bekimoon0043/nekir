@@ -69,7 +69,7 @@
   .rv.in:is(.listing, .pcard, .door) :is(.pic, .ptile, .post-pic) img { clip-path: inset(0 round 0); transform: none; transition: clip-path 1s var(--out), transform 1.2s var(--out), opacity .5s ease; transition-delay: calc(var(--n, 0) * 70ms + 90ms); }
 
   /* a finger press answers at once */
-  :is(#view a.card, .pcard, .door, .freq-tile):active { transform: scale(.985); transition-duration: .1s; }
+  :is(#view a.card, #view .card.listing, .pcard, .door, .freq-tile):active { transform: scale(.985); transition-duration: .1s; }
 
   /* a saved heart pops, with one ring going out */
   [data-action="fav"].pop svg.i { animation: heart .5s var(--spring); }
@@ -89,8 +89,8 @@
 
   @media (hover: hover) and (pointer: fine) {
     /* the card leans toward the mouse (motion.js sets --rx/--ry), and its photo drifts the other way */
-    :is(#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg).tilting { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px); transition: transform .12s linear, box-shadow .3s ease, border-color .2s ease; }
-    :is(#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg) { transition: transform .6s var(--spring), box-shadow .3s ease, border-color .2s ease; }
+    :is(#view .card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg).tilting { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px); transition: transform .12s linear, box-shadow .3s ease, border-color .2s ease; }
+    :is(#view .card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg) { transition: transform .6s var(--spring), box-shadow .3s ease, border-color .2s ease; }
     .tilting :is(.pic, .ptile, .post-pic) img { transform: scale(1.06) translate(var(--dx, 0px), var(--dy, 0px)); transition: transform .2s linear; }
     /* the main buttons are drawn toward the mouse and spring back when it leaves */
     :is(#masthead .nk-pill, .intro button[type="submit"], .tc-link, .open-shop .btn.primary, .promo .btn.primary, .qt-band .btn) { transform: translate(var(--tx, 0px), var(--ty, 0px)); transition: transform .5s var(--spring), background-color .2s, color .2s, border-color .2s; }

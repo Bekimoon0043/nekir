@@ -3,7 +3,7 @@
 // NOTE: tested at the SQL level, but not yet run against a live project.
 export function extendAdminApi(api, { sb, rpc, parishesChanged }) {
   const url = path => sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
-  const post = p => ({ ...p, price_min: p.price_min == null ? null : Number(p.price_min), photos: (p.photos ?? []).map(path => ({ path, url: url(path) })) });
+  const post = p => ({ ...p, price_min: p.price_min == null ? null : Number(p.price_min), boosted: p.boosted ?? (!!p.boosted_until && new Date(p.boosted_until) > new Date()), photos: (p.photos ?? []).map(path => ({ path, url: url(path) })) });
   const num = v => (v == null ? null : Number(v));
 
   return Object.assign(api, {
@@ -32,5 +32,19 @@ export function extendAdminApi(api, { sb, rpc, parishesChanged }) {
     resolveDispute: (id, outcome, refund = null, note = null) => rpc('mediate_dispute', { p_dispute: id, p_outcome: outcome, p_refund: outcome === 'split' ? refund : null, p_note: note || null }),
     saveSettings: o => rpc('admin_save_settings', { p: o }),
     saveParish: async o => { const id = await rpc('admin_save_parish', { p: o }); parishesChanged(); return id; },
+
+    // more admin powers: supabase/migrations/0016_admin_site.sql
+    siteSettings: async () => { try { return (await sb.from('settings').select('value').eq('key', 'site').maybeSingle()).data?.value ?? {}; } catch { return {}; } },
+    adminSaveSite: part => rpc('admin_save_site', { p: part }),
+    adminEditPost: (id, o) => rpc('admin_edit_post', { p_post: id, p: o }),
+    adminFeaturePost: (id, on) => rpc('admin_feature_post', { p_post: id, p_on: !!on }),
+    adminDeletePost: id => rpc('admin_delete_post', { p_post: id }),
+    adminEditPerson: (id, o) => rpc('admin_edit_person', { p_profile: id, p: o }),
+    adminNotice: o => rpc('admin_notice', { p: o }),
+    adminNotices: () => rpc('admin_notices'),
+    adminDeleteNotice: id => rpc('admin_delete_notice', { p_id: id }),
+    myNotices: async () => { try { return await rpc('my_notices'); } catch { return []; } },
+    adminExport: () => rpc('admin_export'),
+    adminReset: async () => { throw new Error('only the demo can start again'); },
   });
 }

@@ -1,8 +1,8 @@
 // Websites by Nekir (ነኪር ድረ-ገጽ): a member orders a website, the Nekir team answers in a chat with a fixed price,
 // and the site goes through design, building and the member's review before it goes live. This file holds the rules
 // only: no browser, no database. Explained in docs/sites.md. The database side is NOT written yet.
-import { phoneKey } from './shop-core.js?v=84ba8b5f84';
-import { cleanLink } from './global-core.js?v=84ba8b5f84';
+import { phoneKey } from './shop-core.js?v=c65565385f';
+import { cleanLink } from './global-core.js?v=c65565385f';
 
 // SAMPLE PRICES in birr, to be set by the owner before launch (docs/sites.md). Every package includes Amharic and English.
 export const PACKAGES = [

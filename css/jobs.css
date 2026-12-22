@@ -1,0 +1,37 @@
+/* Job posts: the extra questions on the form, the facts and skills on a job's page, the application
+   form, and the two forms the Telegram bot opens (web/js/jobs.js). Colours come from the tokens in
+   welcome.css; sizes follow density.css. */
+
+/* the form */
+.job-box .job-tip { margin:0; padding:10px 12px; border-radius:10px; background:var(--surface-2); color:var(--text); }
+.job-box .job-channel { margin:0; }
+.job-box label > .small, .tg-form label > .small, .apply-form label > .small { font-weight:400; }
+.count { justify-self:end; font-variant-numeric:tabular-nums; }
+
+/* a job's page */
+.job-facts h3 { margin:0; }
+.job-facts .spec-list dt { color:var(--muted); font-size:.82rem; }
+.job-facts .spec-list dd { margin:2px 0 0; font-weight:600; color:var(--text); }
+.job-skills { display:flex; flex-wrap:wrap; gap:8px; margin:0; padding:0; list-style:none; }
+.job-skills li { padding:6px 14px; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); color:var(--text); font-size:.88rem; }
+.job-by { display:flex; flex-wrap:wrap; align-items:center; gap:6px 12px; margin:0; padding-top:12px; border-top:1px solid var(--line); }
+.job-body-title { margin:0 0 -6px; }
+
+/* applying */
+.note-box { display:grid; gap:6px; padding:12px 14px; border-radius:12px; border:1px solid color-mix(in srgb, var(--pine) 45%, transparent);
+  background:color-mix(in srgb, var(--pine) 9%, var(--surface)); color:var(--text); font-size:.88rem; line-height:1.5; }
+.note-box .btn { justify-self:start; }
+.note-box[hidden] { display:none; }
+.job-links { margin:0; padding:0; border:0; min-width:0; }
+.job-links legend { padding:0; margin-bottom:6px; font-size:.88rem; color:var(--muted); }
+.job-links .btn { justify-content:flex-start; border-style:dashed; }
+.apply-form textarea, .tg-form textarea { min-height:150px; resize:vertical; }
+
+/* the forms the bot opens fill the Telegram sheet: no site header, tabs or footer around them */
+body[data-route="tg"] :is(.church-strip, #masthead, .nav, .site-footer, footer, #site-banner) { display:none !important; }
+body[data-route="tg"] .app { padding-bottom:24px; }
+body[data-route="tg"] main { padding-top:16px; }
+.tg-form { max-width:640px; margin-inline:auto; width:100%; }
+.tg-form h1 { margin:0; }
+.tg-form .muted { margin:0; }
+.tg-job-name { margin:0; font-weight:700; color:var(--text); }

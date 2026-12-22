@@ -2,6 +2,7 @@
 const S = {
   tagline:      ['በNekir የተረጋገጡ ሰዎች መካከል ይግዙ፣ ይሽጡ፣ ሥራ ያግኙ።', 'Buy, sell and find work among people verified with Nekir.'],
   heroTitle:    ['ከወንድም ከእህቶ ጋር *ይገበያዩ*', 'ከወንድም ከእህቶ ጋር *ይገበያዩ*'],
+  heroLine:     ['እቃ፣ ሥራ እና ሱቅ በአንድ ቦታ።', 'Buy, sell and find work across Ethiopia.'],
   heroSub:      ['እቃ፣ ሥራ እና ሱቅ በአንድ ቦታ። እያንዳንዱ ሻጭ በNekir ተረጋግጧል።', 'Goods, jobs and shops in one place. Every seller is verified with Nekir.'],
   sell:         ['ሽጥ', 'Sell'],
   register:     ['ይመዝገቡ', 'Registration'],
@@ -465,6 +466,10 @@ const S = {
   apply:        ['አሳይ', 'Show results'],
   clear:        ['አጽዳ', 'Clear'],
   save:         ['አስቀምጥ', 'Save'],
+  saveNeedsAccount: ['ለማስቀመጥ መለያ ይፍጠሩ።', 'Create an account to save items.'],
+  photoWord:    ['ፎቶ', 'Photo'],
+  prevOne:      ['ቀዳሚው', 'Previous'],
+  nextOne:      ['ቀጣዩ', 'Next'],
   saved2:       ['ተቀምጧል', 'Saved'],
   savedItems:   ['የተቀመጡ ዕቃዎች', 'Saved items'],
   noSaved:      ['ገና ምንም አላስቀመጡም። በዕቃው ገጽ ላይ ♡ ይጫኑ።', 'Nothing saved yet. Tap ♡ on any item.'],
@@ -514,7 +519,11 @@ const S = {
 let lang = 'am';
 export const setLang = l => { lang = l === 'en' ? 'en' : 'am'; };
 export const getLang = () => lang;
-export const t = k => (S[k] ? S[k][lang === 'en' ? 1 : 0] : k);
+// words an admin has changed (site.js); an empty language falls back to the shipped words
+let OV = {};
+export const setWords = o => { OV = o && typeof o === 'object' ? o : {}; };
+export const t = k => { const o = OV[k], v = o && (lang === 'en' ? o.en : o.am); return v || (S[k] ? S[k][lang === 'en' ? 1 : 0] : k); };
+export const shipped = k => (S[k] ? { am: S[k][0], en: S[k][1] } : { am: '', en: '' });
 export const pick = o => (o ? (lang === 'en' ? (o.en ?? o.am) : (o.am ?? o.en)) : '');
 
 export const esc = v => String(v ?? '').replace(/[&<>"']/g,

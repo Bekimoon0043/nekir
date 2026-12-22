@@ -67,8 +67,8 @@ body { background:var(--bg); }
   .home .cats a { font-size:11px; letter-spacing:-.025em; }
 }
 @media(prefers-reduced-motion:no-preference) {
-  .home .cats a,#view a.card,.freq-tile,.nk-tiles a { transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
-  .home .cats a:hover,#view a.card:hover,.freq-tile:hover { transform:translateY(-3px); box-shadow:0 8px 20px #673e0a18; border-color:#d5a12d; }
+  .home .cats a,#view a.card,#view .card.listing,.freq-tile,.nk-tiles a { transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease; }
+  .home .cats a:hover,#view a.card:hover,#view .card.listing:hover,.freq-tile:hover { transform:translateY(-3px); box-shadow:0 8px 20px #673e0a18; border-color:#d5a12d; }
 }
 
 /* Photography for marketplace sections, with a shared tricolour border. */
@@ -417,7 +417,7 @@ html:lang(am) #view :is(p,.lead,.post-body) { line-height:1.7; }
 /* Cards from the owner's sample page (2026-12-22): under the mouse a card's edge turns honey and it gets a soft honey glow
    (the lean itself is in motion.css); a dot marks what is happening now; progress bars are filled with a honey gradient. */
 @media (hover:hover) and (pointer:fine) {
-  :is(#view a.card.listing,#view .pcard,#view .door,#view .freq-tile,#view a.card.post,#view .ws-pkg):hover {
+  :is(#view .card.listing,#view .pcard,#view .door,#view .freq-tile,#view a.card.post,#view .ws-pkg):hover {
     border-color:color-mix(in srgb,var(--honey) 70%,transparent);
     box-shadow:0 20px 40px -15px rgb(229 178 67 / .32),0 12px 24px -10px rgb(4 47 27 / .16);
   }

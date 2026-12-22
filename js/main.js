@@ -1,33 +1,36 @@
-import { navigation } from './welcome.js?v=84ba8b5f84';
+import { navigation } from './welcome.js?v=c65565385f';
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=84ba8b5f84';
-import { render } from './views.js?v=84ba8b5f84';
-import { t, setLang, getLang, birr } from './i18n.js?v=84ba8b5f84';
-import { mountMaps, setRoutePoint } from './map.js?v=84ba8b5f84';
-import { icon, MARK } from './icons.js?v=84ba8b5f84';
-import { dayTitle, dayBanner } from './day.js?v=84ba8b5f84';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=84ba8b5f84';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=84ba8b5f84';
-import { tierPrice } from './filters.js?v=84ba8b5f84';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=84ba8b5f84';
-import { loadGov, govAsPlaces } from './gov.js?v=84ba8b5f84';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=84ba8b5f84';
-import { catBySlug } from './categories.js?v=84ba8b5f84';
-import { isWorkCat, postRules, region } from './views.js?v=84ba8b5f84';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=84ba8b5f84';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=84ba8b5f84';
-import { specAttrs } from './post-fields.js?v=84ba8b5f84';
-import { mountPdf } from './pdf-reader.js?v=84ba8b5f84';
-import { bindShop, mountShop } from './shop.js?v=84ba8b5f84';
-import { bindQatera } from './qatera.js?v=84ba8b5f84';
-import { bindGlobal } from './global.js?v=84ba8b5f84';
-import { bindEstate } from './estate.js?v=84ba8b5f84';
-import { bindSites } from './sites.js?v=84ba8b5f84';
-import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=84ba8b5f84';
-import { note, use } from './taste.js?v=84ba8b5f84';
-import { openFinder } from './finder.js?v=84ba8b5f84';
-import { sendReport, reasonText } from './report.js?v=84ba8b5f84';
-import { calm, turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=84ba8b5f84';
+import { createApi } from './api.js?v=c65565385f';
+import { render } from './views.js?v=c65565385f';
+import { t, setLang, getLang, birr } from './i18n.js?v=c65565385f';
+import { mountMaps, setRoutePoint } from './map.js?v=c65565385f';
+import { icon, MARK } from './icons.js?v=c65565385f';
+import { dayTitle, dayBanner } from './day.js?v=c65565385f';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=c65565385f';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=c65565385f';
+import { tierPrice } from './filters.js?v=c65565385f';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=c65565385f';
+import { loadGov, govAsPlaces } from './gov.js?v=c65565385f';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=c65565385f';
+import { catBySlug } from './categories.js?v=c65565385f';
+import { isWorkCat, postRules, region } from './views.js?v=c65565385f';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=c65565385f';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=c65565385f';
+import { specAttrs } from './post-fields.js?v=c65565385f';
+import { mountPdf } from './pdf-reader.js?v=c65565385f';
+import { bindShop, mountShop } from './shop.js?v=c65565385f';
+import { bindQatera } from './qatera.js?v=c65565385f';
+import { bindGlobal } from './global.js?v=c65565385f';
+import { bindEstate } from './estate.js?v=c65565385f';
+import { bindSites } from './sites.js?v=c65565385f';
+import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=c65565385f';
+import { note, use } from './taste.js?v=c65565385f';
+import { openFinder } from './finder.js?v=c65565385f';
+import { startZoom } from './zoom.js?v=c65565385f';
+import { jobAttrs, jobForms, jobActions, jobInput } from './jobs.js?v=c65565385f';
+import { sendReport, reasonText } from './report.js?v=c65565385f';
+import { calm, turn, settle, step, changeSky, startMotion, flyToCart, inkTabs } from './motion.js?v=c65565385f';
+import { applySite, showBanner } from './site.js?v=c65565385f';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -99,12 +102,22 @@ function showSharingBar() {
 async function showUser() {
   const me = await api.me().catch(() => null);
   use(me?.id);                                             // whose interests are learned from now on
+  savedIds = null;
   document.body.dataset.user = me ? 'in' : 'out';
   document.body.dataset.admin = me?.admin ? '1' : '';
   $('#blocked-bar').hidden = !me?.blocked;
   $('#blocked-bar').textContent = me?.blocked ? `${t('blockedYou')} ${reasonText(me.blocked)}` : '';
   $('#me-btn').innerHTML = me ? avatar(me, 40) : '';
   $('#me-btn').setAttribute('aria-label', me ? `${t('me')}: ${me.name}` : t('me'));
+}
+// the hearts on the cards: which posts this person has saved (asked for once, then kept until they save or sign in or out)
+let savedIds = null;
+async function markSaved(view) {
+  const hearts = view.querySelectorAll('.card-fav');
+  if (!hearts.length || document.body.dataset.user !== 'in') return;
+  savedIds ??= api.favoriteIds().then(ids => new Set(ids)).catch(() => new Set());
+  const ids = await savedIds;
+  for (const h of hearts) { if (!h.isConnected || !ids.has(h.dataset.id)) continue; h.classList.add('on'); h.setAttribute('aria-pressed', 'true'); h.setAttribute('aria-label', h.getAttribute('aria-label').replace(t('save'), t('saved2'))); }
 }
 // the page that asked for an account; auth.js returns there after signing in
 let lastPlace = null;
@@ -133,6 +146,7 @@ function applyLang(l) {
   for (const el of document.querySelectorAll('[data-label]')) { el.setAttribute('aria-label', t(el.dataset.label)); el.title = t(el.dataset.label); }
   $('#find-btn').setAttribute('aria-label', t('search'));
   renderDaybar();
+  showBanner();
 }
 function renderDaybar() {
   $('#daybar').innerHTML = `<a href="#/day">${dayTitle()}</a>${dayBanner()}`;
@@ -168,7 +182,7 @@ let homePosition;
 function showHomePanel(button) {
   const bar = button.parentElement;
   const panel = document.getElementById(button.getAttribute('aria-controls'));
-  for (const choice of bar.children) choice.setAttribute('aria-pressed', choice === button);
+  for (const choice of bar.querySelectorAll('button')) choice.setAttribute('aria-pressed', choice === button);
   for (const item of bar.parentElement.querySelectorAll('.browse-panel')) item.hidden = item !== panel;
   return panel;
 }
@@ -226,6 +240,7 @@ async function route(soft = false) {
         if (a.dataset.tab ? a.dataset.tab === tab : path === a.getAttribute('href').slice(1)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
       }
       if (soft) watchPicks(view); else { settle(view, { first, back: place.back }); visitPage(view, { back: place.back }); }
+      markSaved(view); inkTabs(view);
     }
     const every = Number(view.querySelector('[data-refresh]')?.dataset.refresh);
     if (every) refreshTimer = setTimeout(() => { if (!document.hidden) route(true); else refreshTimer = setTimeout(() => route(true), every); }, every);
@@ -274,7 +289,8 @@ const forms = {
     if (catBySlug[o.category]?.pack === 'jobs') {
       o.unit = null;
       o.attrs = { ...(o.attrs ?? {}), pay_period: f.pay_period.value || 'month',
-        ...(f.job_type.value && { job_type: f.job_type.value }), ...(f.workplace.value && { workplace: f.workplace.value }), ...(f.experience.value && { experience: f.experience.value }) };
+        ...(f.job_type.value && { job_type: f.job_type.value }), ...(f.workplace.value && { workplace: f.workplace.value }), ...(f.experience.value && { experience: f.experience.value }),
+        ...jobAttrs(f, o.direction === 'request') };      // vacancies, deadline, gender, education, skills… (jobs.js)
     }
     const field = isWorkCat(catBySlug[o.category]) ? fieldAttrs(f) : null;
     if (field) o.attrs = { ...(o.attrs ?? {}), ...field };
@@ -365,7 +381,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=84ba8b5f84')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=c65565385f')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -514,11 +530,15 @@ const actions = {
     toast(t('saved'));
   },
   fav: async (id, el) => {
+    const onCard = el.classList.contains('card-fav');      // the heart on a card's photo: no words on it, the name is in its label
+    if (document.body.dataset.user !== 'in') { toast(t('saveNeedsAccount')); go('#/signin?tab=signup'); return; }
     const on = await api.toggleFavorite(id);
+    savedIds = null;
     if (thisThing()?.id === id) note(on ? 'save' : 'unsave', thisThing());
     el.classList.toggle('on', on); el.setAttribute('aria-pressed', String(on));
     if (on) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }      // the heart pops when something is saved
-    el.lastChild.textContent = ' ' + t(on ? 'saved2' : 'save');
+    if (onCard) el.setAttribute('aria-label', `${t(on ? 'saved2' : 'save')}: ${el.closest('.card')?.querySelector('.card-link')?.textContent ?? ''}`);
+    else el.lastChild.textContent = ' ' + t(on ? 'saved2' : 'save');
     toast(t(on ? 'saved2' : 'done'));
   },
   'share-text': async (_id, el) => shareText(el.dataset.text, el.dataset.link),
@@ -532,7 +552,7 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=84ba8b5f84')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=c65565385f')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };
@@ -548,6 +568,8 @@ bindSites(forms, actions, { get api() { return api; }, toast, go, route, showUse
 const authCtx = { get api() { return api; }, toast, go, route, t,
   setLang: l => { store.set('nekir_lang', l); applyLang(l); } };
 for (const [k, fn] of Object.entries(authForms)) forms[k] = async f => { await fn(f, authCtx); await showUser(); };
+for (const [k, fn] of Object.entries(jobForms)) forms[k] = f => fn(f, { api, toast, go });
+Object.assign(actions, jobActions);
 for (const [k, fn] of Object.entries(authActions)) actions[k] = async (id, el) => { await fn(id, el, authCtx); if (k === 'auth-logout') lastPlace = null; if (k !== 'auth-eye') await showUser(); };
 
 async function guarded(el, fn) {
@@ -577,18 +599,28 @@ async function guarded(el, fn) {
 async function start() {
   for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icon(el.dataset.icon);
   for (const el of document.querySelectorAll('[data-mark]')) el.innerHTML = MARK;
-  startMotion();
+  startMotion(); startZoom();
   applyTheme(document.documentElement.dataset.theme);
   applyLang(store.get('nekir_lang') ?? 'en');
 
   // Inside Telegram the Mini App is opened with #tgWebAppData=<signed initData>.
-  let initData = null, startParam = null;
+  // A form opened from a keyboard button of the bot (jobs.js) gets no initData, only #tgWebAppVersion=… and the rest.
+  let initData = null, startParam = null, inTelegram = /(?:^#|&)tgWebApp/.test(location.hash);
+  if (inTelegram) {
+    // Telegram's script reads these from the address when it loads; this page rewrites the address below,
+    // so they are kept where that script looks next (its own session key).
+    try {
+      const o = {};
+      for (const part of location.hash.slice(1).split('&')) { const i = part.indexOf('='); if (i > 0 && part.startsWith('tgWebApp')) o[part.slice(0, i)] = decodeURIComponent(part.slice(i + 1)); }
+      sessionStorage.setItem('__telegram__initParams', JSON.stringify(o));
+    } catch { /* private mode: the script still works when it loads in time */ }
+  } else { try { inTelegram = !!sessionStorage.getItem('__telegram__initParams'); } catch { /* ignore */ } }
   if (location.hash.includes('tgWebAppData=')) {
     const h = new URLSearchParams(location.hash.slice(1));
-    initData = h.get('tgWebAppData');
+    initData = h.get('tgWebAppData') || null;
     startParam = new URLSearchParams(initData ?? '').get('start_param');
-    import('https://telegram.org/js/telegram-web-app.js').then(() => { globalThis.Telegram?.WebApp?.ready(); globalThis.Telegram?.WebApp?.expand(); }).catch(() => {});
   }
+  if (inTelegram) globalThis.nekirTg = import('https://telegram.org/js/telegram-web-app.js').then(() => { globalThis.Telegram?.WebApp?.ready(); globalThis.Telegram?.WebApp?.expand(); }).catch(() => {});
   // links from the bot use ?r=post/<id>; Telegram deep links use start_param p_<id> / d_<id> / t_<id> / r_<code>
   const r = new URLSearchParams(location.search).get('r');
   let first = r ? `#/${r}` : null;
@@ -599,6 +631,7 @@ async function start() {
   if (startParam?.startsWith('r_')) { try { sessionStorage.setItem('nekir_ref', startParam.slice(2)); } catch { /* ignore */ } }
 
   api = await createApi();
+  applySite(await api.siteSettings?.().catch(() => null));      // an admin's announcement, closed sections, words and categories (site.js)
   if (!api.qtHome) for (const a of document.querySelectorAll('a[href="#/qatera"]')) a.hidden = true;      // Qatera has no live database side yet (docs/qatera.md)
   if (!api.glHome) for (const a of document.querySelectorAll('a[href="#/global"]')) a.hidden = true;      // nor has Global Sales (docs/global.md)
   if (!api.esHome) for (const a of document.querySelectorAll('a[href="#/estate"]')) a.hidden = true;      // nor Real Estate (docs/estate.md)
@@ -669,6 +702,7 @@ async function start() {
   document.addEventListener('nekir:route', e => quoteRoute(e.target, e.detail ?? {}));
   document.addEventListener('input', e => {
     if (e.target.matches?.('[data-place]')) placeInput(e.target);
+    jobInput(e);                                             // "characters left" under a letter; hiring or seeking on the bot's job form
     const calc = e.target.closest?.('[data-calc]');
     if (calc && e.target.matches('[data-calc-qty]')) {
       const qty = Number(e.target.value) || 0, min = Number(calc.dataset.min) || 0;

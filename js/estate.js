@@ -2,13 +2,13 @@
 // and the admin's desk. The rules are in estate-core.js. Screens return HTML strings like views.js; all user text goes
 // through esc(). Layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); es- ones are in css/estate.css.
 // No stock photo is put on a project: people would take it for the land itself (see pics.js).
-import { heroPic } from './bento.js?v=84ba8b5f84';
-import { esc, birr, when, getLang } from './i18n.js?v=84ba8b5f84';
-import { icon, MARK } from './icons.js?v=84ba8b5f84';
-import { emptyIcon } from './pics.js?v=84ba8b5f84';
-import { R, sayRError } from './estate-text.js?v=84ba8b5f84';
-import { KINDS, TENURES, STEPS, RATES, MIN_M2, CITIES, SUBCITIES, plan, payments, regionOf, subName, nearKey, firstLevel } from './estate-core.js?v=84ba8b5f84';
-import { cityName } from './qatera-core.js?v=84ba8b5f84';
+import { heroPic } from './bento.js?v=c65565385f';
+import { esc, birr, when, getLang } from './i18n.js?v=c65565385f';
+import { icon, MARK } from './icons.js?v=c65565385f';
+import { emptyIcon } from './pics.js?v=c65565385f';
+import { R, sayRError } from './estate-text.js?v=c65565385f';
+import { KINDS, TENURES, STEPS, RATES, MIN_M2, CITIES, SUBCITIES, plan, payments, regionOf, subName, nearKey, firstLevel } from './estate-core.js?v=c65565385f';
+import { cityName } from './qatera-core.js?v=c65565385f';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());

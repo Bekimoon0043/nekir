@@ -1,35 +1,38 @@
-import { welcome, accent, REGIONS } from './welcome.js?v=84ba8b5f84';
+import { welcome, accent, REGIONS } from './welcome.js?v=c65565385f';
 export { REGIONS };
-import { dayInfo } from './calendar.js?v=84ba8b5f84';
+import { dayInfo } from './calendar.js?v=c65565385f';
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=84ba8b5f84';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=84ba8b5f84';
-import { DOOR_PHOTO, CAT_PHOTO, catArt, catIcon, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=84ba8b5f84';
-import { icon } from './icons.js?v=84ba8b5f84';
-import { loadPlaces } from './places-store.js?v=84ba8b5f84';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=84ba8b5f84';
-import { SECTORS } from './taxonomy-sectors.js?v=84ba8b5f84';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=84ba8b5f84';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=84ba8b5f84';
-import { dayScreen, todayCard } from './day.js?v=84ba8b5f84';
-import { qateraRoute, qateraBand } from './qatera.js?v=84ba8b5f84';
-import { Q as qT } from './qatera-text.js?v=84ba8b5f84';
-import { globalRoute, globalBand } from './global.js?v=84ba8b5f84';
-import { G as gT } from './global-text.js?v=84ba8b5f84';
-import { estateRoute, estateBand } from './estate.js?v=84ba8b5f84';
-import { R as esT } from './estate-text.js?v=84ba8b5f84';
-import { sitesRoute, sitesBand } from './sites.js?v=84ba8b5f84';
-import { W as swT } from './sites-text.js?v=84ba8b5f84';
-import { coverImg, gallery, photoField } from './photos.js?v=84ba8b5f84';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=84ba8b5f84';
-import { servicesBento } from './bento.js?v=84ba8b5f84';
-import { footer } from './footer.js?v=84ba8b5f84';
-import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, Y as fyT } from './foryou.js?v=84ba8b5f84';
-import { mine as myTaste, topCats } from './taste.js?v=84ba8b5f84';
-import { W as shopT } from './shop-text.js?v=84ba8b5f84';
-import { reportBox, reasonText } from './report.js?v=84ba8b5f84';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=84ba8b5f84';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=c65565385f';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=c65565385f';
+import { DOOR_PHOTO, CAT_PHOTO, catArt, catIcon, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=c65565385f';
+import { icon } from './icons.js?v=c65565385f';
+import { loadPlaces } from './places-store.js?v=c65565385f';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=c65565385f';
+import { SECTORS } from './taxonomy-sectors.js?v=c65565385f';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=c65565385f';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=c65565385f';
+import { dayScreen, todayCard } from './day.js?v=c65565385f';
+import { qateraRoute, qateraBand } from './qatera.js?v=c65565385f';
+import { Q as qT } from './qatera-text.js?v=c65565385f';
+import { globalRoute, globalBand } from './global.js?v=c65565385f';
+import { G as gT } from './global-text.js?v=c65565385f';
+import { estateRoute, estateBand } from './estate.js?v=c65565385f';
+import { R as esT } from './estate-text.js?v=c65565385f';
+import { sitesRoute, sitesBand } from './sites.js?v=c65565385f';
+import { W as swT } from './sites-text.js?v=c65565385f';
+import { coverImg, gallery, photoField } from './photos.js?v=c65565385f';
+import { startHtml } from './finder.js?v=c65565385f';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=c65565385f';
+import { servicesBento } from './bento.js?v=c65565385f';
+import { footer } from './footer.js?v=c65565385f';
+import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, Y as fyT } from './foryou.js?v=c65565385f';
+import { mine as myTaste, topCats } from './taste.js?v=c65565385f';
+import { W as shopT } from './shop-text.js?v=c65565385f';
+import { reportBox, reasonText } from './report.js?v=c65565385f';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=c65565385f';
+import { isOpen, sectionOf, closedPage } from './site.js?v=c65565385f';
+import { jobExtraFields, jobSection, jobBodyTitle, applyForm, tgScreen } from './jobs.js?v=c65565385f';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -61,10 +64,13 @@ export const picture = (p, cls = '') => `<span class="pic ${cls}" data-tone="${e
 const arrowDisc = icon('arrow');
 export function postCard(p) {
   const cat = catBySlug[p.category];
-  return `<a class="card post listing" href="#/post/${esc(p.id)}" data-morph="${esc(p.id)}">
+  // The card is not itself a link: its title is, stretched over the whole card (css/craft.css), so a real button
+  // (the save heart) can sit on the photo, and a screen reader hears the title as the link's name, not the whole card.
+  return `<article class="card post listing" data-morph="${esc(p.id)}">
     ${picture(p)}
+    ${p.mine ? '' : `<button class="card-fav" type="button" data-action="fav" data-id="${esc(p.id)}" aria-pressed="false" aria-label="${esc(t('save'))}: ${esc(p.title)}">${icon('heart')}</button>`}
     <div class="post-main">
-    <div class="row between head"><span class="title grow">${esc(p.title)}</span>${priceOf(p)}</div>
+    <div class="row between head"><a class="title grow card-link" href="#/post/${esc(p.id)}">${esc(p.title)}</a>${priceOf(p)}</div>
     <div class="meta">
       ${dirBadge(p)}
       ${p.boosted ? `<span class="badge">${esc(t('boosted'))}</span>` : ''}
@@ -80,7 +86,7 @@ export function postCard(p) {
     <div class="sub place"><span class="loc">${icon('pin')}</span><span class="ellipsis">${[pick(cat), p.city, when(p.created_at)].filter(Boolean).map(esc).join(' · ')}</span></div>
     <div class="meta by"><span class="ellipsis">${esc(p.author?.name)}</span>${verifiedBadge(p.author)}${p.author?.rating ? `<span>${stars(p.author.rating)}</span>` : ''}</div>
     </div>
-  </a>`;
+  </article>`;
 }
 
 // Every list of items is a photo grid, on every screen.
@@ -98,7 +104,7 @@ function meMenu(m) {
     ${group('nekir', [['#/qatera', 'truck', qT('name')], ['#/global', 'globe', gT('name')], ['#/estate', 'home', esT('name')], ['#/sites', 'laptop', swT('name')]])}
     ${group('acct', [['#/account', 'shield', authT('account')], ...(m.level && m.level !== 'organisation' ? [['#/verify', 'star', `${t('level')} ↑`]] : [])])}</div>`;
 }
-export const ridesOn = () => globalThis.NEKIR_CONFIG?.rides === true;
+export const ridesOn = () => isOpen('rides');
 const soonTag = () => (ridesOn() ? '' : `<small class="soon-tag">${esc(t('soonTag'))}</small>`);
 export const ridesSoon = () => `<div class="stack">${backLink()}<section class="card banded soon">${emptyIcon('car')}
   <h1>${esc(t('ridesSoonTitle'))}</h1><p class="muted" style="margin-top:6px">${esc(t('ridesSoonBody'))}</p>
@@ -248,7 +254,7 @@ export async function search(api, q) {
       <button class="btn primary inline" type="submit">${esc(t('search'))}</button>
     </form>
     ${inShops}
-    ${term ? filterBar(f, `#/search?q=${encodeURIComponent(term)}`) : ''}
+    ${term ? filterBar(f, `#/search?q=${encodeURIComponent(term)}`) : `<div class="search-start">${startHtml()}</div>`}
     ${postList(posts, term
       // an empty search becomes a request with one tap
       ? empty(t('askForIt'), `<p style="margin-top:14px"><a class="btn primary inline" href="#/new?dir=request&title=${encodeURIComponent(term)}">${esc(t('postAsNeed'))}</a></p>`)
@@ -314,6 +320,9 @@ export async function post(api, id) {
       `<div class="row between small"><span>${esc(dateTime(s.starts_at))}</span><span class="muted">${esc(s.capacity - s.booked)} ${esc(t('left'))}</span><span class="price">${esc(birr(s.price))}</span></div>`).join('')}</div>` : '';
   const typical = p.typical ? `<p class="small muted">${esc(t('typicalPrice'))}: <b>${esc(p.typical.item)}</b> — ${esc(birr(p.typical.median_7d ?? p.typical.latest_price))} / ${esc(p.typical.unit)}</p>` : '';
   const similar = (await api.listPosts({ category: p.category, limit: 6 })).filter(x => x.id !== p.id && !x.mine).slice(0, 4);
+  const isJob = cat?.pack === 'jobs';
+  // "Jobs posted" beside the employer's name: how many jobs this person has on Nekir now
+  const jobCount = isJob ? Math.max(1, (await api.listPosts({ limit: 200 })).filter(x => x.author?.id === p.author?.id && catBySlug[x.category]?.pack === 'jobs').length) : 0;
 
   let action;
   if (p.mine) {
@@ -330,7 +339,7 @@ export async function post(api, id) {
   } else if (!me.level) {
     action = `<div class="card flat stack"><p>${esc(t('notVerified'))}</p><a class="btn primary" href="#/verify">${esc(t('getVerified'))}</a></div>`;
   } else {
-    action = responseForm(p, card);
+    action = isJob && card === 'application' ? applyForm(p) : responseForm(p, card);      // a job takes a cover letter and links, not a price
   }
   const shareText = `${p.title}${p.price_min != null ? ' — ' + birr(p.price_min) : ''}`;
 
@@ -360,7 +369,7 @@ export async function post(api, id) {
           <span>· ${esc(when(p.created_at))}</span>
         </div>
         <div class="row wrap">
-          ${me && !p.mine ? `<button class="btn inline ${p.saved ? 'on' : ''}" type="button" data-action="fav" data-id="${esc(p.id)}" aria-pressed="${p.saved ? 'true' : 'false'}">${icon('heart')} ${esc(t(p.saved ? 'saved2' : 'save'))}</button>` : ''}
+          ${!p.mine ? `<button class="btn inline ${p.saved ? 'on' : ''}" type="button" data-action="fav" data-id="${esc(p.id)}" aria-pressed="${p.saved ? 'true' : 'false'}">${icon('heart')} ${esc(t(p.saved ? 'saved2' : 'save'))}</button>` : ''}
           <button class="btn ghost inline" type="button" data-action="share-text" data-text="${esc(shareText)}" data-link="post/${esc(p.id)}">${icon('share')} ${esc(t('share'))}</button>
           ${me?.admin && !p.mine ? `<a class="btn ghost inline" href="#/admin/people?id=${esc(p.author.id)}">${icon('shield')} ${esc(t('admin'))}</a>` : ''}
         </div>
@@ -372,7 +381,8 @@ export async function post(api, id) {
       </aside>
       ${p.mine ? '' : `<div class="post-act">${action}</div>`}
       <div class="stack post-more">
-        ${p.body ? `<p class="post-body">${esc(p.body)}</p>` : ''}
+        ${isJob ? jobSection(p, jobCount) : ''}
+        ${p.body ? `${isJob ? jobBodyTitle(p) : ''}<p class="post-body">${esc(p.body)}</p>` : ''}
         ${specTable(p)}${calculator(p)}${slots}
         ${await postExtras(api, p, me)}
         ${p.mine ? action : safetyCard() + reportBox('post', p.id)}
@@ -427,7 +437,7 @@ export function postRules(cat, dir) {
     forceDir: tender ? (cat.kind === 'goods' ? 'offer' : 'request') : null,   // a car tender sells; a project tender buys work
     titlePhText: def?.titlePh ? say(def.titlePh) : null,
     show: {
-      job, per: job || !!def?.per, price: !def?.noPrice, tender, dir: !tender,
+      job, hire: job && dir === 'request', per: job || !!def?.per, price: !def?.noPrice, tender, dir: !tender,
       unit: !cat || spec === 'goods' || spec === 'wholesale',
       qty: !cat || spec === 'goods' || spec === 'wholesale',
       cond: !cat || (goods && cat.pack !== 'wholesale' && !tender),
@@ -467,6 +477,7 @@ export async function newPost(api, q) {
       <div class="stack" style="gap:6px"><span class="small muted">${esc(t('jobType'))}</span>${pills('job_type', JOB_TYPES, 'jt_', selected === 'job-freelance' ? 'freelance' : selected === 'job-employment' ? 'full_time' : '')}</div>
       <div class="stack" style="gap:6px"><span class="small muted">${esc(t('workplace'))}</span>${pills('workplace', WORKPLACES, 'wp_', 'onsite')}</div>
       <div class="stack" style="gap:6px"><span class="small muted">${esc(t('experience'))}</span>${pills('experience', EXPERIENCE, 'xp_')}</div>
+      ${jobExtraFields(dir === 'request')}
     </div>
     ${fieldPicker(catBySlug[selected])}
     <label>${esc(t('title'))}<input name="title" type="text" minlength="3" maxlength="140" required placeholder="${esc(R.titlePhText ?? t(R.titlePh))}" value="${esc(q.title ?? '')}"></label>
@@ -514,8 +525,10 @@ export async function newPost(api, q) {
 // ---------- inbox / thread ----------
 export async function inbox(api) {
   if (!(await api.me())) return signIn(api);
-  const threads = await api.listThreads();
-  return `<div class="stack"><h1>${esc(t('inbox'))}</h1>${threads.length ? threads.map(th => `
+  const [threads, notices] = await Promise.all([api.listThreads(), api.myNotices?.().catch(() => []) ?? []]);
+  const en = getLang() === 'en', fromNekir = en ? 'From Nekir' : 'ከNekir';      // an admin's notices (#/admin/notices) come first
+  const noticeHtml = (notices ?? []).filter(n => n.am || n.en).map(n => `<div class="notice-card">${icon('horn')}<div class="grow"><b>${esc(fromNekir)} · ${esc(when(n.created_at))}</b><p>${esc(en ? n.en || n.am : n.am || n.en)}</p></div></div>`).join('');
+  return `<div class="stack"><h1>${esc(t('inbox'))}</h1>${noticeHtml ? `<section class="notice-list" aria-label="${esc(fromNekir)}">${noticeHtml}</section>` : ''}${threads.length ? threads.map(th => `
     <a class="card post" href="#/thread/${esc(th.id)}">
       <div class="row between"><span class="title ellipsis grow">${esc(th.other.name)}</span>
         ${th.open_cards ? `<span class="badge request">${esc(th.open_cards)}</span>` : ''}<span class="small muted">${esc(when(th.last_at))}</span></div>
@@ -1092,6 +1105,8 @@ export const notFound = () => `<div class="stack">${backLink()}${empty(t('notFou
 // ---------- router ----------
 export async function render(path, q, api) {
   const [, name = '', arg = ''] = path.split('/');
+  const sec = sectionOf(name);                              // a section an admin closed: visitors get a short note, admins still see it
+  if (sec && sec !== 'rides' && !isOpen(sec) && !(await api.me().catch(() => null))?.admin) return { html: closedPage(sec), tab: 'home' };
   const inShop = (await shopRoute(name, arg, q, api)) ?? (await qateraRoute(name, arg, q, api)) ?? (await globalRoute(name, arg, q, api)) ?? (await estateRoute(name, arg, q, api)) ?? (await sitesRoute(name, arg, q, api));
   if (inShop) return inShop.html.includes('<!--signin-->') ? { ...inShop, html: inShop.html.replace('<!--signin-->', await signIn(api)) } : inShop;
   switch (name) {
@@ -1120,9 +1135,10 @@ export async function render(path, q, api) {
     case 'verify':  return { html: await verify(api), tab: 'me' };
     case 'admin': {                                         // for anyone else there is no such page
       const m = await api.me();
-      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=84ba8b5f84')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
+      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=c65565385f')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
     }
-    case 'credits': return { html: (await import('./credits.js?v=84ba8b5f84')).creditsScreen(), tab: 'home' };
+    case 'credits': return { html: (await import('./credits.js?v=c65565385f')).creditsScreen(), tab: 'home' };
+    case 'tg':      return { html: tgScreen(arg, q) ?? notFound(), tab: 'home' };      // the forms the Telegram bot opens (jobs.js)
     case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };
   }

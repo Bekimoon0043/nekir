@@ -1,0 +1,104 @@
+/* Craft round (2026-12-22). From research into how current marketplace and product sites behave, and the published
+   animation standards behind them (Emil Kowalski's rules, Rauno Freiberg's interaction details, Baymard's 2026 mobile
+   commerce benchmark, eBay's loading rules). Everything here keeps to the house rules: transform and opacity, no fades
+   into the page, no glows added, all movement off for people who ask for less. Recorded in docs/design-system.md, 5b. */
+
+/* ---------- a listing card: the title is the link, stretched over the card; the heart is a real button on the photo ---------- */
+.card.listing { position:relative; cursor:pointer; }
+.card-link { color:inherit; text-decoration:none; }
+.card-link::after { content:""; position:absolute; inset:0; z-index:1; border-radius:inherit; }
+.card-link:focus-visible { outline:none; }
+.card.listing:has(.card-link:focus-visible) { outline:3px solid var(--focus); outline-offset:2px; }
+
+.card-fav { position:absolute; z-index:2; top:8px; right:8px; display:grid; place-items:center; width:34px; height:34px; padding:0; border:0; border-radius:50%; background:var(--surface); color:var(--text); box-shadow:0 1px 4px rgb(0 0 0 / .22); cursor:pointer; }
+.card-fav::after { content:""; position:absolute; inset:-5px; border-radius:50%; }      /* a 44px place for the finger */
+.card-fav svg.i { width:18px; height:18px; }
+.card-fav.on { color:var(--accent-text); } .card-fav.on svg.i { fill:currentColor; }
+.card-fav.pop::before { left:50%; margin-left:-11px; }
+[data-view="list"] .post-list .card-fav { top:6px; right:6px; box-shadow:none; background:var(--surface-2); }
+[data-view="list"] .post-list .listing:has(.card-fav) .head { padding-inline-end:38px; }
+@media (prefers-reduced-motion:no-preference) {
+  .card-fav { transition:transform .16s var(--out, ease-out), color .2s ease; }
+  .card-fav:active { transform:scale(.9); }
+  @media (hover:hover) and (pointer:fine) { .card-fav:hover { transform:scale(1.08); } .card-fav:hover:active { transform:scale(.94); } }
+}
+
+/* ---------- the line under the home tabs slides to the chosen one (motion.js places .tab-ink) ---------- */
+.tab-ink { position:absolute; left:0; bottom:0; width:var(--w, 0); height:3px; border-radius:4px; background:var(--accent-text); transform:translateX(var(--x, 0)); pointer-events:none; }
+.browse-switch.inked button::after { display:none; }
+/* ---------- under a mouse, a soft pill follows the pointer along the header links ---------- */
+.nk-links { position:relative; }
+.nav-pill { position:absolute; z-index:0; left:0; top:50%; width:var(--w, 0); height:36px; margin-top:-18px; border-radius:10px; background:var(--surface-2); opacity:0; transform:translateX(var(--x, 0)); pointer-events:none; }
+.nk-links > :is(a, details) { z-index:1; }
+.nk-links.pilled .nav-pill { opacity:1; }
+.nk-links:has(.nav-pill) > a:hover:not([aria-current])::after { transform:scaleX(0); }
+@media (prefers-reduced-motion:no-preference) {
+  /* something already on screen that moves to a new place: ease-in-out, a quarter of a second */
+  .tab-ink.live { transition:transform .26s cubic-bezier(.65, 0, .35, 1), width .26s cubic-bezier(.65, 0, .35, 1); }
+  .nav-pill { transition:opacity .15s ease; }
+  .nk-links.pilled .nav-pill.live { transition:transform .2s var(--out, ease-out), width .2s var(--out, ease-out), opacity .15s ease; }
+}
+
+/* ---------- product pages are quick; the long, springy arrivals stay on the home page ----------
+   A grid someone browses many times a day should not make them wait for it: cards arrive in under a third of a
+   second, 40ms apart, with no overshoot, and the photo no longer opens out of a frame there. */
+@media (prefers-reduced-motion:no-preference) {
+  body:not([data-route="home"]) .rv:is(.listing, .pcard, .door, .freq-tile) { transform:translateY(12px); }
+  body:not([data-route="home"]) .rv.in:is(.listing, .pcard, .door, .freq-tile) { transform:none; transition:opacity .22s ease, transform .3s var(--out); transition-delay:calc(var(--n, 0) * 40ms); }
+  body:not([data-route="home"]) .rv:is(.listing, .pcard, .door) :is(.pic, .ptile, .post-pic) img { clip-path:none; transform:none; }
+  body:not([data-route="home"]) .rv.in:is(.listing, .pcard, .door) :is(.pic, .ptile, .post-pic) img { transition:opacity .3s ease; transition-delay:0s; }
+  :is(.btn, .chip-btn, .tab, .padd, .stepper button):active { transition-duration:.12s; }
+}
+
+/* ---------- the first load: the shape of the page that is coming, not a spinner ----------
+   Nothing shows for the first third of a second (a quick load needs no loading state at all). */
+#view > .loading.sk { display:block; width:100%; max-width:none; padding:0; color:inherit; visibility:hidden; animation:sk-show 0s linear .35s forwards; }
+.loading.sk > div { width:100%; max-width:none; margin:0; }
+@keyframes sk-show { to { visibility:visible; } }
+.sk-say { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.sk :is(.sk-band, .sk-hero, .sk-title, .sk-tiles i, .sk-card i, .sk-card b) { display:block; border-radius:var(--radius); background:color-mix(in srgb, var(--line) 60%, var(--bg)); }
+.sk-band { height:86px; margin-top:20px; } .sk-hero { height:clamp(240px, 26vw, 330px); margin-top:20px; }
+.sk-title { height:122px; margin-top:20px; }
+.sk-tiles { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:16px; margin-top:20px; } .sk-tiles i { height:104px; }
+.sk-grid { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:14px; margin-top:44px; }
+.sk-card i { aspect-ratio:4 / 3; } .sk-card b { height:14px; margin-top:12px; border-radius:6px; } .sk-card b + b { width:55%; height:18px; }
+html[data-first="home"] .sk-title, html:not([data-first="home"]) .sk :is(.sk-band, .sk-hero, .sk-tiles) { display:none; }
+html:not([data-first="home"]) .sk-grid { margin-top:28px; }
+@media (max-width:959px) {
+  .sk-band { height:118px; margin-top:12px; } .sk-hero { height:300px; margin-top:12px; } .sk-title { height:84px; margin-top:12px; }
+  .sk-tiles { grid-template-columns:repeat(3, minmax(0, 1fr)); gap:10px; margin-top:12px; } .sk-tiles i { height:74px; } .sk-tiles i:nth-child(n+4) { display:none; }
+  .sk-grid { grid-template-columns:repeat(2, minmax(0, 1fr)); gap:10px; margin-top:28px; } .sk-card:nth-child(n+5) { display:none; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .sk :is(.sk-band, .sk-hero, .sk-title, .sk-tiles i, .sk-card i, .sk-card b) { background-image:linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--surface) 75%, transparent) 50%, transparent 70%); background-size:250% 100%; animation:shimmer 1.4s linear infinite; }
+}
+
+/* ---------- a photo opens to the whole screen, where it can be pinched or clicked larger ---------- */
+.gallery img, .item-pic img.ptile.large { cursor:zoom-in; }
+.zoom { width:100vw; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; background:#0e0d0b; color:#fbf3e2; overflow:hidden; }
+.zoom::backdrop { background:#0e0d0b; }
+.zoom-strip { display:flex; width:100%; height:100%; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior:contain; }
+.zoom-strip figure { flex:0 0 100%; display:grid; place-items:center; margin:0; overflow:auto; scroll-snap-align:center; scroll-snap-stop:always; }
+.zoom-strip img { display:block; max-width:100vw; max-height:100dvh; object-fit:contain; cursor:zoom-in; }
+.zoom-strip figure.big { place-items:start; } .zoom-strip figure.big img { max-width:none; max-height:none; cursor:zoom-out; }
+.zoom-strip img.fits { cursor:default; }
+.zoom-bar { position:absolute; inset:0 0 auto; display:flex; align-items:center; justify-content:space-between; padding:12px 14px; pointer-events:none; }
+.zoom-bar > * { pointer-events:auto; }
+.zoom-n { padding:4px 12px; border-radius:999px; background:rgb(20 16 10 / .72); font-size:14px; font-weight:600; font-variant-numeric:tabular-nums; }
+.zoom-x, .zoom-go { display:grid; place-items:center; width:44px; height:44px; padding:0; border:0; border-radius:50%; background:rgb(58 54 48 / .86); color:inherit; cursor:pointer; }
+.zoom-x { margin-left:auto; font-size:26px; line-height:1; }
+.zoom-x svg, .zoom-go svg { width:20px; height:20px; }
+.zoom-go { position:absolute; top:50%; margin-top:-22px; } .zoom-go.prev { left:14px; } .zoom-go.next { right:14px; } .zoom-go.prev svg { transform:rotate(180deg); }
+.zoom-go[hidden] { display:none; }
+@media (hover:none) { .zoom-go { display:none; } }
+.zoom :is(.zoom-x, .zoom-go):focus-visible { outline:3px solid #fbf3e2; outline-offset:2px; }
+@media (prefers-reduced-motion:no-preference) {
+  .zoom[open] { animation:zoom-in .2s var(--out, ease-out); } @keyframes zoom-in { from { opacity:0; transform:scale(.97); } }
+  .zoom-strip.smooth { scroll-behavior:smooth; }
+}
+
+/* ---------- the search page before anything is typed: recent searches and popular sections, not an empty page ---------- */
+.search-start { display:grid; gap:22px; margin-top:6px; }
+.search-start h3 { margin:0 0 10px; font-size:var(--t-sm, 14px); font-weight:650; color:var(--muted); }
+.search-start .pills { display:flex; flex-wrap:wrap; gap:8px; }
+.search-start .finder-cats { grid-template-columns:repeat(auto-fill, minmax(112px, 1fr)); max-width:980px; }

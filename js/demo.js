@@ -1,15 +1,15 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=84ba8b5f84';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=84ba8b5f84';
-import { applyFilters } from './filters.js?v=84ba8b5f84';
-import { extendDemo } from './learn-demo.js?v=84ba8b5f84';
-import { extendShopDemo } from './shop-demo.js?v=84ba8b5f84';
-import { extendAdminDemo } from './admin-demo.js?v=84ba8b5f84';
-import { extendQateraDemo } from './qatera-demo.js?v=84ba8b5f84';
-import { extendGlobalDemo } from './global-demo.js?v=84ba8b5f84';
-import { extendEstateDemo } from './estate-demo.js?v=84ba8b5f84';
-import { extendSitesDemo } from './sites-demo.js?v=84ba8b5f84';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=c65565385f';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=c65565385f';
+import { applyFilters } from './filters.js?v=c65565385f';
+import { extendDemo } from './learn-demo.js?v=c65565385f';
+import { extendShopDemo } from './shop-demo.js?v=c65565385f';
+import { extendAdminDemo } from './admin-demo.js?v=c65565385f';
+import { extendQateraDemo } from './qatera-demo.js?v=c65565385f';
+import { extendGlobalDemo } from './global-demo.js?v=c65565385f';
+import { extendEstateDemo } from './estate-demo.js?v=c65565385f';
+import { extendSitesDemo } from './sites-demo.js?v=c65565385f';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -485,6 +485,7 @@ export const demo = {
 
   // ---- favourites and closing (Jiji-style) ----
   async favorites() { return this.listPosts({ ids: [...favorites()] }); },
+  async favoriteIds() { return ME?.id ? [...favorites()] : []; },      // only the ids: the hearts on the cards
   async toggleFavorite(pid) { const f = favorites(); if (f.delete(pid)) return false; f.add(pid); return true; },
   async markClosed(pid, reason) {
     const p = posts.find(x => x.id === pid);
@@ -651,6 +652,7 @@ demo.restore = w => {
   Object.assign(vers, w.vers);
   for (const [k, v] of Object.entries(w.vers ?? {})) { const p = person(k); if (p && v.changed) { p.level = v.status === 'approved' ? v.level : null; p.parish = v.parish ?? p.parish; } }
   for (const p of [...(w.posts ?? [])].reverse()) if (person(p.author) && catBySlug[p.category] && !posts.some(x => x.id === p.id)) posts.unshift({ ...p, author: person(p.author) });
+  demo.adminRestoreEdits?.(w.admin);                      // an admin's edits, before the titles below are matched
   for (const c of w.touched ?? []) { const p = posts.find(x => x.id === c.id && x.title === c.title); if (p) { p.status = c.status; p.quantity = c.quantity; p.review_note = c.review_note ?? null; } }
   const th = w.threads.map(h => { const p = posts.find(x => x.id === h.post && x.title === h.title), who = person(h.responder); return p && who && { id: h.id, post: p, author: p.author, responder: who, last_at: h.last_at }; }).filter(Boolean);
   threads.push(...th.filter(h => !threads.some(x => x.id === h.id)));

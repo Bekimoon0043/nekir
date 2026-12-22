@@ -1,5 +1,5 @@
 // Words for Websites by Nekir: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=84ba8b5f84';
+import { getLang } from './i18n.js?v=c65565385f';
 const S = {
   name: ['ነኪር ድረ-ገጽ', 'Websites by Nekir'], back: ['ነኪር ድረ-ገጽ', 'Websites by Nekir'],
   title: ['ለንግድዎ ወይም ለደብርዎ ድረ-ገጽ እንሥራልዎ', 'We build the website for your business or parish'],

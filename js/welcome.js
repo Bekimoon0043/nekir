@@ -1,7 +1,8 @@
-import { DOORS } from './categories.js?v=84ba8b5f84';
-import { pick, esc } from './i18n.js?v=84ba8b5f84';
-import { icon } from './icons.js?v=84ba8b5f84';
-import { getLang, t } from './i18n.js?v=84ba8b5f84';
+import { DOORS } from './categories.js?v=c65565385f';
+import { pick, esc } from './i18n.js?v=c65565385f';
+import { icon } from './icons.js?v=c65565385f';
+import { getLang, t } from './i18n.js?v=c65565385f';
+import { isOpen } from './site.js?v=c65565385f';
 
 function destinations() {
   const en = getLang() === 'en';
@@ -9,7 +10,7 @@ function destinations() {
     ['door/market','marketNav','bag',en ? 'Shop now' : 'ይግዙ'],
     ['shops','shopsTitle','shop',en ? 'Browse shops' : 'ያስሱ'],
     ['door/work','workNav','work',en ? 'Find jobs' : 'ሥራ ያግኙ'],
-    ['go','ridesNav','car',globalThis.NEKIR_CONFIG?.rides === true ? (en ? 'Ride &amp; send' : 'በደህና ይጓዙ') : t('soonTag')],
+    ['go','ridesNav','car',isOpen('rides') ? (en ? 'Ride &amp; send' : 'በደህና ይጓዙ') : t('soonTag')],
     ['map','qMap','pin',en ? 'Discover' : 'ይፈልጉ'],
     ['qatera','qateraNav','truck',en ? 'Send goods' : 'ዕቃ ይላኩ']
   ];
@@ -51,9 +52,9 @@ export function welcome(city = '') {
   return `<section class="bazaar">
       <div class="landscape"></div>
       <div class="intro">
-        <div class="eyebrow">${icon('shield')}${en ? 'Verified with Nekir' : 'በNekir የተረጋገጠ'}</div>
+        <div class="eyebrow">${icon('shield')}${esc(t('trust1'))}</div>
         <h1 lang="am">${accent(t('heroTitle'))}</h1>
-        <p>${en ? 'Buy, sell and find work across Ethiopia.' : 'እቃ፣ ሥራ እና ሱቅ በአንድ ቦታ።'}</p>
+        <p>${esc(t('heroLine'))}</p>
         <form class="find-box" role="search" data-form="search">
           ${icon('search')}<input type="search" name="q" required maxlength="80" aria-label="${t('search')}" placeholder="${en ? 'Search Nekir…' : 'ምን ይፈልጋሉ?'}">
           <label class="region-wrap">${icon('pin')}<select class="region" data-region aria-label="${esc(t('region'))}"><option value="">${esc(t('allEthiopia'))}</option>${REGIONS.map(([v, am]) => `<option value="${esc(v)}" ${v === city ? 'selected' : ''}>${esc(en ? v : am)}</option>`).join('')}</select></label>

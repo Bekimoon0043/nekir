@@ -119,13 +119,52 @@ export function startMotion() {
   // the light on a section tile follows the pointer
   doc.addEventListener('pointermove', e => { const d = e.pointerType === 'mouse' && e.target.closest?.('.door'); if (!d) return; const r = d.getBoundingClientRect(); d.style.setProperty('--mx', `${e.clientX - r.left}px`); d.style.setProperty('--my', `${e.clientY - r.top}px`); }, { passive: true });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-  startHands();
+  // the home tabs: main.js marks the chosen tab in its own click handler, so the line moves on the next frame
+  doc.addEventListener('click', e => { const b = e.target.closest?.('.browse-switch button'); if (b) requestAnimationFrame(() => ink(b.parentElement)); });
+  startHands(); startPill();
+}
+
+// ---------- one line, one pill (2026-12-22) ----------
+// The line under the home tabs is a single mark that slides to the chosen tab, instead of one line going out and
+// another coming in. Without this script each tab keeps its own line (welcome.css).
+let inkWatch = null;
+function ink(bar, live = true) {
+  const on = bar.querySelector('button[aria-pressed="true"]');
+  if (!on) return;
+  let line = bar.querySelector('.tab-ink');
+  if (!line) { line = doc.createElement('i'); line.className = 'tab-ink'; line.setAttribute('aria-hidden', 'true'); bar.append(line); bar.classList.add('inked'); }
+  line.classList.toggle('live', live);
+  line.style.setProperty('--x', `${on.offsetLeft}px`); line.style.setProperty('--w', `${on.offsetWidth}px`);
+}
+export function inkTabs(view) {
+  inkWatch?.disconnect(); inkWatch = null;
+  const bar = view.querySelector('.browse-switch');
+  if (!bar) return;
+  ink(bar, false);
+  if (globalThis.ResizeObserver) { inkWatch = new ResizeObserver(() => ink(bar, false)); $$('button', bar).forEach(b => inkWatch.observe(b)); }      // fonts arriving, the window changing
+}
+// Under a mouse, a soft pill sits behind the header link the pointer is on. It appears in place and only slides
+// when the pointer goes from one link to the next; it leaves when the pointer leaves the row.
+function startPill() {
+  if (!globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
+  let hot = null;
+  doc.addEventListener('pointerover', e => {
+    const links = e.target.closest?.('.nk-links'), item = links && e.target.closest('.nk-links > a, .nk-links > details > summary');
+    if (!item) { if (hot && !links) { hot.classList.remove('pilled'); hot = null; } return; }
+    let pill = links.querySelector('.nav-pill');
+    if (!pill) { pill = doc.createElement('i'); pill.className = 'nav-pill'; pill.setAttribute('aria-hidden', 'true'); links.prepend(pill); }
+    pill.classList.toggle('live', links.classList.contains('pilled'));
+    const r = item.getBoundingClientRect(), p = links.getBoundingClientRect(), pad = 10;
+    pill.style.setProperty('--x', `${(r.left - p.left - pad).toFixed(1)}px`); pill.style.setProperty('--w', `${(r.width + pad * 2).toFixed(1)}px`);
+    links.classList.add('pilled'); hot = links;
+  }, { passive: true });
+  doc.documentElement.addEventListener('pointerleave', () => { hot?.classList.remove('pilled'); hot = null; });
 }
 
 // ---------- under a mouse (2026-12-21) ----------
 // Cards lean a little toward the pointer, and the main buttons are drawn a few pixels toward it, then spring back.
 // Mouse only: a finger has no hover, and on touch the cards keep their press feedback instead.
-const TILT = '#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg';
+const TILT = '#view .card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg';
 const MAGNET = '#masthead .nk-pill, .intro button[type="submit"], .tc-link, .open-shop .btn.primary, .promo .btn.primary, .qt-band .btn';
 function startHands() {
   if (!globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;

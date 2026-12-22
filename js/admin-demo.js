@@ -1,6 +1,7 @@
 // Demo version of the admin functions. Same rules as supabase/migrations/0015_admin.sql, in simplified form.
 // What an admin decides here changes the sample data in this browser only.
-import { PARISHES } from './categories.js?v=84ba8b5f84';
+import { PARISHES, catBySlug } from './categories.js?v=c65565385f';
+import { cleanSite, blankSite } from './site.js?v=c65565385f';
 
 const REASONS = ['scam', 'fake', 'forbidden', 'rude', 'other'];
 const RANGE = { protected_fee_pct: [0, 20], protected_limit_etb: [0, 1e7], auto_release_days: [1, 30] };
@@ -11,7 +12,7 @@ export function extendAdminDemo(demo, h) {
   const find = pid => all().find(p => p.id === pid) ?? fail('person not found');
   const iso = () => new Date().toISOString();
   const clean = s => String(s ?? '').trim();
-  const S = { reports: [], log: [] };
+  const S = { reports: [], log: [], site: blankSite(), notices: [], edits: {}, deleted: [], names: {} };
   const changed = () => demo.changed?.();
 
   const signedIn = () => { if (!h.ME.id || h.ME.id === 'u-guest') fail('sign in first'); };
@@ -56,7 +57,7 @@ export function extendAdminDemo(demo, h) {
       deals: deals.filter(d => d.payer === p || d.provider === p).length + (p.deals ?? 0),
       reports: S.reports.filter(r => r.person_id === p.id && r.status !== 'dismissed').length };
   };
-  const postRow = p => ({ id: p.id, title: p.title, body: p.body, category: p.category, direction: p.direction, price_min: p.price_min, unit: p.unit, status: p.status,
+  const postRow = p => ({ id: p.id, title: p.title, body: p.body, category: p.category, city: p.city ?? null, boosted: !!p.boosted, direction: p.direction, price_min: p.price_min, unit: p.unit, status: p.status,
     review_note: p.review_note ?? null, photos: p.photos, created_at: p.created_at, reports: S.reports.filter(r => r.post_id === p.id && r.status === 'open').length,
     author: { id: p.author.id, name: p.author.name, level: badge(p.author), blocked: !!p.author.blocked } });
   const nameOf = pid => all().find(p => p.id === pid)?.name ?? '';
@@ -248,6 +249,86 @@ export function extendAdminDemo(demo, h) {
       return p.id;
     },
 
+    // ---------- the whole site (site.js): anyone reads it, an admin changes it ----------
+    async siteSettings() { return JSON.parse(JSON.stringify(S.site)); },
+    async adminSaveSite(part) {
+      admin();
+      const keys = Object.keys(part ?? {}).filter(k => ['banner', 'closed', 'rides', 'words', 'cats'].includes(k));
+      if (!keys.length) fail('nothing to save');
+      S.site = cleanSite({ ...S.site, ...part });
+      for (const k of keys) note('site.save', k, { key: 'site.' + k });
+      return JSON.parse(JSON.stringify(S.site));
+    },
+
+    // ---------- any post: change it, show it first, or remove it for good ----------
+    async adminEditPost(pid, o) {
+      admin();
+      const p = posts.find(x => x.id === pid) ?? fail('post not found'), e = S.edits[pid] ??= {};
+      const title = clean(o.title), price = o.price_min === '' || o.price_min == null ? null : Number(o.price_min);
+      if (title.length < 3 || title.length > 120) fail('the title needs 3 to 120 letters');
+      if (!catBySlug[o.category]) fail('choose a category');
+      if (price != null && !(price >= 0 && price <= 1e9)) fail('the price is not valid');
+      Object.assign(p, { title, body: clean(o.body).slice(0, 4000), price_min: price, category: o.category, city: clean(o.city).slice(0, 60) || p.city });
+      Object.assign(e, { title: p.title, body: p.body, price_min: p.price_min, category: p.category, city: p.city });
+      note('post.edit', p.title);
+    },
+    async adminFeaturePost(pid, on) {
+      admin();
+      const p = posts.find(x => x.id === pid) ?? fail('post not found');
+      p.boosted = !!on; (S.edits[pid] ??= {}).boosted = !!on;
+      note(on ? 'post.feature' : 'post.unfeature', p.title);
+    },
+    async adminDeletePost(pid) {
+      admin();
+      const i = posts.findIndex(x => x.id === pid);
+      if (i < 0) fail('post not found');
+      if (deals.some(d => d.post === posts[i])) fail('this post has a deal: take it down instead');      // a deal is someone's record
+      const [p] = posts.splice(i, 1);
+      if (!S.deleted.includes(pid)) S.deleted.push(pid);
+      delete S.edits[pid];
+      note('post.delete', p.title);
+    },
+
+    // ---------- a person's name ----------
+    async adminEditPerson(pid, o) {
+      admin();
+      const p = find(pid), name = clean(o.name);
+      if (name.length < 2 || name.length > 60) fail('the name needs 2 to 60 letters');
+      if (name !== p.name) { const was = p.name; p.name = name; S.names[pid] = name; note('person.rename', name, { reason: was }); }
+    },
+
+    // ---------- notices from Nekir: to everyone, a group, or one person; shown in the inbox ----------
+    async adminNotice(o) {
+      admin();
+      const am = clean(o.am).slice(0, 500), en = clean(o.en).slice(0, 500), to = clean(o.to);
+      if (!am && !en) fail('write the notice');
+      if (!['all', 'sellers', 'unverified', 'admins'].includes(to)) find(to);
+      const n = { id: id('nt'), to, am, en, by: h.ME.name, created_at: iso() };
+      S.notices.unshift(n); S.notices.length = Math.min(S.notices.length, 100);
+      note('notice.send', ['all', 'sellers', 'unverified', 'admins'].includes(to) ? to : nameOf(to), { key: 'notice' });
+      return n.id;
+    },
+    async adminNotices() { admin(); return S.notices.map(n => ({ ...n, to_name: ['all', 'sellers', 'unverified', 'admins'].includes(n.to) ? null : nameOf(n.to) })); },
+    async adminDeleteNotice(nid) { admin(); const i = S.notices.findIndex(n => n.id === nid); if (i < 0) fail('notice not found'); S.notices.splice(i, 1); changed(); },
+    async myNotices() {
+      const me = h.ME;
+      if (!me?.id || me.id === 'u-guest') return [];
+      const lvl = badge(me), fits = n => n.to === 'all' || n.to === me.id || (n.to === 'sellers' && ['seller', 'organisation'].includes(lvl)) || (n.to === 'unverified' && !lvl) || (n.to === 'admins' && me.admin);
+      return S.notices.filter(fits).slice(0, 10);
+    },
+
+    // ---------- everything at once ----------
+    async adminExport() { admin(); return { exported_at: iso(), by: h.ME.name, ...JSON.parse(JSON.stringify(demo.dump())) }; },
+    async adminReset() { admin(); demo.forgetWorld?.(); demo.changed = () => {}; return true; },
+
+    // edits to sample posts and names are kept here and laid back on after the posts are back (demo.restore)
+    adminRestoreEdits(w) {
+      if (!w) return;
+      for (const pid of w.deleted ?? []) { const i = posts.findIndex(x => x.id === pid); if (i >= 0) posts.splice(i, 1); }
+      for (const [pid, e] of Object.entries(w.edits ?? {})) { const p = posts.find(x => x.id === pid); if (p && (!e.category || catBySlug[e.category])) Object.assign(p, e); }
+      for (const [pid, name] of Object.entries(w.names ?? {})) { const p = all().find(x => x.id === pid); if (p) p.name = name; }
+    },
+
     // ---------- kept between visits (demo.dump / demo.restore) ----------
     startRules: o => Object.assign(rules, o),          // the app starts with posts waiting for an admin, like the database
     adminDump: () => ({ ...S, rules: { ...rules }, parishes: PARISHES.map(({ id: i, am, en, city, active, added }) => ({ id: i, am, en, city, active, added })),
@@ -255,6 +336,7 @@ export function extendAdminDemo(demo, h) {
     adminRestore(w) {
       if (!w || !Array.isArray(w.reports) || !Array.isArray(w.log)) return;
       S.reports = w.reports; S.log = w.log; Object.assign(rules, w.rules);
+      S.site = cleanSite(w.site); S.notices = Array.isArray(w.notices) ? w.notices : []; S.edits = w.edits ?? {}; S.deleted = w.deleted ?? []; S.names = w.names ?? {};
       for (const x of w.parishes ?? []) { const p = PARISHES.find(y => y.id === x.id); if (p) p.active = x.active; else if (x.added) PARISHES.push(x); }
       for (const x of w.people ?? []) {
         const p = all().find(y => y.id === x.id);
