@@ -81,11 +81,16 @@
   /* progress bars fill from empty when they are drawn */
   .qt-bar i { transform-origin: left; animation: bar-in 1.1s var(--out) backwards; }
   @keyframes bar-in { from { transform: scaleX(0); } }
+  .qt-bar i { transition: width .3s ease; }
+
+  /* something happening now (a truck on the road, people gathering, a building going up) pulses softly, as in the owner's sample page */
+  .live-dot { animation: live 2s cubic-bezier(.4, 0, .6, 1) infinite; }
+  @keyframes live { 50% { opacity: .35; } }
 
   @media (hover: hover) and (pointer: fine) {
     /* the card leans toward the mouse (motion.js sets --rx/--ry), and its photo drifts the other way */
-    :is(#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view .es-card, #view .ws-pkg).tilting { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-4px); transition: transform .12s linear, box-shadow .3s ease, border-color .2s ease; }
-    :is(#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view .es-card, #view .ws-pkg) { transition: transform .6s var(--spring), box-shadow .3s ease, border-color .2s ease; }
+    :is(#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg).tilting { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(-2px); transition: transform .12s linear, box-shadow .3s ease, border-color .2s ease; }
+    :is(#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg) { transition: transform .6s var(--spring), box-shadow .3s ease, border-color .2s ease; }
     .tilting :is(.pic, .ptile, .post-pic) img { transform: scale(1.06) translate(var(--dx, 0px), var(--dy, 0px)); transition: transform .2s linear; }
     /* the main buttons are drawn toward the mouse and spring back when it leaves */
     :is(#masthead .nk-pill, .intro button[type="submit"], .tc-link, .open-shop .btn.primary, .promo .btn.primary, .qt-band .btn) { transform: translate(var(--tx, 0px), var(--ty, 0px)); transition: transform .5s var(--spring), background-color .2s, color .2s, border-color .2s; }

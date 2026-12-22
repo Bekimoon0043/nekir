@@ -1,14 +1,14 @@
 // Global Sales by Nekir screens: the landing page, asking, one request with its offers and chat, the bid board and
 // the admin's desk. The rules are in global-core.js. Screens return HTML strings like views.js; all user text goes through esc().
 // The layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); gl- ones are in css/global.css.
-import { esc, birr, when, getLang } from './i18n.js?v=5f5b4ff21c';
-import { icon, MARK } from './icons.js?v=5f5b4ff21c';
-import { emptyIcon } from './pics.js?v=5f5b4ff21c';
-import { toEthiopian, formatEth } from './calendar.js?v=5f5b4ff21c';
-import { G, sayGError } from './global-text.js?v=5f5b4ff21c';
-import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=5f5b4ff21c';
-import { CITIES, cityName } from './qatera-core.js?v=5f5b4ff21c';
-import { note } from './taste.js?v=5f5b4ff21c';
+import { esc, birr, when, getLang } from './i18n.js?v=d502d5f605';
+import { icon, MARK } from './icons.js?v=d502d5f605';
+import { emptyIcon } from './pics.js?v=d502d5f605';
+import { toEthiopian, formatEth } from './calendar.js?v=d502d5f605';
+import { G, sayGError } from './global-text.js?v=d502d5f605';
+import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=d502d5f605';
+import { CITIES, cityName } from './qatera-core.js?v=d502d5f605';
+import { note } from './taste.js?v=d502d5f605';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());
@@ -17,7 +17,7 @@ const ethDay = iso => { const e = toEthiopian(new Date(iso)); return formatEth(e
 const back = (href = '#/global', label = G('back')) => `<a class="small muted" href="${href}">← ${esc(label)}</a>`;
 const empty = (msg, ic = 'globe', extra = '') => `<div class="empty">${emptyIcon(ic)}<p>${esc(msg)}</p>${extra}</div>`;
 const signInFirst = `<div class="stack">${'<!--signin-->'}</div>`;
-const badge = s => `<span class="badge ${s === 'delivered' ? 'ok' : s === 'cancelled' ? 'danger' : s === 'arrived' ? 'request' : 'warn'}">${esc(G('st_' + s))}</span>`;
+const badge = s => `<span class="badge ${s === 'delivered' ? 'ok' : s === 'cancelled' ? 'danger' : s === 'arrived' ? 'request' : 'warn'}">${s === 'shipped' ? '<i class="live-dot" aria-hidden="true"></i>' : ''}${esc(G('st_' + s))}</span>`;
 const offerBadge = s => (s === 'live' ? '' : `<span class="badge ${s === 'accepted' ? 'ok' : ''}">${esc(G('o_' + s))}</span>`);
 const select = (name, list, chosen, label = v => v) => `<select name="${name}" required><option value="">${esc(G('choose'))}</option>${list.map(v => `<option value="${esc(v)}" ${v === chosen ? 'selected' : ''}>${esc(label(v))}</option>`).join('')}</select>`;
 const progress = status => { const at = STEPS.indexOf(status); return status === 'cancelled' ? '' : `<ol class="qt-steps gl-steps" aria-label="${esc(G('journey'))}">${STEPS.map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"><span>${i < at ? icon('check') : i + 1}</span><small>${esc(G('st_' + s))}</small></li>`).join('')}</ol>`; };

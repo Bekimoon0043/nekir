@@ -1,18 +1,19 @@
 // Nekir Qatera screens: the landing page with a price estimate, booking, tracking, becoming an agent and the agent's desk.
 // The rules are in qatera-core.js. Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, getLang } from './i18n.js?v=5f5b4ff21c';
-import { icon } from './icons.js?v=5f5b4ff21c';
-import { emptyIcon } from './pics.js?v=5f5b4ff21c';
-import { toEthiopian, formatEth } from './calendar.js?v=5f5b4ff21c';
-import { Q, sayQError } from './qatera-text.js?v=5f5b4ff21c';
-import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=5f5b4ff21c';
+import { esc, birr, when, getLang } from './i18n.js?v=d502d5f605';
+import { icon } from './icons.js?v=d502d5f605';
+import { emptyIcon } from './pics.js?v=d502d5f605';
+import { toEthiopian, formatEth } from './calendar.js?v=d502d5f605';
+import { Q, sayQError } from './qatera-text.js?v=d502d5f605';
+import { rideBar } from './bento.js?v=d502d5f605';
+import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=d502d5f605';
 
 const cn = name => cityName(name, getLang());
 const ethDay = iso => { const e = toEthiopian(new Date(iso)); return formatEth(e, e.wd, getLang()); };
 const back = (href = '#/qatera', label = Q('back')) => `<a class="small muted" href="${href}">← ${esc(label)}</a>`;
 const empty = (msg, ic = 'truck', extra = '') => `<div class="empty">${emptyIcon(ic)}<p>${esc(msg)}</p>${extra}</div>`;
 const signInFirst = `<div class="stack">${'<!--signin-->'}</div>`;
-const badge = s => `<span class="badge ${s === 'delivered' ? 'ok' : s === 'cancelled' ? 'danger' : s === 'arrived' ? 'request' : 'warn'}">${esc(Q('st_' + s))}</span>`;
+const badge = s => `<span class="badge ${s === 'delivered' ? 'ok' : s === 'cancelled' ? 'danger' : s === 'arrived' ? 'request' : 'warn'}">${s === 'moving' ? '<i class="live-dot" aria-hidden="true"></i>' : ''}${esc(Q('st_' + s))}</span>`;
 const route = (a, b) => `<span class="qt-route"><b>${esc(cn(a))}</b>${icon('arrow')}<b>${esc(cn(b))}</b></span>`;
 const days = d => `${d[0]}–${d[1]} ${Q('days')}`;
 const kgText = n => `${Number(n).toLocaleString('en')} ${getLang() === 'en' ? 'kg' : 'ኪ.ግ'}`;
@@ -31,7 +32,7 @@ const sums = (q, p) => `<dl class="sums"><dt>${esc(Q('freight'))} · ${esc(kgTex
 const mineCard = p => `<a class="card post qt-mine" href="#/qatera/p?id=${esc(p.id)}"><div class="row between"><span class="title grow">${esc(p.what)}</span>${badge(p.status)}</div>
   <div class="small">${route(p.from_city, p.to_city)}</div><div class="small muted">${esc(p.code)} · ${esc(kgText(p.kg_final ?? p.kg))} · ${esc(birr(p.quote.total))} · ${esc(when(p.created_at))}</div></a>`;
 const truckRow = d => `<div class="card flat qt-truck"><div class="row between"><span class="grow">${route(d.from_city, d.to_city)}</span><span class="badge ${d.status === 'moving' ? 'ok' : 'warn'}">${esc(Q(d.status === 'moving' ? 'onRoad' : 'loading'))}</span></div>
-  <div class="qt-bar" role="img" aria-label="${d.pct}% ${esc(Q('full'))}"><i style="width:${Number(d.pct)}%"></i></div><div class="small muted">${d.pct}% ${esc(Q('full'))}${d.status === 'loading' ? ` · ${esc(Q('leaves'))} ${esc(ethDay(d.leaves_at))}` : ''}</div></div>`;
+  ${rideBar(d.pct, `${d.pct}% ${Q('full')}`, d.status === 'moving')}<div class="small muted">${d.pct}% ${esc(Q('full'))}${d.status === 'loading' ? ` · ${esc(Q('leaves'))} ${esc(ethDay(d.leaves_at))}` : ''}</div></div>`;
 
 // One line for the home page.
 export const qateraBand = () => `<section class="qt-band"><img src="icons/truck-144.webp" alt="" width="72" height="72" loading="lazy" decoding="async"><div class="grow"><h2>${esc(Q('name'))}</h2><p>${esc(Q('homeLine'))}</p></div>

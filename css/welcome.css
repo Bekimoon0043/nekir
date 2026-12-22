@@ -413,3 +413,14 @@ html:lang(am) #view :is(p,.lead,.post-body) { line-height:1.7; }
 }
 /* footer always open (owner, 2026-12-22): the "More about Nekir" fold is gone, so the footer gets back its top space */
 .home .foot { padding-top:36px; }
+
+/* Cards from the owner's sample page (2026-12-22): under the mouse a card's edge turns honey and it gets a soft honey glow
+   (the lean itself is in motion.css); a dot marks what is happening now; progress bars are filled with a honey gradient. */
+@media (hover:hover) and (pointer:fine) {
+  :is(#view a.card.listing,#view .pcard,#view .door,#view .freq-tile,#view a.card.post,#view .ws-pkg):hover {
+    border-color:color-mix(in srgb,var(--honey) 70%,transparent);
+    box-shadow:0 20px 40px -15px rgb(229 178 67 / .32),0 12px 24px -10px rgb(4 47 27 / .16);
+  }
+}
+.live-dot { display:inline-block; width:7px; height:7px; margin-inline-end:6px; border-radius:50%; background:currentColor; vertical-align:.1em; }
+.qt-bar i { background:linear-gradient(90deg,#a8741f,#e5b243 55%,var(--honey)); }

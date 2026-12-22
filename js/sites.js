@@ -1,17 +1,17 @@
 // Websites by Nekir screens: the landing page with packages, ordering, one order with its price, chat and review,
 // and the team's desk. The rules are in sites-core.js. Screens return HTML strings like views.js; all user text goes
 // through esc(). qt- layout classes come from css/qatera.css, gl- ones from css/global.css, ws- ones from css/sites.css.
-import { esc, birr, when, getLang } from './i18n.js?v=5f5b4ff21c';
-import { icon, MARK } from './icons.js?v=5f5b4ff21c';
-import { emptyIcon } from './pics.js?v=5f5b4ff21c';
-import { W, sayWError } from './sites-text.js?v=5f5b4ff21c';
-import { PACKAGES, LANGS, EXTRAS, STEPS, packageOf, estimate } from './sites-core.js?v=5f5b4ff21c';
-import { linkHost } from './global-core.js?v=5f5b4ff21c';
+import { esc, birr, when, getLang } from './i18n.js?v=d502d5f605';
+import { icon, MARK } from './icons.js?v=d502d5f605';
+import { emptyIcon } from './pics.js?v=d502d5f605';
+import { W, sayWError } from './sites-text.js?v=d502d5f605';
+import { PACKAGES, LANGS, EXTRAS, STEPS, packageOf, estimate } from './sites-core.js?v=d502d5f605';
+import { linkHost } from './global-core.js?v=d502d5f605';
 
 const back = (href = '#/sites', label = W('back')) => `<a class="small muted" href="${href}">← ${esc(label)}</a>`;
 const empty = (msg, ic = 'laptop', extra = '') => `<div class="empty">${emptyIcon(ic)}<p>${esc(msg)}</p>${extra}</div>`;
 const signInFirst = `<div class="stack">${'<!--signin-->'}</div>`;
-const badge = s => `<span class="badge ${s === 'live' ? 'ok' : s === 'cancelled' ? 'danger' : s === 'review' || s === 'quoted' ? 'request' : 'warn'}">${esc(W('st_' + s))}</span>`;
+const badge = s => `<span class="badge ${s === 'live' ? 'ok' : s === 'cancelled' ? 'danger' : s === 'review' || s === 'quoted' ? 'request' : 'warn'}">${s === 'build' ? '<i class="live-dot" aria-hidden="true"></i>' : ''}${esc(W('st_' + s))}</span>`;
 const progress = status => { const at = STEPS.indexOf(status); return at < 0 ? '' : `<ol class="qt-steps ws-steps" aria-label="${esc(W('journey'))}">${STEPS.map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"><span>${i < at ? icon('check') : i + 1}</span><small>${esc(W('st_' + s))}</small></li>`).join('')}</ol><p class="step-now" aria-hidden="true">${at + 1} / ${STEPS.length} · <b>${esc(W('st_' + status))}</b></p>`; };
 const timeline = events => `<ul class="qt-line">${[...events].reverse().map(e => `<li><b>${esc(W('ev_' + e.status))}</b><span class="small muted">${esc(when(e.at))}</span></li>`).join('')}</ul>`;
 const out = url => (url ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener nofollow ugc">${esc(linkHost(url))} ↗</a>` : '');

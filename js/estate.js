@@ -2,12 +2,12 @@
 // and the admin's desk. The rules are in estate-core.js. Screens return HTML strings like views.js; all user text goes
 // through esc(). Layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); es- ones are in css/estate.css.
 // No stock photo is put on a project: people would take it for the land itself (see pics.js).
-import { esc, birr, when, getLang } from './i18n.js?v=5f5b4ff21c';
-import { icon, MARK } from './icons.js?v=5f5b4ff21c';
-import { emptyIcon } from './pics.js?v=5f5b4ff21c';
-import { R, sayRError } from './estate-text.js?v=5f5b4ff21c';
-import { KINDS, TENURES, STEPS, RATES, MIN_M2, CITIES, SUBCITIES, plan, payments, regionOf, subName, nearKey, firstLevel } from './estate-core.js?v=5f5b4ff21c';
-import { cityName } from './qatera-core.js?v=5f5b4ff21c';
+import { esc, birr, when, getLang } from './i18n.js?v=d502d5f605';
+import { icon, MARK } from './icons.js?v=d502d5f605';
+import { emptyIcon } from './pics.js?v=d502d5f605';
+import { R, sayRError } from './estate-text.js?v=d502d5f605';
+import { KINDS, TENURES, STEPS, RATES, MIN_M2, CITIES, SUBCITIES, plan, payments, regionOf, subName, nearKey, firstLevel } from './estate-core.js?v=d502d5f605';
+import { cityName } from './qatera-core.js?v=d502d5f605';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());
@@ -15,7 +15,7 @@ const m2 = n => `${Number(n).toLocaleString(en() ? 'en' : 'am-ET')} ${R('m2')}`;
 const back = (href = '#/estate', label = R('back')) => `<a class="small muted" href="${href}">← ${esc(label)}</a>`;
 const empty = (msg, ic = 'home', extra = '') => `<div class="empty">${emptyIcon(ic)}<p>${esc(msg)}</p>${extra}</div>`;
 const signInFirst = `<div class="stack">${'<!--signin-->'}</div>`;
-const badge = s => `<span class="badge ${s === 'done' ? 'ok' : ['rejected', 'closed'].includes(s) ? 'danger' : s === 'gathering' ? 'request' : 'warn'}">${esc(R('st_' + s))}</span>`;
+const badge = s => `<span class="badge ${s === 'done' ? 'ok' : ['rejected', 'closed'].includes(s) ? 'danger' : s === 'gathering' ? 'request' : 'warn'}">${['gathering', 'building'].includes(s) ? '<i class="live-dot" aria-hidden="true"></i>' : ''}${esc(R('st_' + s))}</span>`;
 const select = (name, list, chosen, label = v => v, required = true) => `<select name="${name}" ${required ? 'required' : ''}><option value="">${esc(R('choose'))}</option>${list.map(v => `<option value="${esc(v)}" ${v === chosen ? 'selected' : ''}>${esc(label(v))}</option>`).join('')}</select>`;
 const cities = (name, chosen) => select(name, CITIES.map(c => c.name), chosen, c => `${cn(c)} · ${en() ? regionOf(c).en : regionOf(c).am}`);
 const progress = status => { const at = STEPS.indexOf(status); return at < 0 ? '' : `<ol class="qt-steps es-steps" aria-label="${esc(R('journey'))}">${STEPS.map((s, i) => `<li class="${i < at ? 'done' : i === at ? 'now' : ''}"><span>${i < at ? icon('check') : i + 1}</span><small>${esc(R('st_' + s))}</small></li>`).join('')}</ol><p class="step-now" aria-hidden="true">${at + 1} / ${STEPS.length} · <b>${esc(R('st_' + status))}</b></p>`; };

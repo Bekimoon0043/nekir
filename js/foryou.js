@@ -1,15 +1,16 @@
 // "For you": the things a person is probably looking for, on the home page before they ask, and on a page of their own
 // where they see what it is based on, take things back, or switch it off. The rules are in taste.js (docs/for-you.md).
-import { esc, birr, getLang, pick, t } from './i18n.js?v=5f5b4ff21c';
-import { icon } from './icons.js?v=5f5b4ff21c';
-import { catBySlug, DOORS } from './categories.js?v=5f5b4ff21c';
-import { emptyIcon, noPhoto, small } from './pics.js?v=5f5b4ff21c';
-import { dayInfo, nextFeast } from './calendar.js?v=5f5b4ff21c';
-import { readFilters } from './filters.js?v=5f5b4ff21c';
-import { choose, clear, interests, mine, note, setOff, topCats, topWords, unlearn, use } from './taste.js?v=5f5b4ff21c';
+import { esc, birr, getLang, pick, t } from './i18n.js?v=d502d5f605';
+import { icon } from './icons.js?v=d502d5f605';
+import { catBySlug, DOORS } from './categories.js?v=d502d5f605';
+import { catArt, emptyIcon, noPhoto, small } from './pics.js?v=d502d5f605';
+import { dayInfo, nextFeast } from './calendar.js?v=d502d5f605';
+import { readFilters } from './filters.js?v=d502d5f605';
+import { choose, clear, interests, mine, note, setOff, topCats, topWords, unlearn, use } from './taste.js?v=d502d5f605';
 
 // Amharic first, English second. The Amharic needs a native review before launch.
 const S = {
+  seedHead: ['የሚወዱትን ይምረጡ', 'Pick what you like'], seedSub: ['ጥቂቶቹን ይንኩ፤ የዚያ ዓይነት ነገሮች ወዲያውኑ እዚህ ይመጣሉ።', 'Tap a few, and things of that kind come here straight away.'], seedOr: ['ወይም ገበያውን ይመልከቱ', 'or browse the market'],
   title: ['ለእርስዎ', 'For you'], lead: ['ከተመለከቱት እና ከፈለጉት በመነሳት', 'From what you looked at and searched for'],
   cat: ['ከ%s ተጨማሪ', 'More in %s'], kin: ['ከ%s ጋር የሚሄድ', 'Goes with %s'], word: ['“%s” ስለፈለጉ', 'You searched “%s”'], asked: ['“%s” እንደሚፈልጉ ስላሳወቁ', 'You asked for “%s”'], saved: ['ያስቀመጡት', 'You saved this'], opened: ['ተመልክተውት ነበር', 'You looked at this'],
   door: ['ከ%s ሌሎችም', 'Also in %s'], fresh: ['ሌላም ይመልከቱ', 'Something different'], fast: ['ለጾም', 'For the fast'], feast: ['ለ%s', 'For %s'],
@@ -60,6 +61,13 @@ export const forYouRail = (picks, postCard) => (enough(picks) ? `<section class=
         <div class="rail-controls"><button type="button" data-slide="-1" aria-label="${esc(Y('prev'))}">${icon('chev')}</button><button type="button" data-slide="1" aria-label="${esc(Y('next'))}">${icon('chev')}</button></div></div>
       <div class="stack post-list grid">${picks.map(x => card(x, postCard)).join('')}</div></section>` : '');
 
+// With nothing learned yet, a person can say what they like in a few taps instead of being sent away (2026-12-22).
+// A tap counts as much as opening that section once ("browse" in taste.js), so it is learned like any other visit.
+const SEEDS = ['goods-electronics', 'goods-clothing', 'vehicles', 'property', 'job-employment', 'goods-church', 'trades', 'restaurants', 'books', 'goods-cosmetics', 'delivery', 'lodging'];
+const seedPicker = () => `<section class="fy-seed" aria-labelledby="fy-seed-h">${emptyIcon('eye')}<h2 id="fy-seed-h">${esc(Y('seedHead'))}</h2><p class="muted">${esc(Y('seedSub'))}</p>
+    <div class="fy-seed-grid">${SEEDS.map(s => catBySlug[s]).filter(c => c?.enabled).map(c => `<button type="button" data-action="fy-seed" data-cat="${esc(c.slug)}">${catArt(c.slug)}<span>${esc(pick(c))}</span></button>`).join('')}</div>
+    <a class="small fy-seed-or" href="#/door/market">${esc(Y('seedOr'))} ${icon('arrow')}</a></section>`;
+
 export async function forYouScreen(api, postCard, city = '') {
   const me = await api.me(), picks = await picksFor(api, me, { city, limit: 30 }), p = mine(), list = p.off ? [] : interests(p);
   const chips = list.map(x => { const label = x.type === 'cat' ? pick(catBySlug[x.key]) : `“${x.key}”`; return `<li><span>${esc(label)}</span><button type="button" data-action="fy-forget" data-type="${x.type}" data-key="${esc(x.key)}" aria-label="${esc(Y('drop'))}: ${esc(label)}">×</button></li>`; }).join('');
@@ -67,7 +75,7 @@ export async function forYouScreen(api, postCard, city = '') {
     <header><h1>${esc(Y('title'))}</h1>${p.off ? '' : `<p class="muted">${esc(Y('lead'))}</p>`}</header>
     ${p.off ? `<div class="empty">${emptyIcon('eye')}<p>${esc(Y('isOff'))}</p><button class="btn primary inline" type="button" data-action="fy-on">${esc(Y('on'))}</button></div>`
       : picks.length ? `<div class="stack post-list grid">${picks.map(x => card(x, postCard)).join('')}</div>`
-        : `<div class="empty">${emptyIcon('eye')}<p>${esc(Y('none'))}</p><p class="empty-cta"><a class="btn primary inline" href="#/door/market">${esc(t('browseMarket'))}</a></p></div>`}
+        : seedPicker()}
     <section class="card flat stack fy-basis"><h2>${esc(Y('basis'))}</h2>
       ${chips ? `<ul class="fy-chips">${chips}</ul><p class="small muted">${esc(Y('basisHint'))}</p>` : ''}
       <p class="small muted">${esc(Y('private'))}</p>
@@ -115,4 +123,10 @@ export function bindForYou(_forms, actions, ctx) {
   actions['fy-clear'] = async () => { clear(); ctx.toast(Y('cleared')); await ctx.route(true); };
   actions['fy-off'] = async () => { setOff(true); await ctx.route(true); };
   actions['fy-on'] = async () => { setOff(false); await ctx.route(true); };
+  actions['fy-seed'] = async (_id, el) => {
+    note('browse', { category: el.dataset.cat });
+    document.body.dataset.seeded = ''; await ctx.route(true);
+    document.querySelectorAll('.fy-page .pick').forEach((x, i) => x.style.setProperty('--i', Math.min(i, 10)));
+    setTimeout(() => delete document.body.dataset.seeded, 1400);
+  };
 }

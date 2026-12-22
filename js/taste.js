@@ -1,7 +1,7 @@
 // What a person seems to be looking for, learned from what they do, and which things to show them first.
 // Everything learned is kept only in this browser (localStorage), one list per account. This file sends nothing anywhere.
 // No page and no database in this file: foryou.js fetches the things and draws them. How it works: docs/for-you.md.
-import { CATEGORIES, catBySlug } from './categories.js?v=5f5b4ff21c';
+import { CATEGORIES, catBySlug } from './categories.js?v=d502d5f605';
 
 // How much each act says about what somebody wants
 export const WEIGHT = { open: 1, stay: 1.5, browse: 1, search: 3, save: 4, cart: 4, offer: 5, need: 6, sell: 3 };

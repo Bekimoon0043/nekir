@@ -49,10 +49,10 @@ export function changeSky(btn, apply) {
 }
 
 // ---------- after a page is in place ----------
-const ARRIVE = '.door, .grid .listing, .pcard, .front, .open-in, .home-today > *, .trust-card, .faq details, .home section > h2, .home .section-head, .quick a';
-let watcher = null, barWatch = null;
+const ARRIVE = '.bento-tile, .door, .grid .listing, .pcard, .front, .open-in, .home-today > *, .trust-card, .faq details, .home section > h2, .home .section-head, .quick a';
+let watcher = null, barWatch = null, rideWatch = null;
 export function settle(view, { first = false, back = false } = {}) {
-  watcher?.disconnect(); barWatch?.disconnect();
+  watcher?.disconnect(); barWatch?.disconnect(); rideWatch?.disconnect();
   // the price bar steps aside while the offer form itself is on screen
   const bar = view.querySelector('[data-act-bar]'), form = view.querySelector('form[data-form="respond"]');
   if (bar && form && globalThis.IntersectionObserver) { barWatch = new IntersectionObserver(es => bar.classList.toggle('away', es.at(-1).isIntersecting), { rootMargin: '0px 0px -120px' }); barWatch.observe(form); }
@@ -63,6 +63,12 @@ export function settle(view, { first = false, back = false } = {}) {
   if (calm() || !globalThis.IntersectionObserver) return;
   $$('.bars', view).forEach(b => { b.classList.add('grow'); $$('i', b).forEach((i, n) => i.style.setProperty('--n', n)); });
   $$('.stat b', view).forEach(countUp);
+  // a truck drives along its bar to how full it is, once the bar is on screen (bento.js rideBar)
+  const rides = back ? [] : $$('.qt-bar.ride', view).filter(b => !b.closest('.browse-panel[hidden]'));
+  if (rides.length) {
+    rideWatch = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; rideWatch.unobserve(e.target); requestAnimationFrame(() => requestAnimationFrame(() => e.target.classList.remove('armed'))); }), { rootMargin: '0px 0px -8% 0px' });
+    rides.forEach(b => { b.classList.add('armed'); rideWatch.observe(b); });
+  }
   if (back) return;                                         // coming back: everything is where it was left
   const below = $$(ARRIVE, view).filter(el => !el.closest('.browse-panel[hidden]') && el.getBoundingClientRect().top > innerHeight * .92);      // the open home tab arrives too; hidden tabs are left alone
   if (!below.length) return;
@@ -119,7 +125,7 @@ export function startMotion() {
 // ---------- under a mouse (2026-12-21) ----------
 // Cards lean a little toward the pointer, and the main buttons are drawn a few pixels toward it, then spring back.
 // Mouse only: a finger has no hover, and on touch the cards keep their press feedback instead.
-const TILT = '#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view .es-card, #view .ws-pkg';
+const TILT = '#view a.card.listing, #view .pcard, #view .door, #view .freq-tile, #view a.card.post, #view .ws-pkg';
 const MAGNET = '#masthead .nk-pill, .intro button[type="submit"], .tc-link, .open-shop .btn.primary, .promo .btn.primary, .qt-band .btn';
 function startHands() {
   if (!globalThis.matchMedia?.('(hover: hover) and (pointer: fine)').matches) return;
@@ -134,9 +140,9 @@ function startHands() {
       if (tilted && tilted !== card) rest(tilted);
       if (pulled && pulled !== btn) free(pulled);
       tilted = card; pulled = btn;
-      if (card) {      // at most 5 degrees: enough to feel, never enough to make a price hard to read
+      if (card) {      // about 2 degrees, as in the owner's sample page (2026-12-22): felt more than seen, prices stay easy to read
         const r = card.getBoundingClientRect(), x = (ev.clientX - r.left) / r.width - .5, y = (ev.clientY - r.top) / r.height - .5;
-        card.classList.add('tilting'); card.style.setProperty('--ry', `${(x * 10).toFixed(2)}deg`); card.style.setProperty('--rx', `${(-y * 8).toFixed(2)}deg`); card.style.setProperty('--dx', `${(-x * 6).toFixed(1)}px`); card.style.setProperty('--dy', `${(-y * 6).toFixed(1)}px`);
+        card.classList.add('tilting'); card.style.setProperty('--ry', `${(x * 4.4).toFixed(2)}deg`); card.style.setProperty('--rx', `${(-y * 4.4).toFixed(2)}deg`); card.style.setProperty('--dx', `${(-x * 6).toFixed(1)}px`); card.style.setProperty('--dy', `${(-y * 6).toFixed(1)}px`);
       }
       if (btn) {      // a quarter of the way toward the pointer, at most 6px
         const r = btn.getBoundingClientRect(), cap = v => Math.max(-6, Math.min(6, v));

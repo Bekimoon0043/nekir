@@ -1,0 +1,126 @@
+/* "Nekir services" on the home page (2026-12-22, web/js/bento.js): photo tiles in a bento grid. Qatera is the big tile
+   and shows its next trucks; a pine tile carries today's prices. The darkening on a photo is the same one the
+   "Start your own shop" tile already uses, and it stays inside the tile: nothing melts into the page. */
+.nk-more { display:grid; gap:6px; }
+.nk-more .section-head { margin:0; }
+.bento-sub { margin:0 0 10px; color:var(--muted); font-size:16px; max-width:62ch; }
+.bento { display:grid; gap:14px; grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(232px,auto); }
+.bento-tile { position:relative; isolation:isolate; display:flex; align-items:flex-end; min-width:0; padding:20px; border-radius:22px; overflow:hidden; color:#fff; background:#0b3322; border:1px solid color-mix(in srgb,var(--line) 60%,transparent); box-shadow:var(--shadow); text-decoration:none; }
+.bento-tile.big { grid-row:span 2; padding:28px; align-items:flex-start; }
+/* the big tile: words at the top, the trucks in the lower right, so the loaded truck in the photo (lower left) stays in sight */
+.bento-tile.big > img { object-position:left center; }
+.bento-tile.big::before { background:linear-gradient(180deg,rgb(0 30 18 / .9),rgb(0 30 18 / .55) 32%,rgb(0 30 18 / 0) 55%,rgb(0 30 18 / .3)) !important; }
+.big .bento-runs { position:absolute; right:20px; bottom:20px; width:min(52%,340px); margin:0; }
+.big .bento-go { top:24px; bottom:auto; right:24px; }
+.bento-tile > img { position:absolute; z-index:-2; inset:0; width:100%; height:100%; object-fit:cover; }
+.bento-tile:not(.bento-prices)::before { content:""; position:absolute; z-index:-1; inset:0; background:linear-gradient(180deg,rgb(0 30 18 / .05) 20%,rgb(0 34 20 / .62) 55%,rgb(0 30 18 / .93)); }
+.bento-t { display:grid; gap:6px; justify-items:start; min-width:0; padding-inline-end:46px; }
+.bento-t > b { font-size:22px; font-weight:800; line-height:1.2; letter-spacing:-.01em; }
+.big .bento-t > b { font-size:clamp(26px,2.4vw,36px); }
+.bento-line { color:rgb(255 255 255 / .9); font-size:15px; line-height:1.5; display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+.big .bento-line { font-size:17px; max-width:44ch; }
+.bento-k { display:inline-flex; align-items:center; padding:5px 11px; border-radius:99px; background:rgb(255 255 255 / .14); border:1px solid rgb(255 255 255 / .22); color:#ffe2a3; font-size:13px; font-weight:700; line-height:1.3; backdrop-filter:blur(6px); }
+.bento-k .live-dot { color:#7fe0a0; }
+.bento-go { position:absolute; right:18px; bottom:18px; display:grid; place-items:center; width:42px; height:42px; border-radius:50%; background:var(--honey); color:#2a1d05; }
+.bento-go .i { width:20px; height:20px; }
+/* Qatera's next trucks, each with its fill bar */
+.bento-runs { display:grid; gap:10px; width:min(100%,440px); margin-top:10px; padding:14px 16px; border-radius:16px; background:rgb(0 22 13 / .72); border:1px solid rgb(255 255 255 / .14); backdrop-filter:blur(8px); }
+.bento-run { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 12px; }
+.bento-route { grid-column:1 / -1; font-size:14px; font-weight:700; }
+.bento-run small { font-size:13px; font-weight:700; color:#ffe2a3; font-variant-numeric:tabular-nums; }
+.bento-run .qt-bar { background:rgb(255 255 255 / .16); border-color:rgb(255 255 255 / .2); }
+/* today's prices, on pine */
+.bento-prices { background:var(--block); color:#fff; align-items:stretch; }
+.bento-prices .bento-t { align-content:start; width:100%; }
+.bento-prices .bento-k { background:rgb(255 255 255 / .08); }
+.bento-prices .bento-k .i { width:15px; height:15px; margin-inline-end:6px; }
+.bento-ticker { display:grid; width:100%; margin-top:4px; }
+.bento-ticker > span { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid rgb(255 255 255 / .12); font-size:14px; }
+.bento-ticker > span:last-child { border-bottom:0; }
+.bento-ticker > span > span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:rgb(255 255 255 / .86); }
+.bento-ticker b { color:var(--honey); font-variant-numeric:tabular-nums; white-space:nowrap; }
+.bento-tile:focus-visible { outline:3px solid var(--honey); outline-offset:3px; }
+
+/* the fill bar with a truck at the end of what is loaded (also on #/qatera) */
+.qt-bar.ride { position:relative; display:block; height:8px; overflow:visible; }
+.qt-bar.ride > i { display:block; height:100%; border-radius:99px; transform-origin:left; transform:scaleX(var(--f)); }
+.qt-bar.ride > i { width:100%; }
+.qt-bar.ride .lane { position:absolute; inset:0 13px; transform:translateX(var(--p)); pointer-events:none; }
+.qt-bar.ride .truck { position:absolute; left:0; top:50%; display:grid; place-items:center; width:26px; height:26px; margin:-13px 0 0 -13px; border-radius:50%; background:var(--honey); color:#2a1d05; box-shadow:0 2px 6px rgb(0 0 0 / .22); }
+.qt-bar.ride .truck .i { width:16px; height:16px; }
+.qt-truck .qt-bar.ride { margin:14px 0 10px; }
+
+@media (prefers-reduced-motion:no-preference) {
+  .bento-tile > img { transition:transform .9s var(--ease); }
+  .bento-go { transition:transform .4s var(--ease); }
+  @media (hover:hover) and (pointer:fine) {
+    .bento-tile:hover > img { transform:scale(1.05); }
+    .bento-tile:hover .bento-go { transform:translateX(3px) rotate(-12deg); }
+    .bento-tile:hover { border-color:color-mix(in srgb,var(--honey) 70%,transparent); }
+  }
+  .bento-tile { transition:transform .35s var(--ease),box-shadow .35s,border-color .2s; }
+  .bento-tile:active { transform:scale(.985); transition-duration:.08s; }
+  /* the truck drives to where the loading has reached when the bar comes into view (motion.js arms it) */
+  .qt-bar.ride > i,.qt-bar.ride .lane { transition:transform 1.5s cubic-bezier(.3,.7,.2,1); }
+  .qt-bar.ride.armed > i { transform:scaleX(0); }
+  .qt-bar.ride.armed .lane { transform:none; }
+  .qt-bar.ride[data-moving] .truck .i { animation:bob .5s ease-in-out infinite alternate; }
+  @keyframes bob { to { transform:translateY(-1.5px); } }
+}
+
+@media (max-width:1000px) {
+  .bento { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:minmax(200px,auto); }
+  .bento-tile.big { grid-column:1 / -1; grid-row:auto; min-height:400px; }
+}
+@media (max-width:600px) {
+  .bento { gap:10px; grid-auto-rows:minmax(180px,auto); }
+  .bento-tile { padding:14px; border-radius:18px; }
+  /* the big tile becomes a card: the whole photo on top, the words and the trucks on pine below */
+  .bento-tile.big { display:grid; align-content:start; gap:14px; padding:0 0 16px; min-height:0; background:var(--block); }
+  .bento-tile.big > img { position:static; z-index:auto; height:auto; aspect-ratio:16 / 10; object-position:22% 70%; }
+  .bento-tile.big::before { display:none; }
+  .big .bento-t, .big .bento-runs { margin:0 16px; }
+  .big .bento-runs { position:static; width:auto; background:rgb(255 255 255 / .06); }
+  .big .bento-go { top:14px; right:14px; }
+  /* the smaller tiles keep a word, a name and an arrow; the longer line waits on the service's own page */
+  .bento-tile:not(.big):not(.bento-prices) .bento-line { display:none; }
+  .bento > .bento-tile:nth-child(4) { grid-column:1 / -1; min-height:170px; }
+  .bento-prices { grid-column:1 / -1; }
+  .bento-t { gap:6px; padding-inline-end:0; }
+  .bento-t > b { font-size:17px; }
+  .bento-line { font-size:13.5px; -webkit-line-clamp:3; }
+  .bento-tile:not(.big):not(.bento-prices) .bento-k { padding:0; background:none; border:0; backdrop-filter:none; font-size:13px; }
+  .bento-tile:not(.big) .bento-go { width:34px; height:34px; right:12px; bottom:12px; }
+  .bento-tile:not(.big) .bento-t { padding-inline-end:38px; }
+  .big .bento-t { padding-inline-end:0; }
+  .big .bento-go { top:16px; bottom:auto; }
+  .bento-sub { font-size:15px; }
+}
+[data-theme="mahlet"] .bento-tile { border-color:rgb(255 255 255 / .08); }
+.bento-prices .bento-ticker > span:last-child { margin-inline-end:52px; }
+
+/* "For you" with nothing learned yet: pick a few kinds of things (web/js/foryou.js seedPicker). Same tiles as the home sections. */
+.fy-seed { display:grid; justify-items:center; gap:8px; padding:28px 0 8px; text-align:center; }
+.fy-seed h2 { margin:6px 0 0; font-size:24px; color:var(--pine); }
+.fy-seed > p { margin:0 0 10px; max-width:44ch; }
+.fy-seed-grid { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:12px; width:100%; }
+.fy-seed-grid button { display:grid; justify-items:center; align-content:start; gap:9px; min-height:44px; padding:16px 6px 13px; border-radius:18px; border:1px solid var(--line); background:var(--surface); box-shadow:var(--shadow); color:var(--text); font:inherit; font-weight:600; font-size:15px; line-height:1.3; cursor:pointer; overflow-wrap:anywhere; }
+.fy-seed-grid button:focus-visible { outline:3px solid var(--honey); outline-offset:2px; }
+.fy-seed-or { display:inline-flex; align-items:center; gap:6px; margin-top:12px; min-height:44px; color:var(--accent-text); font-weight:600; }
+.fy-seed-or .i { width:16px; height:16px; }
+@media (hover:hover) { .fy-seed-grid button:hover { border-color:color-mix(in srgb,var(--honey) 70%,transparent); color:var(--accent-text); } }
+@media (max-width:900px) { .fy-seed-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media (max-width:520px) { .fy-seed-grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; } .fy-seed-grid button { font-size:14px; padding:12px 4px 10px; } .fy-seed h2 { font-size:21px; } }
+@media (prefers-reduced-motion:no-preference) {
+  .fy-seed-grid button { transition:transform .3s var(--ease),border-color .2s,color .2s; }
+  .fy-seed-grid button:active { transform:scale(.95); transition-duration:.08s; }
+  @media (hover:hover) { .fy-seed-grid button:hover { transform:translateY(-3px); } }
+  /* right after a tap the first suggestions spring in one after another */
+  body[data-seeded] .fy-page .pick { animation:seeded .6s var(--ease) backwards; animation-delay:calc(var(--i,0) * 45ms); }
+  @keyframes seeded { from { opacity:0; transform:translateY(18px) scale(.97); } }
+}
+.fy-seed-grid .cat-i { display:grid; place-items:center; width:58px; height:58px; aspect-ratio:1; border-radius:38%; background:#f9e6e4; color:#95151a; }
+.fy-seed-grid button:nth-child(3n+2) .cat-i { color:#00532c; background:#e3f1df; }
+.fy-seed-grid button:nth-child(3n) .cat-i { color:#965900; background:#fff0c4; }
+.fy-seed-grid .cat-i svg.i { width:60%; height:60%; stroke-width:1.85; }
+[data-theme="mahlet"] .fy-seed-grid .cat-i { filter:saturate(.9) brightness(.92); }
