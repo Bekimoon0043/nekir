@@ -1,19 +1,20 @@
 // Shops: storefronts, one cart for many shops, orders, and the owner's side (reports, products, codes,
 // customers, staff, cash). The counter till is in till.js; the rules are in shop-core.js.
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang } from './i18n.js?v=12ce678c43';
-import { icon } from './icons.js?v=12ce678c43';
-import { emptyIcon, noPhoto, small } from './pics.js?v=12ce678c43';
-import { CATEGORIES, catBySlug } from './categories.js?v=12ce678c43';
-import { toEthiopian, formatEth } from './calendar.js?v=12ce678c43';
-import { shrink, checkPhotos } from './photos.js?v=12ce678c43';
-import { W, sayError } from './shop-text.js?v=12ce678c43';
-import { tillScreen, bindTill } from './till.js?v=12ce678c43';
-import { receipt } from './receipt.js?v=12ce678c43';
-import { reportBox } from './report.js?v=12ce678c43';
-import * as core from './shop-core.js?v=12ce678c43';
-import { aboutGoods } from './foryou.js?v=12ce678c43';
-import { note } from './taste.js?v=12ce678c43';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=5d1df4fb3f';
+import { accent } from './welcome.js?v=5d1df4fb3f';
+import { icon } from './icons.js?v=5d1df4fb3f';
+import { emptyIcon, noPhoto, small } from './pics.js?v=5d1df4fb3f';
+import { CATEGORIES, catBySlug } from './categories.js?v=5d1df4fb3f';
+import { toEthiopian, formatEth } from './calendar.js?v=5d1df4fb3f';
+import { shrink, checkPhotos } from './photos.js?v=5d1df4fb3f';
+import { W, sayError } from './shop-text.js?v=5d1df4fb3f';
+import { tillScreen, bindTill } from './till.js?v=5d1df4fb3f';
+import { receipt } from './receipt.js?v=5d1df4fb3f';
+import { reportBox } from './report.js?v=5d1df4fb3f';
+import * as core from './shop-core.js?v=5d1df4fb3f';
+import { aboutGoods } from './foryou.js?v=5d1df4fb3f';
+import { note } from './taste.js?v=5d1df4fb3f';
 
 // ---------- the cart lives on the phone ----------
 const CART = 'nekir_cart';
@@ -48,7 +49,8 @@ export const shopUrl = handle => `${globalThis.location?.origin ?? ''}${globalTh
 
 export function productCard(p, withShop = false) {
   const n = getCart().lines.find(l => l.id === p.id)?.qty ?? 0, sold = core.isOut(p);
-  return `<article class="pcard ${sold ? 'sold' : ''}" data-morph="${esc(p.id)}"><a href="#/item/${esc(p.id)}">${tile(p)}<span class="pname">${esc(p.name)}</span></a>
+  const off = p.was_price > p.price ? Math.round((1 - p.price / p.was_price) * 100) : 0;      // a real price cut, from the shop's own "was" price
+  return `<article class="pcard ${sold ? 'sold' : ''}" data-morph="${esc(p.id)}"><a href="#/item/${esc(p.id)}">${tile(p)}${off >= 1 ? `<span class="psale">−${off}%</span>` : ''}<span class="pname">${esc(p.name)}</span></a>
     ${withShop ? `<a class="small muted ellipsis" href="#/shop/${esc(p.shop)}">${esc(p.shop_name)}</a>` : ''}
     <div class="prow"><span>${price(p)}</span>${sold ? `<span class="small muted">${esc(W('out'))}</span>`
       : `<button class="padd" type="button" data-action="cart-add" data-id="${esc(p.id)}" aria-label="${esc(W('addToCart'))}: ${esc(p.name)}">${n ? `<b>${n}</b>` : '+'}</button>`}</div></article>`;
@@ -77,9 +79,11 @@ async function shopsScreen(api, q) {
   const [list, ps] = await Promise.all([api.shops(term), api.shopProducts({ q: term, limit: 60 })]);
   return `<div class="stack-lg"><div class="stack"><header class="door-head"><img src="img/dress-shop.webp" alt=""><div><h1>${esc(W('shops'))}</h1><p class="muted small">${esc(W('shopsHint'))}</p></div></header>
     <form class="search" data-form="shop-search" role="search"><input name="q" type="text" value="${esc(term)}" placeholder="${esc(W('findShop'))}" aria-label="${esc(W('findShop'))}" autocomplete="off"><button class="btn primary inline" type="submit">${esc(W('find'))}</button></form></div>
-    ${list.length ? `<div class="shop-grid">${list.map(s => shopCard(s, ps)).join('')}</div>` : ps.length ? '' : empty(W('noShops'))}
+    ${list.length ? `<div class="shop-grid shops-row">${list.map(s => shopCard(s, ps)).join('')}</div>` : ps.length ? '' : empty(W('noShops'))}
     ${ps.length ? `<section class="stack"><h2 class="rubric">${esc(W('products'))}</h2><div class="pgrid">${ps.map(p => productCard(p, true)).join('')}</div></section>` : ''}
-    <a class="btn" href="#/myshop">${esc(W('openYours'))}</a></div>`;
+    <section class="open-shop shops-open"><div class="open-in"><div><h2>${accent(t('openTitle'))}</h2><p>${esc(t('openSub'))}</p>
+      <a class="btn primary cta" href="#/myshop">${esc(t('openShop'))}${icon('arrow')}</a></div>
+      <ol>${['openStep1', 'openStep2', 'openStep3'].map(k => `<li>${esc(t(k))}</li>`).join('')}</ol></div></section></div>`;
 }
 
 async function shopScreen(api, handle) {

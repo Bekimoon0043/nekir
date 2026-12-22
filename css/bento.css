@@ -189,3 +189,18 @@
 .tabs.cat-chips .tab .i { width:18px; height:18px; flex:none; color:var(--accent-text); }
 .tabs.cat-chips .tab[aria-current="true"] .i { color:inherit; }
 @media (prefers-reduced-motion:no-preference) { .tabs.seg .tab { transition:background-color .25s var(--ease),color .2s; } }
+
+/* #/shops (2026-12-22): the shops fill their row; on a phone they slide sideways so the products show on the first screen;
+   a real price cut gets a small wine tag on the photo; the page ends on the "Start your own shop" band from the home page. */
+.shop-grid.shops-row { grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr)); gap:14px; }
+.pcard > a { position:relative; }
+.psale { position:absolute; top:8px; left:8px; padding:3px 9px; border-radius:99px; background:var(--wine); color:#fff; font-size:13px; font-weight:800; font-variant-numeric:tabular-nums; box-shadow:0 2px 6px rgb(0 0 0 / .2); }
+.shops-open { margin-top:12px; border-top:4px solid var(--honey); }
+.shops-open h2 { font-size:clamp(1.6rem,4vw,2.25rem); line-height:1.25; color:#fff; } .shops-open h2 em { font-style:normal; color:#ffda6a; }
+:lang(am) .shops-open h2 { line-height:1.4; }
+.shops-open .btn.cta { display:inline-flex; align-items:center; gap:10px; }
+@media (max-width:600px) {
+  .shop-grid.shops-row { grid-template-columns:none; grid-auto-flow:column; grid-auto-columns:82%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; padding:2px 2px 8px; margin-inline:-2px; }
+  .shop-grid.shops-row::-webkit-scrollbar { display:none; }
+  .shop-grid.shops-row > * { scroll-snap-align:start; }
+}

@@ -1,12 +1,12 @@
 // "For you": the things a person is probably looking for, on the home page before they ask, and on a page of their own
 // where they see what it is based on, take things back, or switch it off. The rules are in taste.js (docs/for-you.md).
-import { esc, birr, getLang, pick, t } from './i18n.js?v=12ce678c43';
-import { icon } from './icons.js?v=12ce678c43';
-import { catBySlug, DOORS } from './categories.js?v=12ce678c43';
-import { catArt, emptyIcon, noPhoto, small } from './pics.js?v=12ce678c43';
-import { dayInfo, nextFeast } from './calendar.js?v=12ce678c43';
-import { readFilters } from './filters.js?v=12ce678c43';
-import { choose, clear, interests, mine, note, setOff, topCats, topWords, unlearn, use } from './taste.js?v=12ce678c43';
+import { esc, birr, getLang, pick, t } from './i18n.js?v=5d1df4fb3f';
+import { icon } from './icons.js?v=5d1df4fb3f';
+import { catBySlug, DOORS } from './categories.js?v=5d1df4fb3f';
+import { catArt, emptyIcon, noPhoto, small } from './pics.js?v=5d1df4fb3f';
+import { dayInfo, nextFeast } from './calendar.js?v=5d1df4fb3f';
+import { readFilters } from './filters.js?v=5d1df4fb3f';
+import { choose, clear, interests, mine, note, setOff, topCats, topWords, unlearn, use } from './taste.js?v=5d1df4fb3f';
 
 // Amharic first, English second. The Amharic needs a native review before launch.
 const S = {

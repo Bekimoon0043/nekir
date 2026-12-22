@@ -1,8 +1,8 @@
 // Pictures: real photographs for sections and samples, and a quiet line icon where a person added no photo.
 // A stock photo is never put on somebody's own item: the buyer would take it for the thing itself.
-import { esc } from './i18n.js?v=12ce678c43';
-import { icon } from './icons.js?v=12ce678c43';
-import { catBySlug } from './categories.js?v=12ce678c43';
+import { esc } from './i18n.js?v=5d1df4fb3f';
+import { icon } from './icons.js?v=5d1df4fb3f';
+import { catBySlug } from './categories.js?v=5d1df4fb3f';
 
 // our own photos come in two sizes; people's photos are used as they are
 export const small = url => String(url ?? '').replace(/^(img\/[\w-]+)\.webp$/, '$1-s.webp');

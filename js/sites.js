@@ -1,13 +1,13 @@
 // Websites by Nekir screens: the landing page with packages, ordering, one order with its price, chat and review,
 // and the team's desk. The rules are in sites-core.js. Screens return HTML strings like views.js; all user text goes
 // through esc(). qt- layout classes come from css/qatera.css, gl- ones from css/global.css, ws- ones from css/sites.css.
-import { heroPic } from './bento.js?v=12ce678c43';
-import { esc, birr, when, getLang } from './i18n.js?v=12ce678c43';
-import { icon, MARK } from './icons.js?v=12ce678c43';
-import { emptyIcon } from './pics.js?v=12ce678c43';
-import { W, sayWError } from './sites-text.js?v=12ce678c43';
-import { PACKAGES, LANGS, EXTRAS, STEPS, packageOf, estimate } from './sites-core.js?v=12ce678c43';
-import { linkHost } from './global-core.js?v=12ce678c43';
+import { heroPic } from './bento.js?v=5d1df4fb3f';
+import { esc, birr, when, getLang } from './i18n.js?v=5d1df4fb3f';
+import { icon, MARK } from './icons.js?v=5d1df4fb3f';
+import { emptyIcon } from './pics.js?v=5d1df4fb3f';
+import { W, sayWError } from './sites-text.js?v=5d1df4fb3f';
+import { PACKAGES, LANGS, EXTRAS, STEPS, packageOf, estimate } from './sites-core.js?v=5d1df4fb3f';
+import { linkHost } from './global-core.js?v=5d1df4fb3f';
 
 const back = (href = '#/sites', label = W('back')) => `<a class="small muted" href="${href}">← ${esc(label)}</a>`;
 const empty = (msg, ic = 'laptop', extra = '') => `<div class="empty">${emptyIcon(ic)}<p>${esc(msg)}</p>${extra}</div>`;

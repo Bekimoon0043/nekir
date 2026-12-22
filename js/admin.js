@@ -2,16 +2,16 @@
 // settle disputes, change the rules. Loaded only when an admin opens it. Hiding the page is not the protection:
 // every function it calls checks the admin right again (supabase/migrations/0015_admin.sql).
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { agentQueue } from './qatera.js?v=12ce678c43';
-import { globalQueue } from './global.js?v=12ce678c43';
-import { estateQueue } from './estate.js?v=12ce678c43';
-import { sitesQueue } from './sites.js?v=12ce678c43';
-import { Q as qT } from './qatera-text.js?v=12ce678c43';
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=12ce678c43';
-import { icon } from './icons.js?v=12ce678c43';
-import { emptyIcon, noPhoto, small } from './pics.js?v=12ce678c43';
-import { catBySlug } from './categories.js?v=12ce678c43';
-import { reasonText, reasonOptions } from './report.js?v=12ce678c43';
+import { agentQueue } from './qatera.js?v=5d1df4fb3f';
+import { globalQueue } from './global.js?v=5d1df4fb3f';
+import { estateQueue } from './estate.js?v=5d1df4fb3f';
+import { sitesQueue } from './sites.js?v=5d1df4fb3f';
+import { Q as qT } from './qatera-text.js?v=5d1df4fb3f';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=5d1df4fb3f';
+import { icon } from './icons.js?v=5d1df4fb3f';
+import { emptyIcon, noPhoto, small } from './pics.js?v=5d1df4fb3f';
+import { catBySlug } from './categories.js?v=5d1df4fb3f';
+import { reasonText, reasonOptions } from './report.js?v=5d1df4fb3f';
 
 const S = {
   admin: ['አስተዳዳሪ', 'Admin'], home: ['አጠቃላይ', 'Overview'], approve: ['ማጽደቅ', 'Approvals'], people: ['ሰዎች', 'People'], posts: ['ልጥፎች', 'Posts'], shops: ['ሱቆች', 'Shops'],
