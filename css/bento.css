@@ -204,3 +204,32 @@
   .shop-grid.shops-row::-webkit-scrollbar { display:none; }
   .shop-grid.shops-row > * { scroll-snap-align:start; }
 }
+
+/* Sign-up (2026-12-22): what an account gives, before the form asks for anything */
+.auth-gets { display:grid; gap:8px; margin:0; padding:14px 16px; list-style:none; border-radius:16px; background:var(--surface-2); border:1px solid var(--line); }
+.auth-gets li { display:flex; align-items:center; gap:12px; font-size:15.5px; font-weight:600; }
+.auth-gets .i { flex:none; width:32px; height:32px; padding:7px; border-radius:10px; background:color-mix(in srgb,var(--honey) 28%,transparent); color:var(--pine); }
+@media (min-width:960px) { .auth-photo p { font-size:clamp(1.6rem,2.4vw,2.2rem); } }
+
+/* The "Me" page (2026-12-22): links in three named groups of tiles instead of one long list */
+.me-menu { display:grid; gap:22px; }
+.me-group { display:grid; gap:10px; }
+.me-group h2 { margin:0; font-size:15px; font-weight:800; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+:lang(am) .me-group h2 { letter-spacing:0; font-size:16px; }
+.me-tiles { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:10px; }
+.me-tiles a,.me-admin { display:flex; align-items:center; gap:12px; min-height:64px; padding:10px 14px; border-radius:16px; border:1px solid var(--line); background:var(--surface); box-shadow:var(--shadow); color:var(--text); }
+.me-tiles a b,.me-admin b { flex:1; min-width:0; font-weight:650; overflow-wrap:anywhere; }
+.me-i { display:grid; place-items:center; flex:none; width:40px; height:40px; border-radius:12px; background:color-mix(in srgb,var(--honey) 24%,transparent); color:var(--pine); }
+.me-i .i { width:20px; height:20px; }
+.me-tiles a > .i:last-child,.me-admin > .i:last-child { width:16px; height:16px; flex:none; color:var(--muted); }
+.me-admin { background:var(--block); color:#fff; border-color:transparent; }
+.me-admin > .i:first-child { width:22px; height:22px; color:var(--honey); }
+#view .me-admin b { color:#fff; } .me-admin > .i:last-child { color:rgb(255 255 255 / .7) !important; }
+@media (hover:hover) { .me-tiles a:hover { border-color:color-mix(in srgb,var(--honey) 70%,transparent); } .me-tiles a:hover b { color:var(--accent-text); } }
+@media (prefers-reduced-motion:no-preference) { .me-tiles a { transition:transform .3s var(--ease),border-color .2s; } .me-tiles a:active { transform:scale(.98); } }
+@media (max-width:600px) {
+  .me-tiles { grid-template-columns:1fr 1fr; gap:8px; }
+  .me-tiles a { flex-direction:column; align-items:flex-start; gap:8px; min-height:96px; padding:12px; }
+  .me-tiles a > .i:last-child { display:none; }
+  .me-tiles a b { font-size:15px; line-height:1.3; }
+}

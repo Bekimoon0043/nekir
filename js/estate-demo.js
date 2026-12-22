@@ -1,8 +1,8 @@
 // Nekir Real Estate on sample data. For now this is the only backend it has: the Supabase side is not written yet
 // (docs/estate.md). Like Qatera and Global Sales it is kept in this browser (localStorage), so land posted while
 // trying the app is still there after a reload. Nothing leaves the phone. Every name, plot, phone and price is a sample.
-import { phoneKey } from './shop-core.js?v=5d1df4fb3f';
-import { LIMITS, plan, checkLand, checkWish, checkJoin, joinProblem, stepProblem, NEXT, isOver, canLeave, matches, publicView, byNearness, takenBy, landCode, placeOf, placesIn, sharedDepth, nearKey, inside } from './estate-core.js?v=5d1df4fb3f';
+import { phoneKey } from './shop-core.js?v=1c5a8a1634';
+import { LIMITS, plan, checkLand, checkWish, checkJoin, joinProblem, stepProblem, NEXT, isOver, canLeave, matches, publicView, byNearness, takenBy, landCode, placeOf, placesIn, sharedDepth, nearKey, inside } from './estate-core.js?v=1c5a8a1634';
 
 const KEY = 'nekir_demo_estate_v2';      // v2 (2026-12-21): land and people carry sub-city, woreda and kebele
 const HOUR = 3600e3;

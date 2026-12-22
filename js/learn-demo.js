@@ -12,7 +12,7 @@
 //     fail,    // fail(message) throws an Error
 //     id,      // id(prefix) -> a new unique id
 //   }
-import { learnKind, checkFile } from './learn.js?v=5d1df4fb3f';
+import { learnKind, checkFile } from './learn.js?v=1c5a8a1634';
 
 const PAID = ['paid', 'delivered', 'settled'];
 

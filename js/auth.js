@@ -14,9 +14,9 @@
 //   completeProfile({name,city,locale})   updateProfile({display_name?,city?,locale?,use_telegram_name?})
 //   linkTelegram({code})   linkTelegramWidget(user)   addEmailLogin(email, password)   authReady()
 //   me() -> {..., account: {avatar, username, telegramLinked, methods[], email, pendingEmail, city, locale, nameSource, needsProfile}}
-import { esc, getLang } from './i18n.js?v=5d1df4fb3f';
-import { icon } from './icons.js?v=5d1df4fb3f';
-import { Y } from './foryou.js?v=5d1df4fb3f';
+import { esc, getLang } from './i18n.js?v=1c5a8a1634';
+import { icon } from './icons.js?v=1c5a8a1634';
+import { Y } from './foryou.js?v=1c5a8a1634';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {
@@ -26,6 +26,7 @@ const S = {
   signupTitle:   ['መለያ ይፍጠሩ', 'Create your account'],
   signupIntro:   ['ነጻ ነው፤ አንድ ደቂቃ ይወስዳል።', 'It is free and takes a minute.'],
   gate:          ['ይህን ገጽ ለመጠቀም መለያ ያስፈልጋል።', 'You need an account to use this page.'],
+  get1: ['የሚሸጡትን ወይም የሚፈልጉትን ይለጥፉ', 'Post what you sell or need'], get2: ['ለሻጮች በቀጥታ መልዕክት ይላኩ', 'Message sellers and make offers'], get3: ['የNekir ማረጋገጫ ምልክት ያግኙ', 'Get the Nekir verified badge'],
   photoLine:     ['በNekir የተረጋገጡ ሰዎች ጋር ይገበያዩ።', 'Trade with people verified with Nekir.'],
   noAccount:     ['መለያ የለዎትም?', 'New to Nekir?'],
   haveAccount:   ['መለያ አለዎት?', 'Already have an account?'],
@@ -195,13 +196,15 @@ export async function signInScreen(api, q = {}) {
       <a class="btn primary" href="#/me">${esc(A('toMe'))}</a></div></div>`;
   }
   const back = `<a class="small muted auth-back" href="#/signin?tab=login">← ${esc(A('logIn'))}</a>`;
+  // what an account gives, said before asking for anything (2026-12-22)
+  const gets = () => `<ul class="auth-gets">${[['plus', 'get1'], ['chat', 'get2'], ['shield', 'get3']].map(([ic, k]) => `<li>${icon(ic)}<span>${esc(A(k))}</span></li>`).join('')}</ul>`;
   const head = (title, intro) => `<div class="auth-head"><h1>${esc(A(title))}</h1><p class="muted">${esc(A(intro))}</p></div>`;
   const other = `<div class="auth-or"><span>${esc(A('or'))}</span></div>
     <div class="stack auth-other">${telegramBox(api, 'login')}<a class="btn ghost" href="#/signin?tab=code">${esc(A('withCode'))}</a></div>`;
   let body;
   switch (tab) {
     case 'signup':
-      body = `${head('signupTitle', 'signupIntro')}${tabs(tab)}
+      body = `${head('signupTitle', 'signupIntro')}${gets()}${tabs(tab)}
       <form class="stack" data-form="auth-signup" novalidate>
         <label>${esc(A('name'))}<input name="name" type="text" autocomplete="name" required minlength="2" maxlength="80"></label>
         ${emailField()}${newPasswordField()}
