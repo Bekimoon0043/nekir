@@ -1,8 +1,8 @@
 // Global Sales by Nekir on sample data. For now this is the only backend it has: the Supabase side is not written
 // yet (docs/global.md). Like Qatera it is kept in this browser (localStorage), so a request made while trying the
 // app is still there after a reload. Nothing leaves the phone. Every name, phone, price and request below is a sample.
-import { phoneKey } from './shop-core.js?v=82fac1b334';
-import { FEES, LIMITS, checkRequest, checkOffer, priceOffer, advanceOf, cleanLink, refCode, NEXT, isOver, canCancel, canStep, bidProblem, needsAnswer, boardView } from './global-core.js?v=82fac1b334';
+import { phoneKey } from './shop-core.js?v=84ba8b5f84';
+import { FEES, LIMITS, checkRequest, checkOffer, priceOffer, advanceOf, cleanLink, refCode, NEXT, isOver, canCancel, canStep, bidProblem, needsAnswer, boardView } from './global-core.js?v=84ba8b5f84';
 
 const KEY = 'nekir_demo_global_v1';
 const HOUR = 3600e3;

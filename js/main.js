@@ -1,33 +1,33 @@
-import { navigation } from './welcome.js?v=82fac1b334';
+import { navigation } from './welcome.js?v=84ba8b5f84';
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=82fac1b334';
-import { render } from './views.js?v=82fac1b334';
-import { t, setLang, getLang, birr } from './i18n.js?v=82fac1b334';
-import { mountMaps, setRoutePoint } from './map.js?v=82fac1b334';
-import { icon, MARK } from './icons.js?v=82fac1b334';
-import { dayTitle, dayBanner } from './day.js?v=82fac1b334';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=82fac1b334';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=82fac1b334';
-import { tierPrice } from './filters.js?v=82fac1b334';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=82fac1b334';
-import { loadGov, govAsPlaces } from './gov.js?v=82fac1b334';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=82fac1b334';
-import { catBySlug } from './categories.js?v=82fac1b334';
-import { isWorkCat, postRules, region } from './views.js?v=82fac1b334';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=82fac1b334';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=82fac1b334';
-import { specAttrs } from './post-fields.js?v=82fac1b334';
-import { mountPdf } from './pdf-reader.js?v=82fac1b334';
-import { bindShop, mountShop } from './shop.js?v=82fac1b334';
-import { bindQatera } from './qatera.js?v=82fac1b334';
-import { bindGlobal } from './global.js?v=82fac1b334';
-import { bindEstate } from './estate.js?v=82fac1b334';
-import { bindSites } from './sites.js?v=82fac1b334';
-import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=82fac1b334';
-import { note, use } from './taste.js?v=82fac1b334';
-import { openFinder } from './finder.js?v=82fac1b334';
-import { sendReport, reasonText } from './report.js?v=82fac1b334';
-import { calm, turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=82fac1b334';
+import { createApi } from './api.js?v=84ba8b5f84';
+import { render } from './views.js?v=84ba8b5f84';
+import { t, setLang, getLang, birr } from './i18n.js?v=84ba8b5f84';
+import { mountMaps, setRoutePoint } from './map.js?v=84ba8b5f84';
+import { icon, MARK } from './icons.js?v=84ba8b5f84';
+import { dayTitle, dayBanner } from './day.js?v=84ba8b5f84';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=84ba8b5f84';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=84ba8b5f84';
+import { tierPrice } from './filters.js?v=84ba8b5f84';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=84ba8b5f84';
+import { loadGov, govAsPlaces } from './gov.js?v=84ba8b5f84';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=84ba8b5f84';
+import { catBySlug } from './categories.js?v=84ba8b5f84';
+import { isWorkCat, postRules, region } from './views.js?v=84ba8b5f84';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=84ba8b5f84';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=84ba8b5f84';
+import { specAttrs } from './post-fields.js?v=84ba8b5f84';
+import { mountPdf } from './pdf-reader.js?v=84ba8b5f84';
+import { bindShop, mountShop } from './shop.js?v=84ba8b5f84';
+import { bindQatera } from './qatera.js?v=84ba8b5f84';
+import { bindGlobal } from './global.js?v=84ba8b5f84';
+import { bindEstate } from './estate.js?v=84ba8b5f84';
+import { bindSites } from './sites.js?v=84ba8b5f84';
+import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=84ba8b5f84';
+import { note, use } from './taste.js?v=84ba8b5f84';
+import { openFinder } from './finder.js?v=84ba8b5f84';
+import { sendReport, reasonText } from './report.js?v=84ba8b5f84';
+import { calm, turn, settle, step, changeSky, startMotion, flyToCart } from './motion.js?v=84ba8b5f84';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -365,7 +365,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=82fac1b334')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=84ba8b5f84')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -532,7 +532,7 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=82fac1b334')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=84ba8b5f84')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };

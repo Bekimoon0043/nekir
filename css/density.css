@@ -101,3 +101,28 @@ html:lang(am) .nk-tiles small { font-size:13px; }
 
 /* the green strip at the very top keeps its own small controls */
 .church-strip .nk-tools :is(.btn,.btn.inline,.chip-btn) { min-height:34px; height:34px; padding-block:0; }
+
+/* ---------- item photos (owner, 2026-12-22: "on the items the images are very large") ----------
+   Every card photo was a square as wide as its column: 200-245px tall on a computer and about 180px on a phone.
+   Marketplaces now show a little wider than tall (4:3) and more cards in a row, so a screen holds more items. */
+.post-list .pic { aspect-ratio:4 / 3; }
+.ptile { aspect-ratio:4 / 3; }
+.cover { aspect-ratio:2 / 1; }
+.pstrip .pcard { flex-basis:150px; }
+.home .home-latest .post-list { --count:6; }
+@media (max-width:1100px) { .home .home-latest .post-list { --count:5; } }
+@media (max-width:900px)  { .home .home-latest .post-list { --count:4; } }
+@media (max-width:760px)  { .home .home-latest .post-list { --count:2.4; } }
+@media (min-width:1000px) {
+  .pstrip .pcard { flex-basis:170px; }
+  .pgrid { grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); gap:28px 16px; }
+  .shop-grid { grid-template-columns:repeat(4, minmax(0, 1fr)); gap:28px 18px; }
+}
+@media (min-width:1280px) {
+  .post-list, .post-list.grid { grid-template-columns:repeat(6, minmax(0, 1fr)); gap:14px; }
+  .pgrid { grid-template-columns:repeat(auto-fill, minmax(180px, 1fr)); }
+}
+/* one item's own page: the photo no longer fills the whole first screen */
+.pic.big, #view .gallery figure, #view .gallery.one figure { max-height:min(440px, 60vh); }
+/* the Shops row: cards keep a shop-card width instead of stretching three across the whole page */
+@media (min-width:761px) { .shop-grid.shops-row { grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr)); } }
