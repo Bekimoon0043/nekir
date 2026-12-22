@@ -1,5 +1,5 @@
 // Words for Nekir Real Estate: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=4f8b099029';
+import { getLang } from './i18n.js?v=5f5b4ff21c';
 const S = {
   name: ['ነኪር ሪል እስቴት', 'Nekir Real Estate'], back: ['ነኪር ሪል እስቴት', 'Nekir Real Estate'],
   title: ['ከአካባቢዎ ሰዎች ጋር በአንድ ላይ ቤት ይሥሩ', 'Build your home together with people near you'],

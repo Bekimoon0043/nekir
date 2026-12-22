@@ -1,6 +1,6 @@
 // Demo version of the admin functions. Same rules as supabase/migrations/0015_admin.sql, in simplified form.
 // What an admin decides here changes the sample data in this browser only.
-import { PARISHES } from './categories.js?v=4f8b099029';
+import { PARISHES } from './categories.js?v=5f5b4ff21c';
 
 const REASONS = ['scam', 'fake', 'forbidden', 'rude', 'other'];
 const RANGE = { protected_fee_pct: [0, 20], protected_limit_etb: [0, 1e7], auto_release_days: [1, 30] };

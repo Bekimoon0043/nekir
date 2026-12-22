@@ -1,33 +1,33 @@
-import { welcome, accent, REGIONS } from './welcome.js?v=4f8b099029';
+import { welcome, accent, REGIONS } from './welcome.js?v=5f5b4ff21c';
 export { REGIONS };
-import { dayInfo } from './calendar.js?v=4f8b099029';
+import { dayInfo } from './calendar.js?v=5f5b4ff21c';
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=4f8b099029';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=4f8b099029';
-import { DOOR_PHOTO, CAT_PHOTO, catArt, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=4f8b099029';
-import { icon } from './icons.js?v=4f8b099029';
-import { loadPlaces } from './places-store.js?v=4f8b099029';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=4f8b099029';
-import { SECTORS } from './taxonomy-sectors.js?v=4f8b099029';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=4f8b099029';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=4f8b099029';
-import { dayScreen, todayCard } from './day.js?v=4f8b099029';
-import { qateraRoute, qateraBand } from './qatera.js?v=4f8b099029';
-import { Q as qT } from './qatera-text.js?v=4f8b099029';
-import { globalRoute, globalBand } from './global.js?v=4f8b099029';
-import { G as gT } from './global-text.js?v=4f8b099029';
-import { estateRoute, estateBand } from './estate.js?v=4f8b099029';
-import { R as esT } from './estate-text.js?v=4f8b099029';
-import { sitesRoute, sitesBand } from './sites.js?v=4f8b099029';
-import { W as swT } from './sites-text.js?v=4f8b099029';
-import { coverImg, gallery, photoField } from './photos.js?v=4f8b099029';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=4f8b099029';
-import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, Y as fyT } from './foryou.js?v=4f8b099029';
-import { mine as myTaste, topCats } from './taste.js?v=4f8b099029';
-import { W as shopT } from './shop-text.js?v=4f8b099029';
-import { reportBox, reasonText } from './report.js?v=4f8b099029';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=4f8b099029';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=5f5b4ff21c';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=5f5b4ff21c';
+import { DOOR_PHOTO, CAT_PHOTO, catArt, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=5f5b4ff21c';
+import { icon } from './icons.js?v=5f5b4ff21c';
+import { loadPlaces } from './places-store.js?v=5f5b4ff21c';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=5f5b4ff21c';
+import { SECTORS } from './taxonomy-sectors.js?v=5f5b4ff21c';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=5f5b4ff21c';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=5f5b4ff21c';
+import { dayScreen, todayCard } from './day.js?v=5f5b4ff21c';
+import { qateraRoute, qateraBand } from './qatera.js?v=5f5b4ff21c';
+import { Q as qT } from './qatera-text.js?v=5f5b4ff21c';
+import { globalRoute, globalBand } from './global.js?v=5f5b4ff21c';
+import { G as gT } from './global-text.js?v=5f5b4ff21c';
+import { estateRoute, estateBand } from './estate.js?v=5f5b4ff21c';
+import { R as esT } from './estate-text.js?v=5f5b4ff21c';
+import { sitesRoute, sitesBand } from './sites.js?v=5f5b4ff21c';
+import { W as swT } from './sites-text.js?v=5f5b4ff21c';
+import { coverImg, gallery, photoField } from './photos.js?v=5f5b4ff21c';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=5f5b4ff21c';
+import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, Y as fyT } from './foryou.js?v=5f5b4ff21c';
+import { mine as myTaste, topCats } from './taste.js?v=5f5b4ff21c';
+import { W as shopT } from './shop-text.js?v=5f5b4ff21c';
+import { reportBox, reasonText } from './report.js?v=5f5b4ff21c';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=5f5b4ff21c';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -158,12 +158,12 @@ export async function home(api, now = new Date()) {
     <section class="trust" aria-label="${esc(t('trustTitle').replace(/\*/g, ''))}"><div class="trust-grid">${[['shield', 1], ['money', 2], ['star', 3]].map(([a, n]) => `<div class="trust-card"><span class="trust-art">${icon(a === 'money' ? 'bank' : a)}</span><div><h3>${esc(t('trust' + n))}</h3><p>${esc(t('trust' + n + 'Sub'))}</p></div></div>`).join('')}</div></section>
     <section class="faq"><h2>${accent(t('faqTitle'))}</h2><div class="faq-list">${faq}</div></section>
     </div>
-    <footer class="foot"><details class="site-links"><summary>${en ? 'More about Nekir' : 'ስለ ነኪር'}${icon('chev')}</summary><div class="foot-in">
+    <footer class="foot"><div class="foot-in">
       <div class="stack"><b class="foot-brand"><span class="nk-logo" role="img" aria-label="Nekir"><span></span></span></b><p class="muted">${esc(t('tagline'))}</p>
         <a class="btn ghost inline" href="https://t.me/${esc(globalThis.NEKIR_CONFIG?.botUsername ?? 'Nekir_market_bot')}" target="_blank" rel="noopener">${icon('send')} Telegram</a></div>
       <nav aria-label="${esc(t('sections'))}"><b class="foot-h">${esc(t('sections'))}</b>${DOORS.map(d => `<a href="#/door/${d.id}">${esc(pick(d))}</a>`).join('')}</nav>
       <nav aria-label="${esc(t('me'))}"><b class="foot-h">Nekir</b>${[['#/shops', shopT('shops')], ['#/myshop', shopT('openYours')], ...(api.qtHome ? [['#/qatera', qT('name')]] : []), ...(api.glHome ? [['#/global', gT('name')]] : []), ...(api.esHome ? [['#/estate', esT('name')]] : []), ...(api.swHome ? [['#/sites', swT('name')]] : []), ['#/foryou', fyT('title')], ['#/prices', t('priceBoard')], ['#/map', t('qMap')], ...(ridesOn() ? [['#/drive', t('driverMode')]] : []), ['#/day', t('today')], ['#/credits', t('credits')]].map(([href, label]) => `<a href="${href}">${esc(label)}</a>`).join('')}</nav>
-    </div></details><p class="foot-copy">© ${now.getFullYear()} Nekir</p></footer>
+    </div><p class="foot-copy">© ${now.getFullYear()} Nekir</p></footer>
   </div>`;
 }
 
@@ -1106,9 +1106,9 @@ export async function render(path, q, api) {
     case 'verify':  return { html: await verify(api), tab: 'me' };
     case 'admin': {                                         // for anyone else there is no such page
       const m = await api.me();
-      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=4f8b099029')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
+      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=5f5b4ff21c')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
     }
-    case 'credits': return { html: (await import('./credits.js?v=4f8b099029')).creditsScreen(), tab: 'home' };
+    case 'credits': return { html: (await import('./credits.js?v=5f5b4ff21c')).creditsScreen(), tab: 'home' };
     case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };
   }
