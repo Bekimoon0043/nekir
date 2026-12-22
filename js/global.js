@@ -1,15 +1,15 @@
 // Global Sales by Nekir screens: the landing page, asking, one request with its offers and chat, the bid board and
 // the admin's desk. The rules are in global-core.js. Screens return HTML strings like views.js; all user text goes through esc().
 // The layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); gl- ones are in css/global.css.
-import { heroPic } from './bento.js?v=1c5a8a1634';
-import { esc, birr, when, getLang } from './i18n.js?v=1c5a8a1634';
-import { icon, MARK } from './icons.js?v=1c5a8a1634';
-import { emptyIcon } from './pics.js?v=1c5a8a1634';
-import { toEthiopian, formatEth } from './calendar.js?v=1c5a8a1634';
-import { G, sayGError } from './global-text.js?v=1c5a8a1634';
-import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=1c5a8a1634';
-import { CITIES, cityName } from './qatera-core.js?v=1c5a8a1634';
-import { note } from './taste.js?v=1c5a8a1634';
+import { heroPic } from './bento.js?v=fee8fd7cad';
+import { esc, birr, when, getLang } from './i18n.js?v=fee8fd7cad';
+import { icon, MARK } from './icons.js?v=fee8fd7cad';
+import { emptyIcon } from './pics.js?v=fee8fd7cad';
+import { toEthiopian, formatEth } from './calendar.js?v=fee8fd7cad';
+import { G, sayGError } from './global-text.js?v=fee8fd7cad';
+import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=fee8fd7cad';
+import { CITIES, cityName } from './qatera-core.js?v=fee8fd7cad';
+import { note } from './taste.js?v=fee8fd7cad';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());

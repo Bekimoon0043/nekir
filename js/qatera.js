@@ -1,12 +1,12 @@
 // Nekir Qatera screens: the landing page with a price estimate, booking, tracking, becoming an agent and the agent's desk.
 // The rules are in qatera-core.js. Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, getLang } from './i18n.js?v=1c5a8a1634';
-import { icon } from './icons.js?v=1c5a8a1634';
-import { emptyIcon } from './pics.js?v=1c5a8a1634';
-import { toEthiopian, formatEth } from './calendar.js?v=1c5a8a1634';
-import { Q, sayQError } from './qatera-text.js?v=1c5a8a1634';
-import { rideBar, heroPic } from './bento.js?v=1c5a8a1634';
-import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=1c5a8a1634';
+import { esc, birr, when, getLang } from './i18n.js?v=fee8fd7cad';
+import { icon } from './icons.js?v=fee8fd7cad';
+import { emptyIcon } from './pics.js?v=fee8fd7cad';
+import { toEthiopian, formatEth } from './calendar.js?v=fee8fd7cad';
+import { Q, sayQError } from './qatera-text.js?v=fee8fd7cad';
+import { rideBar, heroPic } from './bento.js?v=fee8fd7cad';
+import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=fee8fd7cad';
 
 const cn = name => cityName(name, getLang());
 const ethDay = iso => { const e = toEthiopian(new Date(iso)); return formatEth(e, e.wd, getLang()); };
