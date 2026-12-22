@@ -1,0 +1,103 @@
+/* Density (owner, 2026-12-22: "everything looks big on all pages"). Loads last, so every size change is in one place.
+   Measured against current marketplaces and product sites (Airbnb, Etsy, Shopify, Stripe, Jiji):
+   body text 15-16px; top bar 56-64px; page titles 28-36px on a computer and 22-26px on a phone; section titles 20-22px;
+   buttons, chips and fields 36-40px tall under a mouse and 44px under a finger (Apple and Google's touch size).
+   Nekir had 17px body text, a 76px top bar, 48px buttons and fields everywhere, 26-28px section titles and 42-48px heroes.
+   Kept: Amharic never under 13px, and Amharic body text stays a step above English (its vowel marks need it). */
+
+/* ---------- type ---------- */
+body { font-size:15px; line-height:1.55; }
+html:lang(am) body { font-size:16px; }
+h1 { font-size:1.6rem; }
+h2 { font-size:1.25rem; }
+.home section > h2, .home .section-head h2, #view .section-head h2 { font-size:22px; letter-spacing:-.01em; }
+.post-page h1 { font-size:1.6rem; } .big-price .price { font-size:1.35rem; }
+.auth-head h1 { font-size:1.75rem; } .shop-head h1 { font-size:1.75rem; } .fy-page h1 { font-size:1.6rem; }
+.lead { font-size:.9rem; }
+
+/* ---------- top of the page ---------- */
+:root { --mast:64px; }
+.nk-logo { width:136px; }
+.nk-nav { gap:14px; }
+.nk-nav>a:not(.nk-logo),#find-btn { min-height:36px; }
+@media (min-width:761px) { .nk-nav>a.nk-pill { padding:0 16px; font-size:14px; } }
+#me-btn .avatar { width:34px; height:34px; font-size:.9rem; }
+
+/* ---------- controls: smaller under a mouse, still 44px under a finger ---------- */
+.btn { min-height:44px; padding-inline:20px; }
+.tab { min-height:40px; padding:6px 14px; }
+input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="datetime-local"], input[type="search"],
+input[type="email"], input[type="password"], input[type="url"], select, textarea { min-height:44px; }
+@media (hover:hover) and (pointer:fine) {
+  .btn { min-height:40px; padding-inline:18px; }
+  .tab, .tabs.seg .tab, .chips .tab { min-height:36px; }
+  .qt-desk .tab, .gl-desk .tab, .gl .tabs .tab, .es-desk .tab, .adm-nav .tab { min-height:38px; }
+  input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="datetime-local"], input[type="search"],
+  input[type="email"], input[type="password"], input[type="url"], select, textarea { min-height:40px; }
+  .btn.inline { min-height:38px; padding:6px 16px; }
+  :is(input[type="text"], input[type="number"], input[type="tel"], input[type="date"], input[type="datetime-local"], input[type="search"],
+  input[type="email"], input[type="password"], input[type="url"], select) { padding-block:7px; }
+  .padd { width:36px; height:36px; font-size:1.1rem; }
+  .nf-acts .btn { min-height:42px; font-size:14px; }
+  .chip-btn { min-width:36px; height:36px; }
+}
+
+/* ---------- home ---------- */
+.home .today-card { padding:12px 22px; border-radius:20px; }
+.tc-saint { font-size:16px; } .tc-date { font-size:15px; }
+.tc-more { min-height:36px; padding:0 16px; }
+.intro { padding:clamp(22px,2.2vw,32px) 4.5%; }
+#view .intro h1 { font-size:clamp(24px,3vw,40px); margin:10px 0; }
+.intro p { font-size:clamp(14px,1.15vw,17px); }
+.intro button { height:42px; font-size:14px; padding-inline:22px; }
+.nk-tiles a { padding:10px 4px; border-radius:14px; font-size:14px; }
+.nk-tiles a span { width:40px; height:40px; border-radius:13px; margin-bottom:6px; }
+.nk-tiles a span svg.i { width:19px; height:19px; }
+.nk-tiles small { font-size:12.5px; }
+html:lang(am) .nk-tiles small { font-size:13px; }
+.browse-switch button { font-size:15px; padding:10px 0; }
+
+/* ---------- section heroes ---------- */
+#view .door-head { min-height:clamp(96px,8.5vw,136px); padding:16px 3.5%; border-radius:16px; }
+#view .door-head h1 { font-size:clamp(22px,2.2vw,32px); }
+#view .door-head p { font-size:clamp(13px,1vw,15px); }
+@media (min-width:760px) {
+  .qt-hero { gap:36px; padding-block:28px; } .qt-hero h1 { font-size:1.9rem; }
+}
+.qt-hero h1 { font-size:1.45rem; }
+
+/* ---------- cards ---------- */
+.card { padding:12px; }
+.pname { font-size:.92rem; }
+.post-list .head .price { font-size:1.08rem; }
+.faq summary { min-height:52px; font-size:1rem; }
+.home .open-shop h2 { font-size:clamp(1.4rem,4.5vw,1.9rem); }
+.open-shop li { padding:12px 0; font-size:.98rem; }
+.stat b { font-size:1.3rem; }
+
+/* ---------- phones ---------- */
+@media (max-width:760px) {
+  :root { --mast:56px; }
+  .nk-logo { width:118px; }
+  h1 { font-size:1.4rem; }
+  .home section > h2, .home .section-head h2, #view .section-head h2 { font-size:19px; }
+  .post-page h1, .fy-page h1 { font-size:1.35rem; }
+  .auth-head h1, .shop-head h1 { font-size:1.5rem; }
+  #view .intro h1 { font-size:clamp(21px,5.6vw,28px); }
+  #view .door-head { min-height:84px; padding:14px 16px; }
+  #view .door-head h1 { font-size:22px; }
+  .nk-tiles a { padding:9px 2px; font-size:13.5px; }
+  .nk-tiles a span { width:36px; height:36px; }
+  .nav a { min-height:52px; padding:6px 4px; }
+  .nav svg.i { width:20px; height:20px; }
+  .browse-switch button { font-size:14px; }
+  .nk-nav>a.nk-pill { min-height:38px; }
+  .landscape { height:clamp(180px,47vw,270px); }
+  .intro .find-box { margin-top:clamp(124px,32vw,190px); }
+}
+
+/* iPhones zoom into any field whose text is under 16px; body text is now 15px, so fields keep 16px under a finger */
+@media (pointer:coarse) { input, select, textarea { font-size:16px; } }
+
+/* the green strip at the very top keeps its own small controls */
+.church-strip .nk-tools :is(.btn,.btn.inline,.chip-btn) { min-height:34px; height:34px; padding-block:0; }

@@ -1,5 +1,5 @@
 // Words for Global Sales by Nekir: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=fee8fd7cad';
+import { getLang } from './i18n.js?v=82fac1b334';
 const S = {
   name: ['ነኪር ዓለም አቀፍ ሽያጭ', 'Global Sales by Nekir'], nav: ['ዓለም አቀፍ', 'Global'], back: ['ዓለም አቀፍ ሽያጭ', 'Global Sales'],
   title: ['ከዓለም ዙሪያ የሚፈልጉትን ማንኛውንም ነገር ይጠይቁ፤ ነኪር ያመጣልዎታል', 'Ask for anything from anywhere in the world. Nekir brings it to you'],

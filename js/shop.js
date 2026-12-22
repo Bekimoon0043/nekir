@@ -1,20 +1,20 @@
 // Shops: storefronts, one cart for many shops, orders, and the owner's side (reports, products, codes,
 // customers, staff, cash). The counter till is in till.js; the rules are in shop-core.js.
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=fee8fd7cad';
-import { accent } from './welcome.js?v=fee8fd7cad';
-import { icon } from './icons.js?v=fee8fd7cad';
-import { emptyIcon, noPhoto, small } from './pics.js?v=fee8fd7cad';
-import { CATEGORIES, catBySlug } from './categories.js?v=fee8fd7cad';
-import { toEthiopian, formatEth } from './calendar.js?v=fee8fd7cad';
-import { shrink, checkPhotos } from './photos.js?v=fee8fd7cad';
-import { W, sayError } from './shop-text.js?v=fee8fd7cad';
-import { tillScreen, bindTill } from './till.js?v=fee8fd7cad';
-import { receipt } from './receipt.js?v=fee8fd7cad';
-import { reportBox } from './report.js?v=fee8fd7cad';
-import * as core from './shop-core.js?v=fee8fd7cad';
-import { aboutGoods } from './foryou.js?v=fee8fd7cad';
-import { note } from './taste.js?v=fee8fd7cad';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=82fac1b334';
+import { accent } from './welcome.js?v=82fac1b334';
+import { icon } from './icons.js?v=82fac1b334';
+import { emptyIcon, noPhoto, small } from './pics.js?v=82fac1b334';
+import { CATEGORIES, catBySlug } from './categories.js?v=82fac1b334';
+import { toEthiopian, formatEth } from './calendar.js?v=82fac1b334';
+import { shrink, checkPhotos } from './photos.js?v=82fac1b334';
+import { W, sayError } from './shop-text.js?v=82fac1b334';
+import { tillScreen, bindTill } from './till.js?v=82fac1b334';
+import { receipt } from './receipt.js?v=82fac1b334';
+import { reportBox } from './report.js?v=82fac1b334';
+import * as core from './shop-core.js?v=82fac1b334';
+import { aboutGoods } from './foryou.js?v=82fac1b334';
+import { note } from './taste.js?v=82fac1b334';
 
 // ---------- the cart lives on the phone ----------
 const CART = 'nekir_cart';
