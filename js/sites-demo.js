@@ -1,8 +1,8 @@
 // Websites by Nekir on sample data. For now this is the only backend it has: the Supabase side is not written yet
 // (docs/sites.md). Kept in this browser (localStorage) like Qatera and Global Sales; nothing leaves the phone.
 // Every business, phone, price and address below is a sample (example.com is a reserved name, never a real site).
-import { phoneKey } from './shop-core.js?v=d502d5f605';
-import { LIMITS, EXTRAS, LANGS, estimate, advanceOf, checkOrder, checkQuote, canCancel, NEXT, launchProblem, needsAnswer, isOver, refCode, cleanLink } from './sites-core.js?v=d502d5f605';
+import { phoneKey } from './shop-core.js?v=12ce678c43';
+import { LIMITS, EXTRAS, LANGS, estimate, advanceOf, checkOrder, checkQuote, canCancel, NEXT, launchProblem, needsAnswer, isOver, refCode, cleanLink } from './sites-core.js?v=12ce678c43';
 
 const KEY = 'nekir_demo_sites_v1';
 const HOUR = 3600e3;

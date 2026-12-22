@@ -1,14 +1,15 @@
 // Global Sales by Nekir screens: the landing page, asking, one request with its offers and chat, the bid board and
 // the admin's desk. The rules are in global-core.js. Screens return HTML strings like views.js; all user text goes through esc().
 // The layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); gl- ones are in css/global.css.
-import { esc, birr, when, getLang } from './i18n.js?v=d502d5f605';
-import { icon, MARK } from './icons.js?v=d502d5f605';
-import { emptyIcon } from './pics.js?v=d502d5f605';
-import { toEthiopian, formatEth } from './calendar.js?v=d502d5f605';
-import { G, sayGError } from './global-text.js?v=d502d5f605';
-import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=d502d5f605';
-import { CITIES, cityName } from './qatera-core.js?v=d502d5f605';
-import { note } from './taste.js?v=d502d5f605';
+import { heroPic } from './bento.js?v=12ce678c43';
+import { esc, birr, when, getLang } from './i18n.js?v=12ce678c43';
+import { icon, MARK } from './icons.js?v=12ce678c43';
+import { emptyIcon } from './pics.js?v=12ce678c43';
+import { toEthiopian, formatEth } from './calendar.js?v=12ce678c43';
+import { G, sayGError } from './global-text.js?v=12ce678c43';
+import { SOURCES, KINDS, STEPS, FEES, sourceOf, linkHost } from './global-core.js?v=12ce678c43';
+import { CITIES, cityName } from './qatera-core.js?v=12ce678c43';
+import { note } from './taste.js?v=12ce678c43';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());
@@ -45,7 +46,7 @@ export const globalBand = () => `<section class="qt-band gl-band"><img src="icon
 async function landing(api) {
   const d = await api.glHome();
   return `<div class="qt gl stack-lg">
-    <section class="qt-hero"><div class="stack"><p class="qt-kicker">${icon('globe')} ${esc(G('name'))}</p><h1>${esc(G('title'))}</h1><p class="lead">${esc(G('lead'))}</p>
+    <section class="qt-hero has-photo">${heroPic('samsung-a14')}<div class="stack"><p class="qt-kicker">${icon('globe')} ${esc(G('name'))}</p><h1>${esc(G('title'))}</h1><p class="lead">${esc(G('lead'))}</p>
         <div class="row qt-acts"><a class="btn ghost inline" href="#/global/bids">${icon('gavel')} ${esc(G('board'))}</a>${d.admin ? `<a class="btn ghost inline" href="#/global/desk">${icon('till')} ${esc(G('desk'))}${d.waiting ? ` <b class="adm-n">${d.waiting}</b>` : ''}</a>` : ''}</div></div>
       <form class="card stack qt-calc" data-form="gl-start"><label>${esc(G('startLabel'))}<input name="title" type="text" required minlength="4" maxlength="100" placeholder="${esc(G('startPh'))}" autocomplete="off"></label>
         <button class="btn primary" type="submit">${esc(G('startGo'))}</button><p class="small muted">${esc(G('whatHint'))}</p></form></section>

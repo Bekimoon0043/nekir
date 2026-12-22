@@ -2,12 +2,13 @@
 // and the admin's desk. The rules are in estate-core.js. Screens return HTML strings like views.js; all user text goes
 // through esc(). Layout classes that start with qt- are shared with Nekir Qatera (css/qatera.css); es- ones are in css/estate.css.
 // No stock photo is put on a project: people would take it for the land itself (see pics.js).
-import { esc, birr, when, getLang } from './i18n.js?v=d502d5f605';
-import { icon, MARK } from './icons.js?v=d502d5f605';
-import { emptyIcon } from './pics.js?v=d502d5f605';
-import { R, sayRError } from './estate-text.js?v=d502d5f605';
-import { KINDS, TENURES, STEPS, RATES, MIN_M2, CITIES, SUBCITIES, plan, payments, regionOf, subName, nearKey, firstLevel } from './estate-core.js?v=d502d5f605';
-import { cityName } from './qatera-core.js?v=d502d5f605';
+import { heroPic } from './bento.js?v=12ce678c43';
+import { esc, birr, when, getLang } from './i18n.js?v=12ce678c43';
+import { icon, MARK } from './icons.js?v=12ce678c43';
+import { emptyIcon } from './pics.js?v=12ce678c43';
+import { R, sayRError } from './estate-text.js?v=12ce678c43';
+import { KINDS, TENURES, STEPS, RATES, MIN_M2, CITIES, SUBCITIES, plan, payments, regionOf, subName, nearKey, firstLevel } from './estate-core.js?v=12ce678c43';
+import { cityName } from './qatera-core.js?v=12ce678c43';
 
 const en = () => getLang() === 'en';
 const cn = name => cityName(name, getLang());
@@ -77,7 +78,7 @@ async function landing(api, q) {
   const d = await api.esHome({ home, sub: q.sub ?? '', woreda: q.w ?? '', kebele: q.k ?? '' });
   const mine = [...d.lands.map(l => ['own', l]), ...d.joined.map(l => ['in', l])];
   return `<div class="qt es stack-lg">
-    <section class="qt-hero"><div class="stack"><p class="qt-kicker">${icon('home')} ${esc(R('name'))}</p><h1>${esc(R('title'))}</h1><p class="lead">${esc(R('lead'))}</p>
+    <section class="qt-hero has-photo">${heroPic('masonry')}<div class="stack"><p class="qt-kicker">${icon('home')} ${esc(R('name'))}</p><h1>${esc(R('title'))}</h1><p class="lead">${esc(R('lead'))}</p>
         <div class="row qt-acts"><a class="btn primary inline" href="#/estate/post">${icon('plus')} ${esc(R('postLand'))}</a><a class="btn ghost inline" href="#/estate/wish">${esc(R('wantHome'))}</a>
         ${d.admin ? `<a class="btn ghost inline" href="#/estate/desk">${icon('till')} ${esc(R('desk'))}${d.waiting ? ` <b class="adm-n">${d.waiting}</b>` : ''}</a>` : ''}</div>
         <p class="small muted">${d.people} ${esc(R('peopleWait'))}</p></div>

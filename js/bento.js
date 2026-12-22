@@ -1,14 +1,14 @@
 // "Nekir services" on the home page (2026-12-22): Qatera, Global Sales, Real Estate and Websites as photo tiles under
 // the latest listings, so they are not only behind the Services tab and in the footer. Each tile says one true thing
 // from its own data (how many agents, open requests, plots, live sites), and Qatera shows its next trucks filling up.
-import { esc, birr, getLang } from './i18n.js?v=d502d5f605';
-import { icon } from './icons.js?v=d502d5f605';
-import { photo } from './pics.js?v=d502d5f605';
-import { Q } from './qatera-text.js?v=d502d5f605';
-import { G } from './global-text.js?v=d502d5f605';
-import { R } from './estate-text.js?v=d502d5f605';
-import { W } from './sites-text.js?v=d502d5f605';
-import { cityName } from './qatera-core.js?v=d502d5f605';
+import { esc, birr, getLang } from './i18n.js?v=12ce678c43';
+import { icon } from './icons.js?v=12ce678c43';
+import { photo } from './pics.js?v=12ce678c43';
+import { Q } from './qatera-text.js?v=12ce678c43';
+import { G } from './global-text.js?v=12ce678c43';
+import { R } from './estate-text.js?v=12ce678c43';
+import { W } from './sites-text.js?v=12ce678c43';
+import { cityName } from './qatera-core.js?v=12ce678c43';
 
 const S = {
   head: ['የነኪር አገልግሎቶች', 'Nekir services'],
@@ -21,6 +21,9 @@ const S = {
   pricesSub: ['ከገበያው የተሰበሰቡ', 'Gathered from the market'],
 };
 const L = k => S[k][getLang() === 'en' ? 1 : 0];
+
+// the photo behind a service page's opening band: the same picture as its tile on the home page
+export const heroPic = name => photo(name, { large: true, eager: true, cls: 'qt-hero-pic' });
 
 // A fill bar with a small truck at the end of what is loaded; it drives there when the bar comes into view (motion.js).
 export const rideBar = (pct, label, moving = false) => {

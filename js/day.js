@@ -1,9 +1,9 @@
 // "Today in the Church": the home-page banner and the #/day screen.
 // Both return HTML strings and touch no DOM, so they can be tested in Node. Everything goes through esc().
-import { dayCard } from './saints.js?v=d502d5f605';
-import { formatEth, nextFeast, MONTHS_AM, MONTHS_EN } from './calendar.js?v=d502d5f605';
-import { esc, pick, getLang } from './i18n.js?v=d502d5f605';
-import { MARK } from './icons.js?v=d502d5f605';
+import { dayCard } from './saints.js?v=12ce678c43';
+import { formatEth, nextFeast, MONTHS_AM, MONTHS_EN } from './calendar.js?v=12ce678c43';
+import { esc, pick, getLang } from './i18n.js?v=12ce678c43';
+import { MARK } from './icons.js?v=12ce678c43';
 
 const L = {
   title:     ['ዛሬ በቤተ ክርስቲያን', 'Today in the Church'],
@@ -77,7 +77,7 @@ export function todayCard(now = new Date()) {
       <q class="tc-quote">${esc(clip(pick(c.quote), 110))}</q></div>
     <div class="tc-chips">${c.fast ? `<span class="tc-chip fast">${esc(say('fast'))} · ${esc(pick(c.fast))}</span>` : `<span class="tc-chip">${esc(say('noFast'))}</span>`}
       ${nf ? `<span class="tc-chip feast">${esc(say('next'))}: ${esc(pick(nf))} · ${esc(soon)}</span>` : ''}</div>
-    <span class="tc-more" aria-hidden="true">${esc(say('readMore'))} <span>→</span></span>
+    <span class="tc-more" aria-hidden="true"><b class="tc-more-t">${esc(say('readMore'))}</b> <span>→</span></span>
   </section>`;
 }
 

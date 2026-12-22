@@ -54,7 +54,7 @@ let watcher = null, barWatch = null, rideWatch = null;
 export function settle(view, { first = false, back = false } = {}) {
   watcher?.disconnect(); barWatch?.disconnect(); rideWatch?.disconnect();
   // the price bar steps aside while the offer form itself is on screen
-  const bar = view.querySelector('[data-act-bar]'), form = view.querySelector('form[data-form="respond"]');
+  const bar = view.querySelector('[data-act-bar]'), form = view.querySelector('.post-act') ?? view.querySelector('form[data-form="respond"]');      // the offer form, or the sign-up card in its place
   if (bar && form && globalThis.IntersectionObserver) { barWatch = new IntersectionObserver(es => bar.classList.toggle('away', es.at(-1).isIntersecting), { rootMargin: '0px 0px -120px' }); barWatch.observe(form); }
   doc.body.classList.toggle('first', first);
   // a photo that has not arrived yet waits unseen, then fades in

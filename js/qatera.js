@@ -1,12 +1,12 @@
 // Nekir Qatera screens: the landing page with a price estimate, booking, tracking, becoming an agent and the agent's desk.
 // The rules are in qatera-core.js. Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, getLang } from './i18n.js?v=d502d5f605';
-import { icon } from './icons.js?v=d502d5f605';
-import { emptyIcon } from './pics.js?v=d502d5f605';
-import { toEthiopian, formatEth } from './calendar.js?v=d502d5f605';
-import { Q, sayQError } from './qatera-text.js?v=d502d5f605';
-import { rideBar } from './bento.js?v=d502d5f605';
-import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=d502d5f605';
+import { esc, birr, when, getLang } from './i18n.js?v=12ce678c43';
+import { icon } from './icons.js?v=12ce678c43';
+import { emptyIcon } from './pics.js?v=12ce678c43';
+import { toEthiopian, formatEth } from './calendar.js?v=12ce678c43';
+import { Q, sayQError } from './qatera-text.js?v=12ce678c43';
+import { rideBar, heroPic } from './bento.js?v=12ce678c43';
+import { CITIES, STEPS, RATES, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=12ce678c43';
 
 const cn = name => cityName(name, getLang());
 const ethDay = iso => { const e = toEthiopian(new Date(iso)); return formatEth(e, e.wd, getLang()); };
@@ -49,7 +49,7 @@ async function landing(api, q) {
           : `<a class="btn primary" href="#/qatera/send?from=${encodeURIComponent(q.from)}&to=${encodeURIComponent(q.to)}&kg=${encodeURIComponent(q.kg)}">${esc(Q('sendThis'))}</a>`}</div>`;
   const deskLink = d.agent?.status === 'approved' || d.admin ? `<a class="btn ghost inline" href="#/qatera/desk">${icon('till')} ${esc(Q('desk'))}</a>` : `<a class="btn ghost inline" href="#/qatera/agent">${esc(Q('beAgent'))}</a>`;
   return `<div class="qt stack-lg">
-    <section class="qt-hero"><div class="stack"><p class="qt-kicker">${icon('truck')} ${esc(Q('name'))}</p><h1>${esc(Q('title'))}</h1><p class="lead">${esc(Q('lead'))}</p>
+    <section class="qt-hero has-photo">${heroPic('isuzu')}<div class="stack"><p class="qt-kicker">${icon('truck')} ${esc(Q('name'))}</p><h1>${esc(Q('title'))}</h1><p class="lead">${esc(Q('lead'))}</p>
         <div class="row qt-acts"><a class="btn primary inline" href="#/qatera/send">${esc(Q('send'))}</a>${deskLink}</div></div>
       <form class="card stack qt-calc" data-form="qt-quote"><b>${esc(Q('calc'))}</b>
         <div class="qt-two"><label>${esc(Q('from'))}${citySelect('from', q.from)}</label><label>${esc(Q('to'))}${citySelect('to', q.to)}</label></div>

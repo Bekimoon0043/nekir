@@ -1,12 +1,13 @@
 // Websites by Nekir screens: the landing page with packages, ordering, one order with its price, chat and review,
 // and the team's desk. The rules are in sites-core.js. Screens return HTML strings like views.js; all user text goes
 // through esc(). qt- layout classes come from css/qatera.css, gl- ones from css/global.css, ws- ones from css/sites.css.
-import { esc, birr, when, getLang } from './i18n.js?v=d502d5f605';
-import { icon, MARK } from './icons.js?v=d502d5f605';
-import { emptyIcon } from './pics.js?v=d502d5f605';
-import { W, sayWError } from './sites-text.js?v=d502d5f605';
-import { PACKAGES, LANGS, EXTRAS, STEPS, packageOf, estimate } from './sites-core.js?v=d502d5f605';
-import { linkHost } from './global-core.js?v=d502d5f605';
+import { heroPic } from './bento.js?v=12ce678c43';
+import { esc, birr, when, getLang } from './i18n.js?v=12ce678c43';
+import { icon, MARK } from './icons.js?v=12ce678c43';
+import { emptyIcon } from './pics.js?v=12ce678c43';
+import { W, sayWError } from './sites-text.js?v=12ce678c43';
+import { PACKAGES, LANGS, EXTRAS, STEPS, packageOf, estimate } from './sites-core.js?v=12ce678c43';
+import { linkHost } from './global-core.js?v=12ce678c43';
 
 const back = (href = '#/sites', label = W('back')) => `<a class="small muted" href="${href}">← ${esc(label)}</a>`;
 const empty = (msg, ic = 'laptop', extra = '') => `<div class="empty">${emptyIcon(ic)}<p>${esc(msg)}</p>${extra}</div>`;
@@ -31,7 +32,7 @@ export const sitesBand = () => `<section class="qt-band ws-band"><img src="icons
 async function landing(api) {
   const d = await api.swHome();
   return `<div class="qt ws stack-lg">
-    <section class="qt-hero"><div class="stack"><p class="qt-kicker">${icon('laptop')} ${esc(W('name'))}</p><h1>${esc(W('title'))}</h1><p class="lead">${esc(W('lead'))}</p>
+    <section class="qt-hero has-photo">${heroPic('office')}<div class="stack"><p class="qt-kicker">${icon('laptop')} ${esc(W('name'))}</p><h1>${esc(W('title'))}</h1><p class="lead">${esc(W('lead'))}</p>
       <div class="row qt-acts"><a class="btn primary inline" href="#/sites/order">${esc(W('order'))}</a>${d.admin ? `<a class="btn ghost inline" href="#/sites/desk">${icon('till')} ${esc(W('desk'))}${d.waiting ? ` <b class="adm-n">${d.waiting}</b>` : ''}</a>` : ''}</div></div>
       <div class="card stack qt-calc"><b>${esc(W('extras'))}</b>${extrasList()}<p class="small muted">${esc(W('included'))}</p></div></section>
     ${d.mine.length ? `<section class="stack"><h2>${esc(W('mine'))}</h2><div class="stack">${d.mine.map(mineCard).join('')}</div></section>` : ''}
