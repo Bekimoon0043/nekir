@@ -2,8 +2,9 @@
 // the facts and skills on a job's page, the application form, and the two forms the Telegram bot opens
 // (#/tg/job and #/tg/apply), which hand their answers back to the bot. The fields, checks and the
 // channel text are in job-core.js, shared with the bot (tools/bot-jobs.mjs).
-import { esc, getLang, setLang } from './i18n.js?v=c65565385f';
-import { JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS, GENDERS, EDUCATION, MAX, jw, cleanJob, cleanApplication, jobFromPost, jobFacts, employerText, today, bytes } from './job-core.js?v=c65565385f';
+import { esc, getLang, setLang, when } from './i18n.js?v=4a5985a56f';
+import { icon } from './icons.js?v=4a5985a56f';
+import { JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS, GENDERS, EDUCATION, MAX, jw, cleanJob, cleanApplication, jobFromPost, jobFacts, employerText, today, bytes } from './job-core.js?v=4a5985a56f';
 
 const W = {
   tip:        ['ግልጽ ማስታወቂያ ጥሩ አመልካች ያመጣል፦ ሥራው ምን እንደሆነ፣ የሥራ ሰዓቱን፣ ቦታውን እና ክፍያውን ይጻፉ።', 'A clear post brings better applicants: say what the work is, the hours, the place and the pay.'],
@@ -64,6 +65,25 @@ const W = {
   bad_job_type: ['የሥራ ዓይነቱን ይምረጡ።', 'Choose the job type.'],
   bad_deadline: ['የማመልከቻ ማብቂያ ቀኑ አልፏል። ሌላ ቀን ይምረጡ።', 'The deadline is in the past. Choose a later day.'],
   bad_cover:  ['የማመልከቻ ደብዳቤ ይጻፉ (ቢያንስ 20 ፊደል)።', 'Write a cover letter (at least 20 characters).'],
+  // the job page the channel button opens
+  loadingJob: ['ሥራው በመጫን ላይ…', 'Loading the job…'],
+  badLink:    ['ይህ አገናኝ ትክክል አይደለም። ሥራውን ከNekir ቻናል ይክፈቱ።', 'This link is not valid. Open the job from the Nekir channel.'],
+  offline:    ['ሥራውን አሁን መክፈት አልተቻለም። ትንሽ ቆይተው እንደገና ይሞክሩ፣ ወይም ዝርዝሩን በቦቱ ይመልከቱ።', 'The job cannot be opened right now. Try again in a little while, or see the details in the bot.'],
+  retry:      ['እንደገና ሞክር', 'Try again'],
+  inBot:      ['በቦቱ ይመልከቱ', 'See it in the bot'],
+  posted:     ['የተለጠፈው', 'Posted'],
+  closedJob:  ['ይህ ሥራ ተዘግቷል፤ ማመልከት አይቻልም።', 'This job is closed. You can no longer apply.'],
+  back:       ['ተመለስ', 'Back'],
+  done:       ['ማመልከቻዎ ተልኳል', 'Your application was sent'],
+  doneHint:   ['ቀጣሪው ማመልከቻዎን በቴሌግራም ይቀበላል፤ ከወደዱት በቴሌግራም ያገኙዎታል። መልካም ዕድል!', 'The employer receives it on Telegram and will write to you there if it fits. Good luck!'],
+  closeBtn:   ['ዝጋ', 'Close'],
+  e_notFound: ['ይህ ሥራ አልተገኘም፤ ተወግዶ ሊሆን ይችላል።', 'This job was not found. It may have been removed.'],
+  e_isClosed: ['ይህ ሥራ ተዘግቷል፤ ማመልከት አይቻልም።', 'This job is closed. You can no longer apply.'],
+  e_ownJob:   ['ይህ እርስዎ የለጠፉት ሥራ ነው።', 'This is the job you posted.'],
+  e_already:  ['ለዚህ ሥራ አስቀድመው አመልክተዋል።', 'You have already applied for this job.'],
+  e_noReach:  ['ቀጣሪውን ማግኘት አልተቻለም። ቆይተው እንደገና ይሞክሩ።', 'We could not reach the employer. Please try again later.'],
+  e_notTelegram: ['ለማመልከት ገጹን ከቴሌግራም ይክፈቱ።', 'Open this page from Telegram to apply.'],
+  e_tooMany:  ['በጣም ብዙ ማመልከቻ ተልኳል። ከአንድ ሰዓት በኋላ ይሞክሩ።', 'Too many applications. Try again in an hour.'],
 };
 const J = k => esc(W[k][getLang() === 'en' ? 1 : 0]);
 const jl = k => esc(jw(k, getLang()));
@@ -175,8 +195,83 @@ function tgApply(q) {
     <button class="btn primary" type="submit">${J('submit')}</button>
   </form>`;
 }
+// The page the channel's "View Details" button opens: #/tg/view?s=j_<id>_<tunnel>_<signature>.
+// The job is read from the bot's page server (tools/bot-web.mjs) after the signature is checked.
+function tgView(q) {
+  return `<div class="tg-view" data-job-view data-s="${esc(String(q.s ?? '').slice(0, 512))}" aria-live="polite">
+    <p class="muted tg-wait">${J('loadingJob')}</p></div>`;
+}
+const fromB64u = s => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), c => c.charCodeAt(0));
+async function readLink(s) {
+  const m = /^j_([a-z0-9]{1,24})_([a-z0-9-]{3,63})_([A-Za-z0-9_-]{80,90})$/.exec(s ?? '');
+  const pub = globalThis.NEKIR_CONFIG?.jobsKey;
+  if (!m || !pub || !globalThis.crypto?.subtle) return null;
+  try {
+    const key = await crypto.subtle.importKey('spki', fromB64u(pub), { name: 'ECDSA', namedCurve: 'P-256' }, false, ['verify']);
+    const good = await crypto.subtle.verify({ name: 'ECDSA', hash: 'SHA-256' }, key, fromB64u(m[3]), new TextEncoder().encode(`${m[1]}.${m[2]}`));
+    return good ? { id: m[1], base: `https://${m[2]}.trycloudflare.com` } : null;
+  } catch { return null; }
+}
+const timed = (url, opts = {}) => fetch(url, { ...opts, signal: AbortSignal.timeout?.(20000) });
+const say = k => W[k][getLang() === 'en' ? 1 : 0];
+
+function jobPage(d) {
+  const lang = getLang(), job = d.job, facts = jobFacts(job, lang);
+  const top = facts.filter(([k]) => !['experience', 'salary'].includes(k));
+  const pay = facts.find(([k]) => k === 'salary'), xp = facts.find(([k]) => k === 'experience');
+  return `<article class="tg-job">
+    <section class="card stack tg-job-card">
+      ${d.closed ? `<p class="badge danger">${J('closedJob')}</p>` : ''}
+      <h1>${esc(job.title)}</h1>
+      ${job.sector ? `<p class="tg-job-sector">${esc(job.sector)}</p>` : ''}
+      <p class="muted">${esc(employerText(job, lang))}</p>
+      ${job.city ? `<p class="tg-job-place">${icon('pin')}<span>${esc(job.city)}</span></p>` : ''}
+      <p class="muted small">${J('posted')} ${esc(when(d.at))}</p>
+      <hr>
+      <dl class="tg-facts">${top.map(([, label, v]) => `<div><dt>${esc(label)}:</dt> <dd>${esc(v)}</dd></div>`).join('')}</dl>
+      ${pay || xp ? `<hr><div class="tg-pair">${[pay, xp].filter(Boolean).map(([, label, v]) => `<div><b>${esc(v)}</b><span class="muted">${esc(label)}</span></div>`).join('')}</div>` : ''}
+      ${job.skills?.length ? `<hr><h2>${jl('skills')}</h2><ul class="job-skills">${job.skills.map(s => `<li>${esc(s)}</li>`).join('')}</ul>` : ''}
+      ${job.body ? `<hr><h2>${jl('description')}</h2><p class="post-body">${esc(job.body)}</p>` : ''}
+    </section>
+    <section class="card tg-employer"><b>${esc(employerText(job, lang))}</b><span><b>${jl('jobsPosted')}:</b> ${esc(d.count)}</span></section>
+    ${d.closed ? '' : `<div class="tg-apply-bar"><button class="btn primary" type="button" data-action="job-web-apply">${J('apply')}</button></div>`}
+  </article>`;
+}
+function webApplyForm(d) {
+  return `<form class="stack-lg tg-form" data-form="tg-web-apply" data-id="${esc(d.id)}">
+    <div class="stack"><button class="btn ghost inline tg-back" type="button" data-action="job-web-back">← ${J('back')}</button>
+      <h1>${J('apply')}</h1><p class="tg-job-name">${esc(d.job.title)}</p></div>
+    ${applyFields()}
+    <button class="btn primary" type="submit">${J('submit')}</button>
+  </form>`;
+}
+const sentPage = () => `<div class="card stack tg-done"><span class="tg-done-mark">${icon('check')}</span><h1>${J('done')}</h1><p>${J('doneHint')}</p>
+  <button class="btn primary" type="button" data-action="job-web-close">${J('closeBtn')}</button></div>`;
+const failPage = (msg, s) => `<div class="card stack tg-done"><p>${esc(msg)}</p>
+  ${s ? `<button class="btn primary" type="button" data-action="job-web-retry">${J('retry')}</button>` : ''}
+  <a class="btn ghost" href="https://t.me/${esc(botName())}">${J('inBot')}</a></div>`;
+
+let current = null;                                   // { link, data } of the open job page
+// called after every page change (main.js): fills the job page once it is on screen
+export async function mountJobView(view) {
+  const box = view.querySelector('[data-job-view]');
+  if (!box || box.dataset.mounted) return;
+  box.dataset.mounted = '1';
+  const link = await readLink(box.dataset.s);
+  if (!link) { box.innerHTML = failPage(say('badLink')); return; }
+  try {
+    const res = await timed(`${link.base}/api/job/${link.id}`);
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { box.innerHTML = failPage(say('e_' + (data.error === 'notFound' ? 'notFound' : 'noReach'))); return; }
+    current = { link, data };
+    box.innerHTML = jobPage(data);
+  } catch { box.innerHTML = failPage(say('offline'), true); }
+}
+const showIn = html => { const box = document.querySelector('[data-job-view]'); if (box) { box.innerHTML = html; scrollTo(0, 0); } };
+
 export function tgScreen(arg, q) {
   if (q.lang === 'am' || q.lang === 'en') setLang(q.lang);
+  if (arg === 'view') return tgView(q);
   if (arg === 'job') return tgJob();
   if (arg === 'apply' && q.id) return tgApply(q);
   return null;
@@ -195,6 +290,20 @@ async function toBot(data) {
 }
 
 export const jobForms = {
+  // applying on the job page: Telegram's signed initData says who is applying
+  'tg-web-apply': async () => {
+    const f = document.querySelector('form[data-form="tg-web-apply"]'), a = readApplication(f);
+    await globalThis.nekirTg;
+    const initData = globalThis.Telegram?.WebApp?.initData;
+    if (!initData || !current) throw new Error(say('e_notTelegram'));
+    let res;
+    try {
+      res = await timed(`${current.link.base}/api/apply`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ initData, id: current.link.id, ...a }) });
+    } catch { throw new Error(say('offline')); }
+    const out = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(W['e_' + out.error] ? say('e_' + out.error) : W[out.error] ? say(out.error) : say('e_noReach'));
+    showIn(sentPage());
+  },
   // on the web: an application is the usual response to the post, with the letter and the links as its message
   apply: async (f, ctx) => {
     const a = readApplication(f);
@@ -221,6 +330,10 @@ export const jobForms = {
 
 // one more link box, up to five
 export const jobActions = {
+  'job-web-apply': () => { if (current) showIn(webApplyForm(current.data)); },
+  'job-web-back': () => { if (current) showIn(jobPage(current.data)); },
+  'job-web-retry': (_id, el) => { const box = el.closest('[data-job-view]'); delete box.dataset.mounted; box.innerHTML = `<p class="muted tg-wait">${J('loadingJob')}</p>`; mountJobView(box.parentElement); },
+  'job-web-close': () => { const app = globalThis.Telegram?.WebApp; if (app?.close && app.platform && app.platform !== 'unknown') app.close(); else location.hash = '#/door/work'; },
   'job-add-link': (_id, el) => {
     const box = el.closest('.job-links'), n = box.querySelectorAll('input[name="link"]').length + 1;
     const input = Object.assign(document.createElement('input'), { name: 'link', type: 'text', inputMode: 'url', spellcheck: false, maxLength: MAX.link, placeholder: `${W.linkPh[getLang() === 'en' ? 1 : 0]} ${n} — https://` });

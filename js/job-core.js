@@ -1,7 +1,7 @@
 // Job posts: what a job says about itself, the checks on it, and the texts the Telegram bot sends
 // (the channel post, the full details, an application). Pure data and strings, so the web app, the bot
 // (tools/bot-jobs.mjs) and the tests all use this one file.
-import { toEthiopian, MONTHS_AM } from './calendar.js?v=c65565385f';
+import { toEthiopian, MONTHS_AM } from './calendar.js?v=4a5985a56f';
 
 export const JOB_TYPES = ['full_time', 'part_time', 'contract', 'freelance', 'internship', 'temporary'];
 export const WORKPLACES = ['onsite', 'remote', 'hybrid'];
@@ -145,7 +145,9 @@ export function channelPost(job, { lang = 'en', count = 1, bot = '', closed = fa
     '', ...foot(job, { lang, count, bot }),
   ].join('\n');
 }
-export const channelButton = (bot, id) => ({ inline_keyboard: [[{ text: `${JW.viewDetails[1]}/${JW.viewDetails[0]}`, url: `https://t.me/${bot}?start=job_${id}` }]] });
+// With a start parameter for the Mini App (startapp) the button opens the job page; without one it opens the bot on this job.
+export const channelButton = (bot, id, startapp = null) => ({ inline_keyboard: [[{ text: `${JW.viewDetails[1]}/${JW.viewDetails[0]}`,
+  url: startapp ? `https://t.me/${bot}?startapp=${startapp}` : `https://t.me/${bot}?start=job_${id}` }]] });
 
 // The whole job, sent by the bot in a private chat when someone taps "View details".
 export function jobDetails(job, { lang = 'am', count = 1, bot = '', closed = false } = {}) {

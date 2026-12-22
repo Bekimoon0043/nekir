@@ -1,14 +1,14 @@
 // "Nekir services" on the home page (2026-12-22): Qatera, Global Sales, Real Estate and Websites as photo tiles under
 // the latest listings, so they are not only behind the Services tab and in the footer. Each tile says one true thing
 // from its own data (how many agents, open requests, plots, live sites), and Qatera shows its next trucks filling up.
-import { esc, birr, getLang } from './i18n.js?v=c65565385f';
-import { icon } from './icons.js?v=c65565385f';
-import { photo } from './pics.js?v=c65565385f';
-import { Q } from './qatera-text.js?v=c65565385f';
-import { G } from './global-text.js?v=c65565385f';
-import { R } from './estate-text.js?v=c65565385f';
-import { W } from './sites-text.js?v=c65565385f';
-import { cityName } from './qatera-core.js?v=c65565385f';
+import { esc, birr, getLang } from './i18n.js?v=4a5985a56f';
+import { icon } from './icons.js?v=4a5985a56f';
+import { photo } from './pics.js?v=4a5985a56f';
+import { Q } from './qatera-text.js?v=4a5985a56f';
+import { G } from './global-text.js?v=4a5985a56f';
+import { R } from './estate-text.js?v=4a5985a56f';
+import { W } from './sites-text.js?v=4a5985a56f';
+import { cityName } from './qatera-core.js?v=4a5985a56f';
 
 const S = {
   head: ['የነኪር አገልግሎቶች', 'Nekir services'],

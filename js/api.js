@@ -1,14 +1,14 @@
 // Data layer. With no Supabase settings in config.js the app runs on sample data (demo.js);
 // otherwise it talks to Supabase. Both expose the same functions, so the screens do not care which.
 // NOTE: the Supabase half has been written against the schema but not yet run against a live project.
-import { demo } from './demo.js?v=c65565385f';
-import { CATEGORIES, catBySlug } from './categories.js?v=c65565385f';
-import { applyFilters } from './filters.js?v=c65565385f';
-import { extendApi } from './learn-api.js?v=c65565385f';
-import { extendShopApi } from './shop-api.js?v=c65565385f';
-import { extendAdminApi } from './admin-api.js?v=c65565385f';
-import { extendDemo as extendAuthDemo } from './auth-demo.js?v=c65565385f';
-import { extendApi as extendAuthApi } from './auth-api.js?v=c65565385f';
+import { demo } from './demo.js?v=4a5985a56f';
+import { CATEGORIES, catBySlug } from './categories.js?v=4a5985a56f';
+import { applyFilters } from './filters.js?v=4a5985a56f';
+import { extendApi } from './learn-api.js?v=4a5985a56f';
+import { extendShopApi } from './shop-api.js?v=4a5985a56f';
+import { extendAdminApi } from './admin-api.js?v=4a5985a56f';
+import { extendDemo as extendAuthDemo } from './auth-demo.js?v=4a5985a56f';
+import { extendApi as extendAuthApi } from './auth-api.js?v=4a5985a56f';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';

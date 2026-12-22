@@ -2,18 +2,18 @@
 // settle disputes, change the rules. Loaded only when an admin opens it. Hiding the page is not the protection:
 // every function it calls checks the admin right again (supabase/migrations/0015_admin.sql).
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { agentQueue } from './qatera.js?v=c65565385f';
-import { globalQueue } from './global.js?v=c65565385f';
-import { estateQueue } from './estate.js?v=c65565385f';
-import { sitesQueue } from './sites.js?v=c65565385f';
-import { Q as qT } from './qatera-text.js?v=c65565385f';
-import { esc, birr, when, pick, getLang, t } from './i18n.js?v=c65565385f';
-import { icon } from './icons.js?v=c65565385f';
-import { emptyIcon, noPhoto, small } from './pics.js?v=c65565385f';
-import { catBySlug, CATEGORIES, DOORS } from './categories.js?v=c65565385f';
-import { cleanSite, applySite, bannerHtml, SECTIONS, sectionName, WORD_KEYS, TONES, baseCategory } from './site.js?v=c65565385f';
-import { shipped } from './i18n.js?v=c65565385f';
-import { reasonText, reasonOptions } from './report.js?v=c65565385f';
+import { agentQueue } from './qatera.js?v=4a5985a56f';
+import { globalQueue } from './global.js?v=4a5985a56f';
+import { estateQueue } from './estate.js?v=4a5985a56f';
+import { sitesQueue } from './sites.js?v=4a5985a56f';
+import { Q as qT } from './qatera-text.js?v=4a5985a56f';
+import { esc, birr, when, pick, getLang, t } from './i18n.js?v=4a5985a56f';
+import { icon } from './icons.js?v=4a5985a56f';
+import { emptyIcon, noPhoto, small } from './pics.js?v=4a5985a56f';
+import { catBySlug, CATEGORIES, DOORS } from './categories.js?v=4a5985a56f';
+import { cleanSite, applySite, bannerHtml, SECTIONS, sectionName, WORD_KEYS, TONES, baseCategory } from './site.js?v=4a5985a56f';
+import { shipped } from './i18n.js?v=4a5985a56f';
+import { reasonText, reasonOptions } from './report.js?v=4a5985a56f';
 
 const S = {
   admin: ['አስተዳዳሪ', 'Admin'], home: ['አጠቃላይ', 'Overview'], approve: ['ማጽደቅ', 'Approvals'], people: ['ሰዎች', 'People'], posts: ['ልጥፎች', 'Posts'], shops: ['ሱቆች', 'Shops'],

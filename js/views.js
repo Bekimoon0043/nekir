@@ -1,38 +1,38 @@
-import { welcome, accent, REGIONS } from './welcome.js?v=c65565385f';
+import { welcome, accent, REGIONS } from './welcome.js?v=4a5985a56f';
 export { REGIONS };
-import { dayInfo } from './calendar.js?v=c65565385f';
+import { dayInfo } from './calendar.js?v=4a5985a56f';
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=c65565385f';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=c65565385f';
-import { DOOR_PHOTO, CAT_PHOTO, catArt, catIcon, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=c65565385f';
-import { icon } from './icons.js?v=c65565385f';
-import { loadPlaces } from './places-store.js?v=c65565385f';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=c65565385f';
-import { SECTORS } from './taxonomy-sectors.js?v=c65565385f';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=c65565385f';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=c65565385f';
-import { dayScreen, todayCard } from './day.js?v=c65565385f';
-import { qateraRoute, qateraBand } from './qatera.js?v=c65565385f';
-import { Q as qT } from './qatera-text.js?v=c65565385f';
-import { globalRoute, globalBand } from './global.js?v=c65565385f';
-import { G as gT } from './global-text.js?v=c65565385f';
-import { estateRoute, estateBand } from './estate.js?v=c65565385f';
-import { R as esT } from './estate-text.js?v=c65565385f';
-import { sitesRoute, sitesBand } from './sites.js?v=c65565385f';
-import { W as swT } from './sites-text.js?v=c65565385f';
-import { coverImg, gallery, photoField } from './photos.js?v=c65565385f';
-import { startHtml } from './finder.js?v=c65565385f';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=c65565385f';
-import { servicesBento } from './bento.js?v=c65565385f';
-import { footer } from './footer.js?v=c65565385f';
-import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, Y as fyT } from './foryou.js?v=c65565385f';
-import { mine as myTaste, topCats } from './taste.js?v=c65565385f';
-import { W as shopT } from './shop-text.js?v=c65565385f';
-import { reportBox, reasonText } from './report.js?v=c65565385f';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=c65565385f';
-import { isOpen, sectionOf, closedPage } from './site.js?v=c65565385f';
-import { jobExtraFields, jobSection, jobBodyTitle, applyForm, tgScreen } from './jobs.js?v=c65565385f';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=4a5985a56f';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=4a5985a56f';
+import { DOOR_PHOTO, CAT_PHOTO, catArt, catIcon, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=4a5985a56f';
+import { icon } from './icons.js?v=4a5985a56f';
+import { loadPlaces } from './places-store.js?v=4a5985a56f';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=4a5985a56f';
+import { SECTORS } from './taxonomy-sectors.js?v=4a5985a56f';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras } from './learn.js?v=4a5985a56f';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=4a5985a56f';
+import { dayScreen, todayCard } from './day.js?v=4a5985a56f';
+import { qateraRoute, qateraBand } from './qatera.js?v=4a5985a56f';
+import { Q as qT } from './qatera-text.js?v=4a5985a56f';
+import { globalRoute, globalBand } from './global.js?v=4a5985a56f';
+import { G as gT } from './global-text.js?v=4a5985a56f';
+import { estateRoute, estateBand } from './estate.js?v=4a5985a56f';
+import { R as esT } from './estate-text.js?v=4a5985a56f';
+import { sitesRoute, sitesBand } from './sites.js?v=4a5985a56f';
+import { W as swT } from './sites-text.js?v=4a5985a56f';
+import { coverImg, gallery, photoField } from './photos.js?v=4a5985a56f';
+import { startHtml } from './finder.js?v=4a5985a56f';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=4a5985a56f';
+import { servicesBento } from './bento.js?v=4a5985a56f';
+import { footer } from './footer.js?v=4a5985a56f';
+import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, Y as fyT } from './foryou.js?v=4a5985a56f';
+import { mine as myTaste, topCats } from './taste.js?v=4a5985a56f';
+import { W as shopT } from './shop-text.js?v=4a5985a56f';
+import { reportBox, reasonText } from './report.js?v=4a5985a56f';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=4a5985a56f';
+import { isOpen, sectionOf, closedPage } from './site.js?v=4a5985a56f';
+import { jobExtraFields, jobSection, jobBodyTitle, applyForm, tgScreen } from './jobs.js?v=4a5985a56f';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -1135,9 +1135,9 @@ export async function render(path, q, api) {
     case 'verify':  return { html: await verify(api), tab: 'me' };
     case 'admin': {                                         // for anyone else there is no such page
       const m = await api.me();
-      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=c65565385f')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
+      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=4a5985a56f')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
     }
-    case 'credits': return { html: (await import('./credits.js?v=c65565385f')).creditsScreen(), tab: 'home' };
+    case 'credits': return { html: (await import('./credits.js?v=4a5985a56f')).creditsScreen(), tab: 'home' };
     case 'tg':      return { html: tgScreen(arg, q) ?? notFound(), tab: 'home' };      // the forms the Telegram bot opens (jobs.js)
     case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };

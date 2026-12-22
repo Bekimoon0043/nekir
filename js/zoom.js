@@ -1,9 +1,9 @@
 // A photo opens to the whole screen (2026-12-22). In Baymard's 2026 benchmark, four of five shopping apps gave no way
 // to look closely at a product photo. Here a tap on an item's photo opens every photo of that item in one strip:
 // swipe or use the arrows to move, pinch on a phone, click on a computer to see it at its real size, Esc to close.
-import { t } from './i18n.js?v=c65565385f';
-import { icon } from './icons.js?v=c65565385f';
-import { calm } from './motion.js?v=c65565385f';
+import { t } from './i18n.js?v=4a5985a56f';
+import { icon } from './icons.js?v=4a5985a56f';
+import { calm } from './motion.js?v=4a5985a56f';
 
 const doc = globalThis.document;
 const SOURCE = '.gallery img, .item-pic img.ptile.large';
