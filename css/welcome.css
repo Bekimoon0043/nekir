@@ -350,7 +350,7 @@ body[data-route="home"] #daybar { visibility:hidden; }      /* the card below sa
 .skip { position:absolute; left:12px; top:-60px; z-index:50; padding:10px 16px; border-radius:10px; background:var(--pine,#143c30); color:#fff; font-weight:700; }
 .skip:focus { top:8px; }
 #view:focus,#view h1:focus { outline:none; }
-#view h1:focus-visible { outline:2px solid var(--accent-text); outline-offset:4px; border-radius:4px; }
+#view h1:focus-visible { outline:none; }      /* a heading is not something you press: it takes the keyboard after a page change, but shows no ring */
 /* the dark ring cannot be seen on the green strip and footer: there it is honey */
 .church-strip :focus-visible,.home .foot :focus-visible,#view .door-head :focus-visible { outline-color:var(--honey); }
 /* the search boxes had no keyboard ring at all */
@@ -368,4 +368,46 @@ body[data-route="home"] #daybar { visibility:hidden; }      /* the card below sa
 @media(max-width:760px) {
   /* the bottom bar must not hide what the keyboard is on */
   html { scroll-padding-bottom:96px; }
+}
+
+/* ---------- Type scale (2026-12-21) ----------
+   Measured before: 79 different sizes in the stylesheets, and on a phone in Amharic 253 of 880 pieces of text were under
+   13px (131 under 12px): the bottom bar, badges, card details, the day card, the top strip.
+   Why Amharic needs more: an Ethiopic letter is as tall as a Latin capital (Noto Sans Ethiopic 1.04x Inter's cap height,
+   1.36x its x-height), but each syllable differs from its siblings only by a small vowel mark (ሀ ሁ ሂ ሃ ሄ ህ ሆ). At 11-12px the
+   letter is about 8-9px tall and the mark about a pixel, so it is the vowels that get lost. Hence: nothing in Amharic below 13px,
+   English labels may go to 12.5px, body text stays 17px (body in nekir.css), and Amharic gets more room between lines
+   (headings 1.35, reading text 1.7; vowel marks above and below the letter need it).
+   Steps used: 13 · 14 · 15 · 17 (body) · 19 · 22 · 28 · 37 · 48. */
+:root { --t-xs:12.5px; --t-sm:14px; --t-card:15px; }
+html:lang(am) { --t-xs:13px; }
+/* labels, badges, captions: the floor */
+#view .badge,#view .soon-tag,.soon-tag { font-size:var(--t-xs); }
+.nav .nav-in a { font-size:var(--t-xs); }
+.church-strip .nk-tools :is(.btn,.chip-btn) { font-size:13px; }
+.today-card :is(.tc-label,.tc-kicker,.tc-chip) { font-size:13px; }
+.home .foot .foot-copy,.samples .mono { font-size:13px; }
+#view .qt-steps small { font-size:var(--t-xs); overflow-wrap:break-word; }
+.intro .eyebrow { font-size:12px; } html:lang(am) .intro .eyebrow { font-size:13px; letter-spacing:0; }
+/* card details: place, time, seller, rating */
+#view .post :is(.sub,.meta) { font-size:13.5px; }
+/* card titles */
+#view .post-list .head .title { font-size:var(--t-card); }
+html:lang(am) #view .post .title { line-height:1.45; }
+@media(min-width:760px) { :root { --t-card:16px; } }
+/* links and buttons that were shrunk on phones */
+.home .home-latest .section-head a { font-size:var(--t-sm); }
+@media(max-width:760px) {
+  .intro p { font-size:15px; }
+  .today-card .tc-more { font-size:13.5px; }
+}
+/* Amharic needs room between lines */
+html:lang(am) #view :is(h1,h2,h3) { line-height:1.35; }
+html:lang(am) #view :is(p,.lead,.post-body) { line-height:1.7; }
+#daybar>a:first-child { font-size:13px; }      /* the strip's "Today in the Church" link was 12px on phones */
+/* narrow cards: the seller's name gets its own line, and the badge and rating go under it, so the larger type never squeezes the name away */
+.post-list .post-main { container-type:inline-size; }
+@container (max-width:260px) {
+  .post-list .post-main .by { flex-wrap:wrap; row-gap:2px; }
+  .post-list .post-main .by > .ellipsis { flex:1 0 100%; }
 }

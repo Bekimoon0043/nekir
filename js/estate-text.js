@@ -1,5 +1,5 @@
 // Words for Nekir Real Estate: Amharic first, English second. The Amharic needs a native review before launch.
-import { getLang } from './i18n.js?v=7a436017df';
+import { getLang } from './i18n.js?v=4f8b099029';
 const S = {
   name: ['ነኪር ሪል እስቴት', 'Nekir Real Estate'], back: ['ነኪር ሪል እስቴት', 'Nekir Real Estate'],
   title: ['ከአካባቢዎ ሰዎች ጋር በአንድ ላይ ቤት ይሥሩ', 'Build your home together with people near you'],
@@ -21,6 +21,7 @@ const S = {
   going: ['እየተገነቡ ያሉ', 'Being built'], yourLand: ['ያቀረቡት መሬት', 'Your land'], yourProjects: ['የገቡባቸው ፕሮጀክቶች', 'Projects you joined'], yourWishes: ['የሚጠብቁት ቤት', 'The homes you wait for'],
   invites: ['ነኪር ጋብዞዎታል', 'Nekir invites you'], invitesSub: ['ከፈለጉት ጋር የሚመሳሰል ፕሮጀክት በአቅራቢያዎ ተገኝቷል።', 'A project like the one you want is gathering near you.'],
   peopleWait: ['ቤት የሚጠብቁ ሰዎች', 'people waiting for a home'],
+  nearSub: ['በክፍለ ከተማዎ', 'In your sub-city'], nearWoreda: ['በወረዳዎ', 'In your woreda'], nearKebele: ['በቀበሌዎ', 'In your kebele'],
   near0: ['በከተማዎ', 'In your city'], near1: ['በክልልዎ', 'In your region'], near2: ['በአቅራቢያ', 'Nearby'], near3: ['ሩቅ', 'Further away'],
   // kinds and tenure
   k_apartments: ['የመኖሪያ አፓርታማ', 'Apartments'], k_mixed: ['ከታች ሱቅ፣ ከላይ መኖሪያ', 'Shops below, homes above'], k_shops: ['የንግድ ሕንጻ', 'Shops and offices'], k_villas: ['ቪላ ቤቶች', 'Villas'],
@@ -47,7 +48,15 @@ const S = {
   getVerified: ['መለያዬን አረጋግጥ', 'Verify my account'], signIn: ['ለመቀጠል ይግቡ', 'Sign in to continue'], notTaking: ['ይህ ፕሮጀክት አሁን አባላት አይቀበልም።', 'This project is not taking members now.'], adminNoJoin: ['አስተዳዳሪ ሰዎችን ይሰበስባል እንጂ አይገባም።', 'An admin gathers people and does not join.'],
   // post land
   postTitle: ['መሬትዎን ያቅርቡ', 'Offer your land'], postLead: ['ቢያንስ 500 ካሬ ሜትር። ነኪር ካርታውን እስኪያረጋግጥ ድረስ ለማንም አይታይም።', 'At least 500 m². It is shown to no one until Nekir has checked the certificate.'],
-  city: ['ከተማ', 'City'], area: ['ቦታው (ክፍለ ከተማ፣ ወረዳ ወይም ቀበሌ)', 'Where in the city (sub-city, woreda or kebele)'], areaPh: ['ለምሳሌ፦ ኮልፌ ቀራኒዮ፣ ወረዳ 3', 'For example: Kolfe Keranio, woreda 3'],
+  city: ['ከተማ', 'City'], area: ['የሚታወቅ ምልክት (ካለ)', 'A landmark (optional)'], areaPh: ['ለምሳሌ፦ ከአየር ጤና አደባባይ አጠገብ', 'For example: next to Ayer Tena square'],
+  // where in the city: sub-city ⊃ woreda ⊃ kebele
+  sub: ['ክፍለ ከተማ', 'Sub-city'], subWord: ['ክ/ከተማ', 'sub-city'], woredaWord: ['ወረዳ', 'woreda'], woreda: ['ወረዳ', 'Woreda'], kebele: ['ቀበሌ', 'Kebele'],
+  whereLand: ['መሬቱ የት ነው?', 'Where is the land?'], whereYou: ['በከተማው የት? (ካሻዎት)', 'Where in the city? (optional)'],
+  placeLandHint: ['ክፍለ ከተማውን፣ ከዚያም ወረዳውን ወይም ቀበሌውን። አዲስ አበባ ውስጥ ወረዳው በቂ ነው፤ ድሬዳዋ ውስጥ ቀበሌው፤ ሐረር ውስጥ ወረዳውና ቀበሌው።', 'The sub-city, then the woreda or the kebele. In Addis Ababa the woreda is enough; in Dire Dawa, the kebele; in Harar, the woreda and the kebele.'],
+  placeYouHint: ['በቀረበዎት ቦታ ያሉ ሰዎች ይቀድማሉ፤ ወረዳው በክፍለ ከተማው ውስጥ፣ ቀበሌው በወረዳው ውስጥ ይቆጠራል።', 'People in the same place are gathered first: a woreda counts inside its sub-city, and a kebele inside its woreda.'],
+  places: ['በቦታ', 'By place'], placesHere: n => [`${n} ቦታዎች`, `${n} places`], allCity: ['መላው ከተማ', 'The whole city'],
+  projN: n => [`${n} ፕሮጀክት`, n === 1 ? '1 project' : `${n} projects`], waitN: n => [`${n} ሰው ይጠብቃል`, `${n} waiting`],
+  noPlaces: ['በዚህ ውስጥ ገና የተመዘገበ የለም።', 'Nobody has named a place inside this yet.'],
   sizeL: ['ስፋቱ በካሬ ሜትር (ቢያንስ 500)', 'Size in m² (500 at least)'], tenure: ['መሬቱ የተያዘበት', 'How the land is held'], titleNo: ['የካርታ ቁጥር', 'Certificate number'], titleNoHint: ['ነኪር ብቻ ያየዋል።', 'Only Nekir sees it.'],
   floorsL: ['የፎቅ ብዛት (መሬቱን ጨምሮ)', 'Number of floors (with the ground floor)'], ownerPct: ['ለእርስዎ የሚቀር የቤት ድርሻ (%)', 'Your share of the homes (%)'], ownerPctHint: ['ከ10% እስከ 50%። ለመሬቱ ዋጋ የሚያገኙት የተጠናቀቁ ቤቶች።', 'From 10% to 50%: the finished homes you get for the land.'],
   about: ['ስለ ቦታው', 'About the place'], aboutPh: ['መንገድ፣ ውሃ፣ መብራት፣ ከከተማው መሐል ያለው ርቀት…', 'Road, water, power, distance from the centre…'],
@@ -76,8 +85,11 @@ export const R = (k, ...a) => { const v = S[k]; if (!v) return k; const pair = t
 
 // Error messages from estate-core.js and estate-demo.js, in Amharic.
 const E = {
+  'choose the sub-city where the land is': 'መሬቱ ያለበትን ክፍለ ከተማ ይምረጡ', 'give the woreda or the kebele of the land': 'የመሬቱን ወረዳ ወይም ቀበሌ ይጻፉ', 'choose the sub-city first': 'መጀመሪያ ክፍለ ከተማውን ይምረጡ', 'choose the woreda where the land is': 'መሬቱ ያለበትን ወረዳ ይምረጡ', 'choose the woreda first': 'መጀመሪያ ወረዳውን ይምረጡ', 'give the kebele of the land': 'የመሬቱን ቀበሌ ይጻፉ',
+  'the woreda is a number from 1 to 99': 'ወረዳው ከ1 እስከ 99 ያለ ቁጥር ነው', 'the kebele is a number from 1 to 99': 'ቀበሌው ከ1 እስከ 99 ያለ ቁጥር ነው', 'the sub-city name is too long': 'የክፍለ ከተማው ስም በጣም ረጅም ነው',
+  'the landmark is too long (100 letters at most)': 'ምልክቱ በጣም ረጅም ነው (ቢበዛ 100 ፊደል)',
   'sign in first': 'መጀመሪያ ይግቡ', 'this account is blocked': 'ይህ መለያ ታግዷል', 'admins only': 'ለአስተዳዳሪዎች ብቻ', 'project not found': 'ፕሮጀክቱ አልተገኘም', 'not found': 'አልተገኘም',
-  'choose the city where the land is': 'መሬቱ ያለበትን ከተማ ይምረጡ', 'say where in the city the land is (sub-city, woreda or kebele)': 'መሬቱ በከተማው የት እንዳለ ይግለጹ (ክፍለ ከተማ፣ ወረዳ ወይም ቀበሌ)',
+  'choose the city where the land is': 'መሬቱ ያለበትን ከተማ ይምረጡ',
   'the land must be at least 500 m²': 'መሬቱ ቢያንስ 500 ካሬ ሜትር መሆን አለበት', 'the land size is too large; check the number': 'የመሬቱ ስፋት በጣም ትልቅ ነው፤ ቁጥሩን ያረጋግጡ', 'say how the land is held': 'መሬቱ እንዴት እንደተያዘ ይግለጹ',
   'write the number on the land certificate': 'የካርታውን ቁጥር ይጻፉ', 'choose what to build': 'የሚገነባውን ይምረጡ', 'villas have 1 to 3 floors': 'ቪላ ከ1 እስከ 3 ፎቅ ነው', 'the floors must be between 1 and 20': 'የፎቅ ብዛት ከ1 እስከ 20 መሆን አለበት',
   'your share of the homes must be between 10% and 50%': 'የእርስዎ የቤት ድርሻ ከ10% እስከ 50% መሆን አለበት', 'this plan leaves fewer than two homes for members; add floors or lower your share': 'ይህ ዕቅድ ለአባላት ከሁለት ያነሰ ቤት ይተዋል፤ ፎቅ ይጨምሩ ወይም ድርሻዎን ይቀንሱ',

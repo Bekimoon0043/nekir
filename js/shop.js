@@ -1,19 +1,19 @@
 // Shops: storefronts, one cart for many shops, orders, and the owner's side (reports, products, codes,
 // customers, staff, cash). The counter till is in till.js; the rules are in shop-core.js.
 // Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, pick, getLang } from './i18n.js?v=7a436017df';
-import { icon } from './icons.js?v=7a436017df';
-import { emptyIcon, noPhoto, small } from './pics.js?v=7a436017df';
-import { CATEGORIES, catBySlug } from './categories.js?v=7a436017df';
-import { toEthiopian, formatEth } from './calendar.js?v=7a436017df';
-import { shrink, checkPhotos } from './photos.js?v=7a436017df';
-import { W, sayError } from './shop-text.js?v=7a436017df';
-import { tillScreen, bindTill } from './till.js?v=7a436017df';
-import { receipt } from './receipt.js?v=7a436017df';
-import { reportBox } from './report.js?v=7a436017df';
-import * as core from './shop-core.js?v=7a436017df';
-import { aboutGoods } from './foryou.js?v=7a436017df';
-import { note } from './taste.js?v=7a436017df';
+import { esc, birr, when, pick, getLang } from './i18n.js?v=4f8b099029';
+import { icon } from './icons.js?v=4f8b099029';
+import { emptyIcon, noPhoto, small } from './pics.js?v=4f8b099029';
+import { CATEGORIES, catBySlug } from './categories.js?v=4f8b099029';
+import { toEthiopian, formatEth } from './calendar.js?v=4f8b099029';
+import { shrink, checkPhotos } from './photos.js?v=4f8b099029';
+import { W, sayError } from './shop-text.js?v=4f8b099029';
+import { tillScreen, bindTill } from './till.js?v=4f8b099029';
+import { receipt } from './receipt.js?v=4f8b099029';
+import { reportBox } from './report.js?v=4f8b099029';
+import * as core from './shop-core.js?v=4f8b099029';
+import { aboutGoods } from './foryou.js?v=4f8b099029';
+import { note } from './taste.js?v=4f8b099029';
 
 // ---------- the cart lives on the phone ----------
 const CART = 'nekir_cart';

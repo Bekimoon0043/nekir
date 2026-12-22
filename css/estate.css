@@ -29,3 +29,20 @@
   .es-steps small, .ws-steps small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .step-now { display: block; }
 }
+
+/* where in the city: sub-city ⊃ woreda ⊃ kebele (2026-12-21). On forms the sub-city is wider; on phones it takes its own row. */
+.es-trio { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
+.es-place { display: grid; gap: 6px; } .es-place > small { font-weight: 400; }
+@media (max-width: 599px) { .es-trio { grid-template-columns: repeat(2, minmax(0, 1fr)); } .es-trio > :first-child { grid-column: 1 / -1; } }
+/* the trail (city › sub-city › woreda › kebele) and the places inside the one shown */
+.es-crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; font-weight: 600; }
+.es-crumbs a { color: var(--accent-text); text-decoration: underline; text-underline-offset: 3px; min-height: 44px; display: inline-flex; align-items: center; }
+.es-crumbs [aria-current] { color: var(--text); } .es-sep { color: var(--muted); }
+.es-places { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.es-places a { display: grid; gap: 2px; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); text-decoration: none; }
+.es-places a:hover { border-color: var(--primary); } .es-places a:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.es-places small { color: var(--muted); font-size: 13px; }
+.es-subs { flex-basis: 100%; color: var(--muted); }
+.es-wish > .grow { flex: 1 1 240px; min-width: 0; }      /* the place line is long: the badge and button go under it on phones */
+/* cities cut differently: Dire Dawa has kebeles only; Harar names its woredas, so the numbered woreda box goes */
+.es-place[data-first="none"] :is(.es-f-sub, .es-f-woreda), .es-place[data-first="woreda"] .es-f-woreda { display: none; }

@@ -3,7 +3,7 @@
 .qt label { display: grid; gap: 6px; font-weight: 600; font-size: .92rem; } .qt fieldset { border: 0; padding: 0; margin: 0; min-width: 0; } .qt legend { padding: 0; font-weight: 600; margin-bottom: 6px; }
 .qt-check { display: flex !important; align-items: flex-start; gap: 10px; font-weight: 500 !important; min-height: 44px; align-items: center; } .qt-check input { flex: none; width: 20px; height: 20px; accent-color: var(--primary); }
 .qt-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .qt-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.qt-hero { display: grid; gap: 20px; padding: 20px 16px 24px; margin: -16px -16px 0; background: var(--wash); } .qt-hero h1 { font-size: 1.6rem; line-height: 1.25; }
+.qt-hero { display: grid; gap: 20px; padding: 20px 16px 24px; margin: -16px -12px 0; background: var(--wash); } .qt-hero h1 { font-size: 1.6rem; line-height: 1.25; }
 .qt-kicker { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; color: var(--accent-text); } .qt-kicker svg.i { width: 22px; height: 22px; }
 .qt-acts { flex-wrap: wrap; gap: 10px; } .qt-calc { box-shadow: var(--lift); border-color: transparent; }
 .qt-price { display: grid; gap: 4px; padding: 14px; border-radius: var(--radius); background: var(--surface-2); } .qt-price .big-price { font-size: 1.9rem; line-height: 1.15; } .qt-price .btn { margin-top: 8px; }

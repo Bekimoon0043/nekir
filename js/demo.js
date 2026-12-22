@@ -1,15 +1,15 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=7a436017df';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=7a436017df';
-import { applyFilters } from './filters.js?v=7a436017df';
-import { extendDemo } from './learn-demo.js?v=7a436017df';
-import { extendShopDemo } from './shop-demo.js?v=7a436017df';
-import { extendAdminDemo } from './admin-demo.js?v=7a436017df';
-import { extendQateraDemo } from './qatera-demo.js?v=7a436017df';
-import { extendGlobalDemo } from './global-demo.js?v=7a436017df';
-import { extendEstateDemo } from './estate-demo.js?v=7a436017df';
-import { extendSitesDemo } from './sites-demo.js?v=7a436017df';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=4f8b099029';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=4f8b099029';
+import { applyFilters } from './filters.js?v=4f8b099029';
+import { extendDemo } from './learn-demo.js?v=4f8b099029';
+import { extendShopDemo } from './shop-demo.js?v=4f8b099029';
+import { extendAdminDemo } from './admin-demo.js?v=4f8b099029';
+import { extendQateraDemo } from './qatera-demo.js?v=4f8b099029';
+import { extendGlobalDemo } from './global-demo.js?v=4f8b099029';
+import { extendEstateDemo } from './estate-demo.js?v=4f8b099029';
+import { extendSitesDemo } from './sites-demo.js?v=4f8b099029';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
