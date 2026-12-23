@@ -1,6 +1,6 @@
 // An unfinished new post is kept in this browser while it is typed, and offered back when the person comes back to
 // "Post an ad" (2026-12-22). Only the plain fields are kept: no photos, nothing sent anywhere, gone after 7 days or once posted.
-import { birr, esc, getLang } from './i18n.js?v=c2c4555402';
+import { birr, esc, getLang } from './i18n.js?v=b731c2e4cc';
 
 const KEY = 'nekir_post_draft', MAX_AGE = 7 * 86400e3;
 const FIELDS = ['direction', 'category', 'title', 'body', 'price_min', 'city', 'quantity', 'unit', 'condition', 'min_order'];

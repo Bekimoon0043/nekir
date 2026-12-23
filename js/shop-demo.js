@@ -2,7 +2,7 @@
 // Unlike the rest of the demo it is kept in this browser (localStorage), so a shop someone sets up while
 // trying the app is still there after a reload. Nothing leaves the phone.
 import { handleOk, phoneKey, orderTotals, tillTotals, pointsFor, promoProblem, codeKey, nextSteps, canCancel, expectedCash, uuid, r2,
-  cleanVariants, totalStock, variantOf, priceOf, stockOf, hasVariants, cleanHours, reviewProblem, ratingOf, canReview, refundFor, splitProblem, stockAfter, shiftReport, dayStart } from './shop-core.js?v=c2c4555402';
+  cleanVariants, totalStock, variantOf, priceOf, stockOf, hasVariants, cleanHours, reviewProblem, ratingOf, canReview, refundFor, splitProblem, stockAfter, shiftReport, dayStart } from './shop-core.js?v=b731c2e4cc';
 
 const KEY = 'nekir_demo_shops_v1';
 const ago = h => new Date(Date.now() - h * 3600e3).toISOString();

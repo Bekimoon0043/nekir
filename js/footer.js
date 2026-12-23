@@ -1,17 +1,17 @@
 // The home page footer (2026-12-22, the owner did not like the long plain lists): a closing line with the three things
 // to do, the three promises that make Nekir safe, the links in four named groups, and today's Ethiopian date.
 // Everything stays open (the owner asked on 2026-12-22 for no "More about Nekir" fold).
-import { esc, getLang, pick, t } from './i18n.js?v=c2c4555402';
-import { icon } from './icons.js?v=c2c4555402';
-import { DOORS } from './categories.js?v=c2c4555402';
-import { toEthiopian, formatEth } from './calendar.js?v=c2c4555402';
-import { accent } from './welcome.js?v=c2c4555402';
-import { W as shopT } from './shop-text.js?v=c2c4555402';
-import { Q as qT } from './qatera-text.js?v=c2c4555402';
-import { G as gT } from './global-text.js?v=c2c4555402';
-import { R as esT } from './estate-text.js?v=c2c4555402';
-import { W as swT } from './sites-text.js?v=c2c4555402';
-import { Y as fyT } from './foryou.js?v=c2c4555402';
+import { esc, getLang, pick, t } from './i18n.js?v=b731c2e4cc';
+import { icon } from './icons.js?v=b731c2e4cc';
+import { DOORS } from './categories.js?v=b731c2e4cc';
+import { toEthiopian, formatEth } from './calendar.js?v=b731c2e4cc';
+import { accent } from './welcome.js?v=b731c2e4cc';
+import { W as shopT } from './shop-text.js?v=b731c2e4cc';
+import { Q as qT } from './qatera-text.js?v=b731c2e4cc';
+import { G as gT } from './global-text.js?v=b731c2e4cc';
+import { R as esT } from './estate-text.js?v=b731c2e4cc';
+import { W as swT } from './sites-text.js?v=b731c2e4cc';
+import { Y as fyT } from './foryou.js?v=b731c2e4cc';
 
 const S = {
   buy: ['ግዢ እና ሽያጭ', 'Buy and sell'], work: ['ሥራ እና አገልግሎት', 'Work and services'], nekir: ['የነኪር አገልግሎቶች', 'Nekir services'],

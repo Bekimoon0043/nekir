@@ -2,9 +2,11 @@
 // the facts and skills on a job's page, the application form, and the two forms the Telegram bot opens
 // (#/tg/job and #/tg/apply), which hand their answers back to the bot. The fields, checks and the
 // channel text are in job-core.js, shared with the bot (tools/bot-jobs.mjs).
-import { esc, getLang, setLang, when } from './i18n.js?v=c2c4555402';
-import { icon } from './icons.js?v=c2c4555402';
-import { JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS, GENDERS, EDUCATION, MAX, jw, cleanJob, cleanApplication, jobFromPost, jobFacts, employerText, today, bytes } from './job-core.js?v=c2c4555402';
+import { esc, getLang, setLang, when } from './i18n.js?v=b731c2e4cc';
+import { icon } from './icons.js?v=b731c2e4cc';
+import { JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS, GENDERS, EDUCATION, MAX, jw, cleanJob, cleanApplication, jobFromPost, jobFacts, employerText, today, bytes } from './job-core.js?v=b731c2e4cc';
+import { cleanCV, cvReady, cvScore, cvPlain, isEmptyCV } from './cv-core.js?v=b731c2e4cc';
+import { getCV, readyCV, cvFiles } from './cv.js?v=b731c2e4cc';
 
 const W = {
   tip:        ['ግልጽ ማስታወቂያ ጥሩ አመልካች ያመጣል፦ ሥራው ምን እንደሆነ፣ የሥራ ሰዓቱን፣ ቦታውን እና ክፍያውን ይጻፉ።', 'A clear post brings better applicants: say what the work is, the hours, the place and the pay.'],
@@ -83,6 +85,14 @@ const W = {
   e_already:  ['ለዚህ ሥራ አስቀድመው አመልክተዋል።', 'You have already applied for this job.'],
   e_noReach:  ['ቀጣሪውን ማግኘት አልተቻለም። ቆይተው እንደገና ይሞክሩ።', 'We could not reach the employer. Please try again later.'],
   e_notTelegram: ['ለማመልከት ገጹን ከቴሌግራም ይክፈቱ።', 'Open this page from Telegram to apply.'],
+  cvSend:     ['የNekir ሲቪዬን ከማመልከቻው ጋር ላክ', 'Send my Nekir CV with this application'],
+  cvFilesSend: ['የሰርተፊኬት ፋይሎቼንም ላክ', 'Also send my certificate files'],
+  cvEdit:     ['ሲቪዬን አስተካክል', 'Edit my CV'],
+  cvNone:     ['ሲቪ የለዎትም። ሲቪ ያላቸው አመልካቾች መጀመሪያ ይታያሉ፤ አንድ ጊዜ ሠርተው ለሁሉም ሥራ ይልኩታል።', 'You have no CV yet. Employers read applicants with a CV first. Make it once and send it with every application.'],
+  cvMake:     ['ሲቪዬን ሥራ (3 ደቂቃ)', 'Make my CV (3 minutes)'],
+  cvUnfinished: ['ሲቪዎ ገና አልተጠናቀቀም፦ ስም፣ ስልክ ወይም ቴሌግራም፣ እና ልምድ ወይም ትምህርት ወይም ክህሎት ያስፈልጋል።', 'Your CV is not finished: it needs your name, a phone or Telegram, and some experience, education or skills.'],
+  cvFinish:   ['ሲቪዬን ጨርስ', 'Finish my CV'],
+  cvTooBig:   ['ሲቪዎ በዚህ ቅጽ ለመላክ በጣም ረጅም ነው፤ ደብዳቤው ብቻ ተልኳል። ከሥራው ገጽ ቢያመለክቱ ሲቪው ሙሉ ይላካል።', 'Your CV is too long for this form, so only the letter was sent. Apply from the job page to send the whole CV.'],
   e_tooMany:  ['በጣም ብዙ ማመልከቻ ተልኳል። ከአንድ ሰዓት በኋላ ይሞክሩ።', 'Too many applications. Try again in an hour.'],
 };
 const J = k => esc(W[k][getLang() === 'en' ? 1 : 0]);
@@ -139,7 +149,21 @@ export function jobSection(p, count = 1) {
 export const jobBodyTitle = p => `<h3 class="job-body-title">${J(p.direction === 'request' ? 'body' : 'bodyMine')}</h3>`;
 
 // ---------- applying ----------
-const applyFields = () => `
+// the CV that goes with the letter: sent when it is ready, or a way to make one first
+const here = () => encodeURIComponent(globalThis.location?.hash || '#/career');
+function cvBlock(files = true) {
+  const cv = cleanCV(getCV());
+  if (isEmptyCV(cv)) return `<div class="note-box apply-cv"><b>${J('cvNone')}</b><a class="btn primary inline" href="#/cv?back=${here()}">${J('cvMake')}</a></div>`;
+  if (!cvReady(cv)) return `<div class="note-box apply-cv"><b>${J('cvUnfinished')}</b><a class="btn inline" href="#/cv?back=${here()}">${J('cvFinish')}</a></div>`;
+  const n = cv.certs.filter(c => c.file).length;
+  return `<div class="card flat stack apply-cv">
+      <div class="row"><span class="desk-cv-i">${icon('doc')}</span><div class="grow"><b>${esc(cv.name)}</b>${cv.headline ? `<div class="small muted">${esc(cv.headline)}</div>` : ''}</div><b class="desk-pct">${cvScore(cv).pct}%</b></div>
+      <label class="cv-check"><input type="checkbox" name="send_cv" checked><span>${J('cvSend')}</span></label>
+      ${files && n ? `<label class="cv-check"><input type="checkbox" name="send_files" checked><span>${J('cvFilesSend')} (${n})</span></label>` : ''}
+      <a class="small" href="#/cv?back=${here()}">${J('cvEdit')}</a>
+    </div>`;
+}
+const applyFields = (files = true) => `${cvBlock(files)}
     <label>${J('cover')}<textarea name="cover" rows="7" minlength="20" maxlength="${MAX.cover}" required data-count="${MAX.cover}" placeholder="${J('coverPh')}"></textarea>${counter(MAX.cover)}</label>
     <label>${J('tgUser')}<input name="telegram" type="text" maxlength="33" pattern="@?[A-Za-z][A-Za-z0-9_]{3,31}" placeholder="@username" autocapitalize="off" spellcheck="false"></label>
     <div class="note-box"><b>${J('tgNote')}</b><span>${J('tgNote2')}</span></div>
@@ -148,14 +172,15 @@ const applyFields = () => `
       <button class="btn ghost" type="button" data-action="job-add-link">+ ${J('addLink')}</button>
     </fieldset>`;
 export const applyForm = p => `<form class="card stack apply-form" data-form="apply" data-post="${esc(p.id)}">
-    <h2>${J('applyFor')}</h2>${applyFields()}
+    <h2>${J('applyFor')}</h2>${applyFields(false)}
     <button class="btn primary" type="submit">${J('submit')}</button>
     ${p.myThread ? `<a class="btn ghost" href="#/thread/${esc(p.myThread)}">→</a>` : ''}
   </form>`;
 const readApplication = f => {
   const c = cleanApplication({ cover: val(f, 'cover'), telegram: val(f, 'telegram'), links: [...f.querySelectorAll('input[name="link"]')].map(i => i.value.trim()).filter(Boolean) });
   if (c.error) throw new Error(W['bad_' + c.error][getLang() === 'en' ? 1 : 0]);
-  return c.app;
+  const cv = f.elements?.send_cv?.checked ? readyCV() : null;
+  return cv ? { ...c.app, cv } : c.app;
 };
 
 // ---------- the forms the Telegram bot opens ----------
@@ -191,7 +216,7 @@ function tgJob() {
 function tgApply(q) {
   return `<form class="stack-lg tg-form" data-form="tg-apply" data-id="${esc(String(q.id ?? '').slice(0, 24))}">
     <div class="stack"><h1>${J('apply')}</h1>${q.t ? `<p class="tg-job-name">${esc(String(q.t).slice(0, 140))}</p>` : ''}${needBot()}</div>
-    ${applyFields()}
+    ${applyFields(false)}
     <button class="btn primary" type="submit">${J('submit')}</button>
   </form>`;
 }
@@ -293,6 +318,7 @@ export const jobForms = {
   // applying on the job page: Telegram's signed initData says who is applying
   'tg-web-apply': async () => {
     const f = document.querySelector('form[data-form="tg-web-apply"]'), a = readApplication(f);
+    if (a.cv && f.elements.send_files?.checked) a.files = await cvFiles(a.cv);      // the certificates, read back from this phone
     await globalThis.nekirTg;
     const initData = globalThis.Telegram?.WebApp?.initData;
     if (!initData || !current) throw new Error(say('e_notTelegram'));
@@ -307,7 +333,7 @@ export const jobForms = {
   // on the web: an application is the usual response to the post, with the letter and the links as its message
   apply: async (f, ctx) => {
     const a = readApplication(f);
-    const note = [a.cover, a.telegram ? `Telegram: @${a.telegram}` : '', ...a.links].filter(Boolean).join('\n');
+    const note = [a.cover, a.telegram ? `Telegram: @${a.telegram}` : '', ...a.links, a.cv ? '\n' + cvPlain(a.cv, getLang()) : ''].filter(Boolean).join('\n');
     const thread = await ctx.api.respond({ post: f.dataset.post, type: 'application', note });
     ctx.toast(W.sent[getLang() === 'en' ? 1 : 0]);
     setTimeout(() => ctx.go(`#/thread/${thread}`), ctx.api.isDemo ? 120 : 0);
@@ -323,8 +349,12 @@ export const jobForms = {
   },
   'tg-apply': async (f, ctx) => {
     const a = readApplication(f);
-    await toBot(JSON.stringify({ kind: 'apply', id: f.dataset.id, ...a }));
-    ctx.toast(W.sent[getLang() === 'en' ? 1 : 0]);
+    // Telegram lets this form hand over 4 KB: the CV goes whole if it fits, then without its long parts, then not at all
+    let data = JSON.stringify({ kind: 'apply', id: f.dataset.id, ...a }), cut = false;
+    if (a.cv && bytes(data) > MAX.bytes) data = JSON.stringify({ kind: 'apply', id: f.dataset.id, ...a, cv: { ...a.cv, photo: undefined, summary: a.cv.summary.slice(0, 200), experience: a.cv.experience.map(e => ({ ...e, what: '' })), refs: [] } });
+    if (a.cv && bytes(data) > MAX.bytes) { const { cv: _drop, ...rest } = a; data = JSON.stringify({ kind: 'apply', id: f.dataset.id, ...rest }); cut = true; }
+    await toBot(data);
+    ctx.toast(W[cut ? 'cvTooBig' : 'sent'][getLang() === 'en' ? 1 : 0]);
   },
 };
 

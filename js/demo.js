@@ -1,15 +1,15 @@
 // Demo backend: sample data held in memory so the app can be explored without a Supabase project.
 // It follows the same rules as the database functions, in simplified form. Nothing here is real.
-import { PARISHES, catBySlug, cardFor } from './categories.js?v=c2c4555402';
-import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=c2c4555402';
-import { applyFilters } from './filters.js?v=c2c4555402';
-import { extendDemo } from './learn-demo.js?v=c2c4555402';
-import { extendShopDemo } from './shop-demo.js?v=c2c4555402';
-import { extendAdminDemo } from './admin-demo.js?v=c2c4555402';
-import { extendQateraDemo } from './qatera-demo.js?v=c2c4555402';
-import { extendGlobalDemo } from './global-demo.js?v=c2c4555402';
-import { extendEstateDemo } from './estate-demo.js?v=c2c4555402';
-import { extendSitesDemo } from './sites-demo.js?v=c2c4555402';
+import { PARISHES, catBySlug, cardFor } from './categories.js?v=b731c2e4cc';
+import { fareFor as fareKm, distKm, ROAD_FACTOR } from './geo.js?v=b731c2e4cc';
+import { applyFilters } from './filters.js?v=b731c2e4cc';
+import { extendDemo } from './learn-demo.js?v=b731c2e4cc';
+import { extendShopDemo } from './shop-demo.js?v=b731c2e4cc';
+import { extendAdminDemo } from './admin-demo.js?v=b731c2e4cc';
+import { extendQateraDemo } from './qatera-demo.js?v=b731c2e4cc';
+import { extendGlobalDemo } from './global-demo.js?v=b731c2e4cc';
+import { extendEstateDemo } from './estate-demo.js?v=b731c2e4cc';
+import { extendSitesDemo } from './sites-demo.js?v=b731c2e4cc';
 
 const now = Date.now();
 const ago = h => new Date(now - h * 3600e3).toISOString();
@@ -558,7 +558,7 @@ export const demo = {
       .map(th => {
         const rs = responses.filter(r => r.thread === th);
         const last = rs[rs.length - 1];
-        return { id: th.id, post_id: th.post.id, post_title: th.post.title, other: other(th), last_at: th.last_at,
+        return { id: th.id, post_id: th.post.id, post_title: th.post.title, other: other(th), last_at: th.last_at, i_author: th.author.id === ME.id,
                  last_text: last ? (last.note || (last.amount != null ? String(last.amount) : last.type)) : '',
                  last_type: last?.type ?? 'message', last_mine: last ? last.sender.id === ME.id : false,
                  open_cards: rs.filter(r => r.type !== 'message' && r.sender.id !== ME.id && r.status === 'sent').length };

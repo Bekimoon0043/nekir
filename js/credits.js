@@ -1,6 +1,6 @@
 // Who took the photos in web/img, and the licence each is shared under. All are free to reuse; most ask for this credit.
 // The pictures were made smaller and some were cropped. Loaded only when someone opens #/credits.
-import { esc, getLang } from './i18n.js?v=c2c4555402';
+import { esc, getLang } from './i18n.js?v=b731c2e4cc';
 
 export const CREDITS = [
   {"title":"Traditional Dress sales","by":"Alexamanuel9","lic":"CC BY-SA 4.0","page":"https://commons.wikimedia.org/wiki/File:Traditional_Dress_sales.jpg","names":["kemis","netela","gabi","kids-dress","dress-shop"]},

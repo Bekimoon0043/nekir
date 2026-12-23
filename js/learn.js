@@ -8,8 +8,8 @@
 //   fileUrl(fileId, {download}) -> short-lived URL     attachFile(postId, file, {role:'book'|'cover'|'lesson', rights}) -> fileId
 //   reportFile(fileId, reason)   enrol(postId)   getLesson(lessonId)   markDone(lessonId, done) -> progress
 //   addLesson(postId, o)   editLesson(lessonId, o)   reorderLessons(postId, ids)   deleteLesson(lessonId)
-import { pdfReader, mountPdf } from './pdf-reader.js?v=c2c4555402';
-import { esc, getLang } from './i18n.js?v=c2c4555402';
+import { pdfReader, mountPdf } from './pdf-reader.js?v=b731c2e4cc';
+import { esc, getLang } from './i18n.js?v=b731c2e4cc';
 
 // ---------- strings (Amharic first; needs a native speaker's review like the rest) ----------
 const S = {

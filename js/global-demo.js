@@ -1,9 +1,9 @@
 // Global Sales by Nekir on sample data. Its live twin is web/js/global-api.js over supabase/migrations/0025_global.sql
 // (docs/global.md); keep the two answering alike. Like Qatera it is kept in this browser (localStorage), so a request made while trying the
 // app is still there after a reload. Nothing leaves the phone. Every name, phone, price and request below is a sample.
-import { phoneKey } from './shop-core.js?v=c2c4555402';
+import { phoneKey } from './shop-core.js?v=b731c2e4cc';
 import { FEES, LIMITS, PHOTOS, checkRequest, checkOffer, priceOffer, advanceOf, cleanLink, refCode, NEXT, isOver, canCancel, canStep, bidProblem, needsAnswer, boardView,
-  checkPics, asPic, validUntil, isExpired, checkShipment, checkRating, canRate, reputation } from './global-core.js?v=c2c4555402';
+  checkPics, asPic, validUntil, isExpired, checkShipment, checkRating, canRate, reputation } from './global-core.js?v=b731c2e4cc';
 
 const KEY = 'nekir_demo_global_v2';
 // What each sample seller already had on Nekir before Global Sales (the same figures as the sample people in demo.js).

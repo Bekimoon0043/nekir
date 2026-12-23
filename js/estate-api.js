@@ -6,7 +6,7 @@
 // 'photos' bucket. The city someone says they live in stays on the phone, as in the demo.
 // NOTE: written against the schema and tested at the SQL level (tests/estate-db.test.mjs), not yet run on a live project.
 import { placeOf, publicView, byNearness, placesIn, inside, homesOf, heldBy, joinProblem, canLeave, NEXT, waitProblem, transferProblem, schedule, voteOpen,
-  tally, ballotProblem, canPropose, stepProblem, sharedDepth, nearKey, RATES, FORMED, isOver, closesAt, optionList, personRef, homeList, checkDoc, checkNotePhotos, checkRef } from './estate-core.js?v=c2c4555402';
+  tally, ballotProblem, canPropose, stepProblem, sharedDepth, nearKey, RATES, FORMED, isOver, closesAt, optionList, personRef, homeList, checkDoc, checkNotePhotos, checkRef } from './estate-core.js?v=b731c2e4cc';
 
 const PAPERS = 'estate-papers', PHOTOS = 'photos';
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

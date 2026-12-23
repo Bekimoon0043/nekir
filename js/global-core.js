@@ -2,8 +2,8 @@
 // and sends the full price, verified sellers may bid for the same request, and the member accepts one offer.
 // This file holds the rules only: no browser, no database. Explained in docs/global.md.
 // The database side keeps these same rules in supabase/migrations/0025_global.sql (web/js/global-api.js calls it).
-import { phoneKey } from './shop-core.js?v=c2c4555402';
-import { cityOf } from './qatera-core.js?v=c2c4555402';
+import { phoneKey } from './shop-core.js?v=b731c2e4cc';
+import { cityOf } from './qatera-core.js?v=b731c2e4cc';
 
 // Where the goods may come from. 'any' is only a wish on a request; an offer must name a real place.
 export const SOURCES = [

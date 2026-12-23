@@ -1,15 +1,15 @@
 // Websites by Nekir screens: the landing page with packages, ordering, one order with its price, chat and review,
 // and the team's desk. The rules are in sites-core.js. Screens return HTML strings like views.js; all user text goes
 // through esc(). qt- layout classes come from css/qatera.css, gl- ones from css/global.css, ws- ones from css/sites.css.
-import { heroPic } from './bento.js?v=c2c4555402';
-import { esc, birr, when, getLang } from './i18n.js?v=c2c4555402';
-import { icon, MARK } from './icons.js?v=c2c4555402';
-import { emptyIcon } from './pics.js?v=c2c4555402';
-import { W, sayWError } from './sites-text.js?v=c2c4555402';
-import { PACKAGES, LANGS, EXTRAS, STEPS, packageOf, estimate, STYLES, COLOURS, PAGES, SECTIONS, CONTENT, CONTENT_KINDS, briefEmpty, domainState, careDue, isLive, isPic } from './sites-core.js?v=c2c4555402';
-import { linkHost } from './global-core.js?v=c2c4555402';
-import { toEthiopian, formatEth } from './calendar.js?v=c2c4555402';
-import { checkPhotos, shrink } from './photos.js?v=c2c4555402';
+import { heroPic } from './bento.js?v=b731c2e4cc';
+import { esc, birr, when, getLang } from './i18n.js?v=b731c2e4cc';
+import { icon, MARK } from './icons.js?v=b731c2e4cc';
+import { emptyIcon } from './pics.js?v=b731c2e4cc';
+import { W, sayWError } from './sites-text.js?v=b731c2e4cc';
+import { PACKAGES, LANGS, EXTRAS, STEPS, packageOf, estimate, STYLES, COLOURS, PAGES, SECTIONS, CONTENT, CONTENT_KINDS, briefEmpty, domainState, careDue, isLive, isPic } from './sites-core.js?v=b731c2e4cc';
+import { linkHost } from './global-core.js?v=b731c2e4cc';
+import { toEthiopian, formatEth } from './calendar.js?v=b731c2e4cc';
+import { checkPhotos, shrink } from './photos.js?v=b731c2e4cc';
 
 const back = (href = '#/sites', label = W('back')) => `<a class="small muted" href="${href}">← ${esc(label)}</a>`;
 const empty = (msg, ic = 'laptop', extra = '') => `<div class="empty">${emptyIcon(ic)}<p>${esc(msg)}</p>${extra}</div>`;

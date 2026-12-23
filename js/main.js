@@ -1,38 +1,39 @@
-import { navigation } from './welcome.js?v=c2c4555402';
+import { navigation } from './welcome.js?v=b731c2e4cc';
 // Browser entry point: routing, forms, buttons. All rendering lives in views.js.
-import { createApi } from './api.js?v=c2c4555402';
-import { render } from './views.js?v=c2c4555402';
-import { t, setLang, getLang, birr } from './i18n.js?v=c2c4555402';
-import { mountMaps, setRoutePoint } from './map.js?v=c2c4555402';
-import { icon, MARK } from './icons.js?v=c2c4555402';
-import { dayTitle, dayBanner } from './day.js?v=c2c4555402';
-import { searchPlaces, reverse, roadRoute } from './geo.js?v=c2c4555402';
-import { setSaved, addRecent, loadPlaces } from './places-store.js?v=c2c4555402';
-import { tierPrice } from './filters.js?v=c2c4555402';
-import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=c2c4555402';
-import { loadGov, govAsPlaces } from './gov.js?v=c2c4555402';
-import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=c2c4555402';
-import { catBySlug } from './categories.js?v=c2c4555402';
-import { isWorkCat, postRules, region } from './views.js?v=c2c4555402';
-import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=c2c4555402';
-import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=c2c4555402';
-import { specAttrs } from './post-fields.js?v=c2c4555402';
-import { mountPdf } from './pdf-reader.js?v=c2c4555402';
-import { bindShop, mountShop } from './shop.js?v=c2c4555402';
-import { bindQatera } from './qatera.js?v=c2c4555402';
-import { bindGlobal } from './global.js?v=c2c4555402';
-import { bindEstate } from './estate.js?v=c2c4555402';
-import { bindSites } from './sites.js?v=c2c4555402';
-import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=c2c4555402';
-import { note, use } from './taste.js?v=c2c4555402';
-import { openFinder } from './finder.js?v=c2c4555402';
-import { startZoom } from './zoom.js?v=c2c4555402';
-import { jobAttrs, jobForms, jobActions, jobInput, mountJobView } from './jobs.js?v=c2c4555402';
-import { sendReport, reasonText } from './report.js?v=c2c4555402';
-import { calm, turn, settle, step, changeSky, startMotion, flyToCart, inkTabs } from './motion.js?v=c2c4555402';
-import { applySite, showBanner } from './site.js?v=c2c4555402';
-import { clearDraft, keepDraft, offerDraft, priceHint } from './draft.js?v=c2c4555402';
-import { dropSearch, saveSearch, sw } from './searches.js?v=c2c4555402';
+import { createApi } from './api.js?v=b731c2e4cc';
+import { render } from './views.js?v=b731c2e4cc';
+import { t, setLang, getLang, birr } from './i18n.js?v=b731c2e4cc';
+import { mountMaps, setRoutePoint } from './map.js?v=b731c2e4cc';
+import { icon, MARK } from './icons.js?v=b731c2e4cc';
+import { dayTitle, dayBanner } from './day.js?v=b731c2e4cc';
+import { searchPlaces, reverse, roadRoute } from './geo.js?v=b731c2e4cc';
+import { setSaved, addRecent, loadPlaces } from './places-store.js?v=b731c2e4cc';
+import { tierPrice } from './filters.js?v=b731c2e4cc';
+import { wireFieldPicker, fieldAttrs } from './field-picker.js?v=b731c2e4cc';
+import { loadGov, govAsPlaces } from './gov.js?v=b731c2e4cc';
+import { bindLearn, checkNewPost, afterCreatePost } from './learn.js?v=b731c2e4cc';
+import { catBySlug } from './categories.js?v=b731c2e4cc';
+import { isWorkCat, postRules, region } from './views.js?v=b731c2e4cc';
+import { authForms, authActions, mountAuth, authBoot, avatar } from './auth.js?v=b731c2e4cc';
+import { bindPhotos, checkPhotos, uploadPhotos } from './photos.js?v=b731c2e4cc';
+import { specAttrs } from './post-fields.js?v=b731c2e4cc';
+import { mountPdf } from './pdf-reader.js?v=b731c2e4cc';
+import { bindShop, mountShop } from './shop.js?v=b731c2e4cc';
+import { bindQatera } from './qatera.js?v=b731c2e4cc';
+import { bindGlobal } from './global.js?v=b731c2e4cc';
+import { bindEstate } from './estate.js?v=b731c2e4cc';
+import { bindSites } from './sites.js?v=b731c2e4cc';
+import { bindForYou, leavePage, thisThing, visitPage, watchPicks } from './foryou.js?v=b731c2e4cc';
+import { note, use } from './taste.js?v=b731c2e4cc';
+import { openFinder } from './finder.js?v=b731c2e4cc';
+import { startZoom } from './zoom.js?v=b731c2e4cc';
+import { jobAttrs, jobForms, jobActions, jobInput, mountJobView } from './jobs.js?v=b731c2e4cc';
+import { bindCv, cvInput, cvChange } from './cv.js?v=b731c2e4cc';
+import { sendReport, reasonText } from './report.js?v=b731c2e4cc';
+import { calm, turn, settle, step, changeSky, startMotion, flyToCart, inkTabs } from './motion.js?v=b731c2e4cc';
+import { applySite, showBanner } from './site.js?v=b731c2e4cc';
+import { clearDraft, keepDraft, offerDraft, priceHint } from './draft.js?v=b731c2e4cc';
+import { dropSearch, saveSearch, sw } from './searches.js?v=b731c2e4cc';
 
 const $ = s => document.querySelector(s);
 const store = {
@@ -391,7 +392,7 @@ const forms = {
     toast(t('requestSent')); go('#/me');
   },
   report: f => sendReport(f, api),
-  admin: async f => (await import('./admin.js?v=c2c4555402')).adminDo(f, adminCtx),
+  admin: async f => (await import('./admin.js?v=b731c2e4cc')).adminDo(f, adminCtx),
 };
 const adminCtx = { get api() { return api; }, toast, go, route };
 
@@ -584,7 +585,7 @@ const actions = {
   'start-parcel': async id => { await api.startTrip(id, null); route(); },
   'finish-ride': async id => { await api.completeTrip(id, null); toast(t('done')); route(); },
   signout: async () => { await api.signOut(); lastPlace = null; go('#/'); await showUser(); },
-  admin: async (_id, el) => (await import('./admin.js?v=c2c4555402')).adminDo(el, adminCtx),
+  admin: async (_id, el) => (await import('./admin.js?v=b731c2e4cc')).adminDo(el, adminCtx),
   'open-admin': async () => { await api.logIn('admin@nekir.example', api.samplePassword); await showUser(); go('#/admin/approve'); },      // demo only
   retry: async () => route(),
 };
@@ -601,6 +602,7 @@ const authCtx = { get api() { return api; }, toast, go, route, t,
   setLang: l => { store.set('nekir_lang', l); applyLang(l); } };
 for (const [k, fn] of Object.entries(authForms)) forms[k] = async f => { await fn(f, authCtx); await showUser(); };
 for (const [k, fn] of Object.entries(jobForms)) forms[k] = f => fn(f, { api, toast, go });
+bindCv(forms, actions, { toast, go, route });                  // the CV builder (cv.js)
 Object.assign(actions, jobActions);
 for (const [k, fn] of Object.entries(authActions)) actions[k] = async (id, el) => { await fn(id, el, authCtx); if (k === 'auth-logout') lastPlace = null; if (k !== 'auth-eye') await showUser(); };
 
@@ -713,6 +715,7 @@ async function start() {
   });
   document.addEventListener('change', e => {
     if (e.target.dataset?.go) go(e.target.dataset.go);
+    cvChange(e, { toast, route });                           // a photo or a certificate chosen on the CV (cv.js)
     if (e.target.matches?.('[data-region]')) {
       const query = e.target.form.q.value;
       store.set('nekir_city', e.target.value);
@@ -737,6 +740,7 @@ async function start() {
     if (e.target.matches?.('[data-place]')) placeInput(e.target);
     if (e.target.form?.dataset.form === 'post') keepDraft(e.target.form);      // an unfinished post is kept in this browser (draft.js)
     jobInput(e);                                             // "characters left" under a letter; hiring or seeking on the bot's job form
+    cvInput(e);                                              // the CV keeps itself as it is typed (cv.js)
     const calc = e.target.closest?.('[data-calc]');
     if (calc && e.target.matches('[data-calc-qty]')) {
       const qty = Number(e.target.value) || 0, min = Number(calc.dataset.min) || 0;

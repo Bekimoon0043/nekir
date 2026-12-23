@@ -1,7 +1,7 @@
 // Job posts: what a job says about itself, the checks on it, and the texts the Telegram bot sends
 // (the channel post, the full details, an application). Pure data and strings, so the web app, the bot
 // (tools/bot-jobs.mjs) and the tests all use this one file.
-import { toEthiopian, MONTHS_AM } from './calendar.js?v=c2c4555402';
+import { toEthiopian, MONTHS_AM } from './calendar.js?v=b731c2e4cc';
 
 export const JOB_TYPES = ['full_time', 'part_time', 'contract', 'freelance', 'internship', 'temporary'];
 export const WORKPLACES = ['onsite', 'remote', 'hybrid'];
@@ -49,6 +49,9 @@ export const JW = {
   applicant:   ['አመልካች', 'Applicant'],
   coverLetter: ['የማመልከቻ ደብዳቤ', 'Cover letter'],
   links:       ['የሥራ ናሙና / ሲቪ አገናኞች', 'Portfolio / CV links'],
+  cvBelow:     ['📄 የNekir ሲቪው ከዚህ መልእክት በታች ተልኳል', '📄 Their Nekir CV follows this message'],
+  filesBelow:  ['📎 የሰርተፊኬት ፋይሎች', '📎 Certificate files'],
+  noCv:        ['ሲቪ አልላኩም', 'No CV sent'],
 };
 export const jw = (k, lang) => (JW[k] ? JW[k][lang === 'en' ? 1 : 0] : k);
 
@@ -171,13 +174,15 @@ export function cleanApplication(raw) {
   return { app };
 }
 // What the employer receives. `who` is the applicant as Telegram names them: { name, username }.
-export function applicationText(job, app, who = {}, lang = 'am') {
+// `extra` says what follows the letter: { cv: true, files: <how many certificate files> }.
+export function applicationText(job, app, who = {}, lang = 'am', extra = {}) {
   const user = app.telegram || who.username;
   return [
     `📩 <b>${tgEsc(jw('newApplication', lang))}</b>`, `<b>${tgEsc(jw('jobTitle', lang))}:</b> ${tgEsc(job.title)}`, '',
     `<b>${tgEsc(jw('applicant', lang))}:</b> ${tgEsc(who.name || '—')}${user ? ' (@' + tgEsc(user) + ')' : ''}`, '',
     `<b>${tgEsc(jw('coverLetter', lang))}</b>`, tgEsc(app.cover),
     ...(app.links.length ? ['', `<b>${tgEsc(jw('links', lang))}</b>`, ...app.links.map(tgEsc)] : []),
+    ...(extra.cv ? ['', `<i>${tgEsc(jw('cvBelow', lang))}${extra.files ? ` · ${tgEsc(jw('filesBelow', lang))}: ${extra.files}` : ''}</i>`] : []),
   ].join('\n');
 }
 

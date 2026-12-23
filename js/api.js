@@ -1,18 +1,18 @@
 // Data layer. With no Supabase settings in config.js the app runs on sample data (demo.js);
 // otherwise it talks to Supabase. Both expose the same functions, so the screens do not care which.
 // NOTE: the Supabase half has been written against the schema but not yet run against a live project.
-import { demo } from './demo.js?v=c2c4555402';
-import { CATEGORIES, catBySlug } from './categories.js?v=c2c4555402';
-import { applyFilters } from './filters.js?v=c2c4555402';
-import { extendApi } from './learn-api.js?v=c2c4555402';
-import { extendShopApi } from './shop-api.js?v=c2c4555402';
-import { extendQateraApi } from './qatera-api.js?v=c2c4555402';
-import { extendGlobalApi } from './global-api.js?v=c2c4555402';
-import { extendEstateApi } from './estate-api.js?v=c2c4555402';
-import { extendSitesApi } from './sites-api.js?v=c2c4555402';
-import { extendAdminApi } from './admin-api.js?v=c2c4555402';
-import { extendDemo as extendAuthDemo } from './auth-demo.js?v=c2c4555402';
-import { extendApi as extendAuthApi } from './auth-api.js?v=c2c4555402';
+import { demo } from './demo.js?v=b731c2e4cc';
+import { CATEGORIES, catBySlug } from './categories.js?v=b731c2e4cc';
+import { applyFilters } from './filters.js?v=b731c2e4cc';
+import { extendApi } from './learn-api.js?v=b731c2e4cc';
+import { extendShopApi } from './shop-api.js?v=b731c2e4cc';
+import { extendQateraApi } from './qatera-api.js?v=b731c2e4cc';
+import { extendGlobalApi } from './global-api.js?v=b731c2e4cc';
+import { extendEstateApi } from './estate-api.js?v=b731c2e4cc';
+import { extendSitesApi } from './sites-api.js?v=b731c2e4cc';
+import { extendAdminApi } from './admin-api.js?v=b731c2e4cc';
+import { extendDemo as extendAuthDemo } from './auth-demo.js?v=b731c2e4cc';
+import { extendApi as extendAuthApi } from './auth-api.js?v=b731c2e4cc';
 
 const cfg = globalThis.NEKIR_CONFIG ?? {};
 const SUPABASE_JS = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/+esm';
@@ -205,7 +205,7 @@ function supabaseApi(sb) {
       return ths.map(th => {
         const mine = rs.filter(r => r.thread_id === th.id), last = mine[0];
         const o = th.author_id === me ? th.responder_id : th.author_id;
-        return { id: th.id, post_id: th.post_id, post_title: th.posts?.title ?? '', other: who[o] ?? unknown(o), last_at: th.last_at,
+        return { id: th.id, post_id: th.post_id, post_title: th.posts?.title ?? '', other: who[o] ?? unknown(o), last_at: th.last_at, i_author: th.author_id === me,
                  last_text: last ? (last.note || (last.amount != null ? String(Number(last.amount)) : '')) : '', last_type: last?.type ?? 'message', last_mine: last ? last.sender_id === me : false,
                  open_cards: mine.filter(r => r.type !== 'message' && r.sender_id !== me && r.status === 'sent').length };
       });

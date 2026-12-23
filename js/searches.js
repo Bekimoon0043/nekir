@@ -1,7 +1,7 @@
 // Saved searches (2026-12-22): a person saves what they searched for, and the Saved page says how many new posts
 // match since they last looked. Kept in this browser only, at most 10; nothing is sent anywhere.
-import { esc, getLang } from './i18n.js?v=c2c4555402';
-import { icon } from './icons.js?v=c2c4555402';
+import { esc, getLang } from './i18n.js?v=b731c2e4cc';
+import { icon } from './icons.js?v=b731c2e4cc';
 
 const KEY = 'nekir_saved_searches', MAX = 10;
 const W = {

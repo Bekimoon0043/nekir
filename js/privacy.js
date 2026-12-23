@@ -1,7 +1,7 @@
 // #/privacy: the terms people accept when they sign up, and how Nekir handles their information (2026-12-22).
 // Written from what the app really does (supabase/migrations, taste.js, searches.js, draft.js). Before launch a lawyer
 // should read it against Ethiopia's personal data protection law; see docs/privacy.md.
-import { esc, getLang } from './i18n.js?v=c2c4555402';
+import { esc, getLang } from './i18n.js?v=b731c2e4cc';
 
 const UPDATED = { am: 'ታኅሣሥ 13 ቀን 2019 ዓ.ም.', en: '22 December 2026' };
 const PARTS = [
@@ -17,9 +17,11 @@ const PARTS = [
      'What you post, your messages, deals, payments, reviews and reports.']],
   ['የት ይቀመጣል', 'Where it is kept',
     ['መረጃዎ ከኢትዮጵያ ውጭ ባለ አገልጋይ ላይ ሊቀመጥ ይችላል፤ ሲመዘገቡ ይህን ተቀብለዋል።',
-     'አንዳንዱ በዚህ መሣሪያ ላይ ብቻ ይቀመጣል፤ ወደ Nekir አይላክም፦ «ለእርስዎ» የሚመርጥበት የተመለከቱት እና የፈለጉት፣ በቅርቡ የተመለከቷቸው፣ የተቀመጡ ፍለጋዎች፣ ያልጨረሱት ማስታወቂያ እና የትኛውን መልእክት እንዳነበቡ።'],
+     'አንዳንዱ በዚህ መሣሪያ ላይ ብቻ ይቀመጣል፤ ወደ Nekir አይላክም፦ «ለእርስዎ» የሚመርጥበት የተመለከቱት እና የፈለጉት፣ በቅርቡ የተመለከቷቸው፣ የተቀመጡ ፍለጋዎች፣ ያልጨረሱት ማስታወቂያ እና የትኛውን መልእክት እንዳነበቡ።',
+     'ሲቪዎ እና ያያያዟቸው ሰርተፊኬቶች በዚህ መሣሪያ ላይ ይቀመጣሉ። ለሥራ ሲያመለክቱ እና «ሲቪዬን ላክ» ሲመርጡ ብቻ ለዚያ ቀጣሪ ይላካሉ። በቴሌግራም ሲያመለክቱ Nekir ያስተላልፋቸዋል እንጂ አያስቀምጣቸውም፤ በድረ ገጹ ሲያመለክቱ ሲቪዎ የማመልከቻ መልእክትዎ አካል ሆኖ እንደ ማንኛውም መልእክት ይቀመጣል። በ«የእኔ ሲቪ» ገጽ ከዚህ መሣሪያ መሰረዝ ይችላሉ።'],
     ['Your information may be stored on servers outside Ethiopia; you agreed to this when you signed up.',
-     'Some of it stays only on this device and is never sent to Nekir: what “For you” learns from what you open and search, recently viewed, saved searches, an unfinished post, and which conversations you have read.']],
+     'Some of it stays only on this device and is never sent to Nekir: what “For you” learns from what you open and search, recently viewed, saved searches, an unfinished post, and which conversations you have read.',
+     'Your CV and the certificates you attach are kept on this device. They are sent to an employer only when you apply for their job with “Send my Nekir CV” ticked. When you apply on Telegram, Nekir passes them on and does not keep them; when you apply on the website, your CV becomes part of your application message and is kept like any message. You can delete them from this device on the My CV page.']],
   ['ማን ምን ያያል', 'Who sees what',
     ['ማስታወቂያዎችዎ፣ ስምዎ፣ ባጅዎ እና ደብርዎ ለሁሉም ይታያሉ። መልእክቶች እና ስምምነቶች ለሁለቱ ወገኖች ብቻ ናቸው። የNekir አስተዳዳሪዎች ማስታወቂያዎችን፣ ሪፖርቶችን እና ክርክሮችን ለመፍታት ያያሉ። ክፍያ ሲፈጽሙ የክፍያ አገልግሎቱ (ለምሳሌ Chapa ወይም telebirr) ለክፍያው የሚያስፈልገውን ያገኛል። መረጃዎን አንሸጥም።'],
     ['Your posts, name, badge and parish are shown to everyone. Messages and deals are seen only by the two sides. Nekir admins see posts, reports and disputes in order to settle them. When you pay, the payment service (for example Chapa or telebirr) gets what it needs for the payment. We do not sell your information.']],

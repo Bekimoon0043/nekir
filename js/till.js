@@ -4,12 +4,12 @@
 //   - each sale carries its own id, so sending it twice records it once.
 // It can also hold a sale while serving the next customer, split a payment across two ways of paying,
 // and sell sizes or colours, each from its own stock.
-import { esc, birr } from './i18n.js?v=c2c4555402';
-import { icon } from './icons.js?v=c2c4555402';
-import { noPhoto, small } from './pics.js?v=c2c4555402';
-import { W, sayError } from './shop-text.js?v=c2c4555402';
-import { receipt } from './receipt.js?v=c2c4555402';
-import { tillTotals, pointsFor, phoneKey, uuid, isOut, r2, PAY, hasVariants, variantOf, priceOf, totalStock, splitKey, splitProblem } from './shop-core.js?v=c2c4555402';
+import { esc, birr } from './i18n.js?v=b731c2e4cc';
+import { icon } from './icons.js?v=b731c2e4cc';
+import { noPhoto, small } from './pics.js?v=b731c2e4cc';
+import { W, sayError } from './shop-text.js?v=b731c2e4cc';
+import { receipt } from './receipt.js?v=b731c2e4cc';
+import { tillTotals, pointsFor, phoneKey, uuid, isOut, r2, PAY, hasVariants, variantOf, priceOf, totalStock, splitKey, splitProblem } from './shop-core.js?v=b731c2e4cc';
 
 const CACHE = 'nekir_till_cache', QUEUE = 'nekir_till_queue', HELD = 'nekir_till_held';
 const mem = {};

@@ -1,0 +1,89 @@
+/* The CV builder and its preview (web/js/cv.js), the four desks — selling, buying, hiring, finding work
+   (web/js/roles.js) — and the CV box on the apply forms (web/js/jobs.js). Colours come from the tokens in
+   welcome.css; sizes follow density.css. */
+
+.ok-text { color:var(--pine); }
+
+/* how complete the CV is */
+.cv-bar { height:8px; border-radius:999px; background:var(--surface-2); border:1px solid var(--line); overflow:hidden; }
+.cv-bar i { display:block; height:100%; background:var(--pine); border-radius:inherit; }
+.cv-meter { gap:10px; }
+.cv-meter .row { align-items:baseline; gap:12px; flex-wrap:wrap; }
+.cv-next { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:0; }
+.cv-next .chip { min-height:40px; padding:4px 12px; border-radius:999px; border:1px solid var(--line); background:var(--surface-2); color:var(--text); font:inherit; cursor:pointer; }
+.cv-next .chip:hover { border-color:var(--pine); }
+.cv-next .chip:focus-visible { outline:2px solid var(--pine); outline-offset:2px; }
+
+/* the form */
+.cv-page { max-width:760px; margin-inline:auto; width:100%; }
+.cv-page h1 { margin:0; }
+.cv-sec { gap:12px; scroll-margin-top:calc(var(--mast, 76px) + 12px); }
+.cv-sec h2 { display:flex; align-items:center; gap:10px; margin:0; font-size:1.12rem; }
+.cv-sec > p { margin:0; }
+.cv-n { display:grid; place-items:center; flex:none; width:28px; height:28px; border-radius:50%; background:var(--pine); color:var(--bg); font-size:.85rem; font-weight:700; }
+.cv-sub { margin:6px 0 0; font-size:1rem; }
+.cv-item { gap:10px; }
+.cv-item-foot { display:flex; justify-content:flex-end; }
+.cv-del { color:var(--muted); }
+.cv-add { justify-content:flex-start; border-style:dashed; }
+.cv-check { display:flex; align-items:center; gap:10px; min-height:44px; font-weight:500; color:var(--text); cursor:pointer; }
+.cv-check input { width:22px; height:22px; flex:none; accent-color:var(--pine); }
+/* From / To: the browsers' month field, dressed like the other fields (nekir.css, look.css list the other types) */
+.cv-form input[type="month"] { width:100%; min-width:0; max-width:100%; box-sizing:border-box; min-height:48px; padding:10px 12px; border-radius:8px; border:1px solid var(--line); background:var(--surface); color:var(--text); font:inherit; }
+.cv-form input[type="month"]:disabled { opacity:.55; }
+.cv-item .spec-grid > label { min-width:0; }
+@media (max-width: 420px) { .cv-item .spec-grid { grid-template-columns:minmax(0, 1fr); } }      /* a phone: From and To one under the other */
+.cv-form label > .small { display:inline; }
+.cv-form textarea { min-height:110px; resize:vertical; }
+.cv-photo { display:flex; align-items:center; gap:16px; }
+.cv-photo img, .cv-photo-empty { width:88px; height:88px; flex:none; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
+.cv-photo-empty { display:grid; place-items:center; background:var(--surface-2); color:var(--muted); }
+.cv-photo-empty svg.i { width:36px; height:36px; }
+.cv-pick { position:relative; cursor:pointer; }
+.cv-pick:focus-within { outline:2px solid var(--pine); outline-offset:2px; }
+.cv-file { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0; color:var(--text); }
+.cv-file svg.i { width:18px; height:18px; color:var(--pine); flex:none; }
+/* stays in sight while the form scrolls: above the phone's tab bar (.nav, 58px + the safe area), at the bottom on a computer */
+.cv-bar-bottom { position:sticky; bottom:calc(66px + env(safe-area-inset-bottom)); z-index:7; display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:10px 12px; border-radius:var(--radius, 15px); border:1px solid var(--line); background:var(--bg); }
+.cv-bar-bottom [data-cv-status] { flex:1 1 auto; min-width:0; }
+.cv-bar-bottom .btn { flex:0 0 auto; width:auto; white-space:nowrap; }
+@media (min-width: 960px) { .cv-bar-bottom { bottom:12px; } }
+body[data-route="tg"] .cv-bar-bottom { bottom:8px; }
+
+/* the preview */
+.cv-tools { gap:8px; }
+.cv-frame { display:block; width:100%; height:640px; border:1px solid var(--line); border-radius:12px; background:#fff; }   /* cv.js fits it to the CV once it has loaded */
+
+/* the desks */
+.desk-stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:10px; }
+.desk-stat { display:grid; gap:2px; padding:14px 16px; border-radius:var(--radius, 15px); border:1px solid var(--line); background:var(--surface-2); color:var(--text); text-decoration:none; }
+a.desk-stat:hover { border-color:var(--pine); }
+.desk-stat b { font-size:1.6rem; line-height:1.1; font-variant-numeric:tabular-nums; color:var(--pine); }
+.desk-stat span { color:var(--muted); font-size:.9rem; }
+.desk-todo h2, .desk-tips h2 { margin:0; font-size:1.08rem; }
+.desk-todo > p { display:flex; align-items:center; gap:8px; margin:0; }
+.desk-todo > p svg.i { width:18px; height:18px; color:var(--pine); }
+.desk-list { display:grid; margin:0; padding:0; list-style:none; }
+.desk-list li + li { border-top:1px solid var(--line); }
+.desk-list a { display:flex; align-items:center; gap:10px; min-height:48px; padding:8px 2px; color:var(--text); text-decoration:none; }
+.desk-list a:hover b { text-decoration:underline; }
+.desk-list svg.i { width:18px; height:18px; flex:none; color:var(--muted); }
+.desk-ctas { gap:8px; }
+.desk-tips ul { margin:0; padding-left:20px; display:grid; gap:6px; }
+.desk-job { gap:6px; }
+.desk-job h3 { margin:6px 0 0; color:var(--muted); font-weight:600; }
+.desk-job p { margin:0; }
+.desk-cv-i { display:grid; place-items:center; flex:none; width:44px; height:44px; border-radius:12px; background:color-mix(in srgb, var(--pine) 12%, var(--surface)); color:var(--pine); }
+.desk-cv-i svg.i { width:24px; height:24px; }
+.desk-cv .row, .apply-cv .row { align-items:center; gap:12px; }
+.desk-cv p { margin:0; }
+.desk-pct { font-variant-numeric:tabular-nums; color:var(--pine); }
+.work-strip { display:grid; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); gap:10px; }
+.work-strip a { align-items:center; gap:12px; padding:12px 14px; color:var(--text); text-decoration:none; }
+.work-strip a .grow { display:grid; gap:2px; }
+.work-strip a > svg.i { width:18px; height:18px; color:var(--muted); flex:none; }
+.work-strip a:hover { border-color:var(--pine); }
+.apply-cv { gap:8px; }
+.apply-cv a.small { justify-self:start; display:inline-flex; align-items:center; min-height:40px; }
+.desk-stats:has(> :nth-child(3):last-child) { grid-template-columns:repeat(3, minmax(0, 1fr)); }

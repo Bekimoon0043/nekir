@@ -3,7 +3,7 @@
 // the collection code); this file only sorts what it sends into the shapes the screens already know, using the same
 // helpers as the demo (qatera-core.js) for what depends on the clock (late, storage fee, can claim, ledger).
 // NOTE: written against the schema and tested at the SQL level (tests/qatera-db.test.mjs), not yet run against a live project.
-import { dueBy, isLate, storageFee, canClaim, refundMax, loadable, loadedKg, fillPct, etaFor, ledgerFor, ledgerSums } from './qatera-core.js?v=c2c4555402';
+import { dueBy, isLate, storageFee, canClaim, refundMax, loadable, loadedKg, fillPct, etaFor, ledgerFor, ledgerSums } from './qatera-core.js?v=b731c2e4cc';
 
 const NUM = ['kg', 'kg_final', 'l', 'w', 'h', 'value', 'storage_paid', 'capacity', 'pieces'];
 const QNUM = ['km', 'kg', 'freight', 'fragile', 'cover', 'total'];

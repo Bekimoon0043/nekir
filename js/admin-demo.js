@@ -1,7 +1,7 @@
 // Demo version of the admin functions. Same rules as supabase/migrations/0015_admin.sql, in simplified form.
 // What an admin decides here changes the sample data in this browser only.
-import { PARISHES, catBySlug } from './categories.js?v=c2c4555402';
-import { cleanSite, blankSite } from './site.js?v=c2c4555402';
+import { PARISHES, catBySlug } from './categories.js?v=b731c2e4cc';
+import { cleanSite, blankSite } from './site.js?v=b731c2e4cc';
 
 const REASONS = ['scam', 'fake', 'forbidden', 'rude', 'price', 'duplicate', 'category', 'other'];      // as reports_reason_check (0019)
 const RANGE = { protected_fee_pct: [0, 20], protected_limit_etb: [0, 1e7], auto_release_days: [1, 30] };

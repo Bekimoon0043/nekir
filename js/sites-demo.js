@@ -1,9 +1,9 @@
 // Websites by Nekir on sample data. The live twin is sites-api.js (supabase/migrations/0027_sites.sql), not yet run on a
 // live project (docs/sites.md). Kept in this browser (localStorage) like Qatera and Global Sales; nothing leaves the phone.
 // Every business, phone, price and address below is a sample (example.com is a reserved name, never a real site).
-import { phoneKey } from './shop-core.js?v=c2c4555402';
+import { phoneKey } from './shop-core.js?v=b731c2e4cc';
 import { LIMITS, EXTRAS, LANGS, estimate, advanceOf, checkOrder, checkQuote, canCancel, NEXT, launchProblem, needsAnswer, isOver, refCode, cleanLink,
-  cleanBrief, CONTENT, checkContent, canSendContent, CARE, checkTicket, checkReview, addYear, addMonth, isLive, asPic } from './sites-core.js?v=c2c4555402';
+  cleanBrief, CONTENT, checkContent, canSendContent, CARE, checkTicket, checkReview, addYear, addMonth, isLive, asPic } from './sites-core.js?v=b731c2e4cc';
 
 const KEY = 'nekir_demo_sites_v2';
 const HOUR = 3600e3;

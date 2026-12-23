@@ -1,11 +1,11 @@
 // Nekir Real Estate on sample data. Its live twin is web/js/estate-api.js over supabase/migrations/0026_estate.sql
 // (docs/estate.md, section 8). Like Qatera and Global Sales it is kept in this browser (localStorage), so land posted while
 // trying the app is still there after a reload. Nothing leaves the phone. Every name, plot, phone and price is a sample.
-import { phoneKey } from './shop-core.js?v=c2c4555402';
-import { PARISHES } from './categories.js?v=c2c4555402';
+import { phoneKey } from './shop-core.js?v=b731c2e4cc';
+import { PARISHES } from './categories.js?v=b731c2e4cc';
 import { LIMITS, plan, checkLand, checkWish, checkJoin, joinProblem, stepProblem, NEXT, isOver, canLeave, matches, publicView, byNearness, takenBy, landCode, placeOf, placesIn, sharedDepth, nearKey, inside,
   homesOf, heldBy, pickHomes, waitProblem, transferProblem, personRef, checkTarget, FORMED, checkVote, closesAt, optionList, voteOpen, canPropose, tally, ballotProblem, VOTE,
-  RATES, CALL_DAYS, checkCall, schedule, checkRef, checkDoc, checkNotePhotos, FILES } from './estate-core.js?v=c2c4555402';
+  RATES, CALL_DAYS, checkCall, schedule, checkRef, checkDoc, checkNotePhotos, FILES } from './estate-core.js?v=b731c2e4cc';
 
 const KEY = 'nekir_demo_estate_v3';      // v3 (2026-12-22): homes by number, waiting lists, votes, payments, papers, transfers
 const HOUR = 3600e3;

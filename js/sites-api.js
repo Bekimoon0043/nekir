@@ -4,8 +4,8 @@
 // The member's logo and photos go to the private Storage bucket 'site-files' under <member>/<order>/<name>, and are
 // shown through links that last an hour.
 // NOTE: written against the schema and tested at the SQL level (tests/sites-db.test.mjs), not yet run on a live project.
-import { phoneKey } from './shop-core.js?v=c2c4555402';
-import { EXTRAS, LANGS, CONTENT_KINDS, NEXT, estimate, advanceOf, checkOrder, canCancel, cleanLink, cleanBrief, isOver } from './sites-core.js?v=c2c4555402';
+import { phoneKey } from './shop-core.js?v=b731c2e4cc';
+import { EXTRAS, LANGS, CONTENT_KINDS, NEXT, estimate, advanceOf, checkOrder, canCancel, cleanLink, cleanBrief, isOver } from './sites-core.js?v=b731c2e4cc';
 
 const BUCKET = 'site-files';
 const fail = m => { throw new Error(m); };

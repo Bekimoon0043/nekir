@@ -1,8 +1,8 @@
 // What an admin changes about the whole site, for every visitor: an announcement at the top of every page, which
 // sections are open, the main words of the home page, and the names of categories (and whether each is shown).
 // Everyone reads it at start (api.siteSettings); only the admin functions write it (admin.js, docs/admin.md).
-import { CATEGORIES } from './categories.js?v=c2c4555402';
-import { setWords, getLang, esc } from './i18n.js?v=c2c4555402';
+import { CATEGORIES } from './categories.js?v=b731c2e4cc';
+import { setWords, getLang, esc } from './i18n.js?v=b731c2e4cc';
 
 // a section and the first part of its addresses; "rides" is the existing coming-soon switch (config.js), the others hide
 export const SECTIONS = { shops: ['shops', 'shop', 'myshop'], qatera: ['qatera'], global: ['global'], estate: ['estate'], sites: ['sites'], map: ['map', 'place'], rides: ['go', 'trip', 'drive'] };

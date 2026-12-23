@@ -4,7 +4,7 @@
 // the board); chat photos go to the private bucket 'global-chat' under <my id>/global-chat/ and come back as signed
 // links that last an hour. The database keeps the names. NOTE: tested at the SQL level (tests/global-db.test.mjs), not yet run
 // against a live project.
-import { cleanLink, PHOTOS } from './global-core.js?v=c2c4555402';
+import { cleanLink, PHOTOS } from './global-core.js?v=b731c2e4cc';
 
 const clean = (v, n = 100) => String(v ?? '').trim().slice(0, n);
 const fail = m => { throw new Error(m); };

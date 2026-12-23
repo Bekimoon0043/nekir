@@ -1,13 +1,13 @@
 // Nekir Qatera screens: the landing page with a price estimate, booking, tracking, becoming an agent and the agent's desk.
 // The rules are in qatera-core.js. Screens return HTML strings like views.js; all user text goes through esc().
-import { esc, birr, when, getLang } from './i18n.js?v=c2c4555402';
-import { icon } from './icons.js?v=c2c4555402';
-import { emptyIcon } from './pics.js?v=c2c4555402';
-import { toEthiopian, formatEth } from './calendar.js?v=c2c4555402';
-import { Q, sayQError } from './qatera-text.js?v=c2c4555402';
-import { rideBar, heroPic } from './bento.js?v=c2c4555402';
-import { CITIES, STEPS, RATES, CLAIM_KINDS, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=c2c4555402';
-import { printOnly } from './shop.js?v=c2c4555402';
+import { esc, birr, when, getLang } from './i18n.js?v=b731c2e4cc';
+import { icon } from './icons.js?v=b731c2e4cc';
+import { emptyIcon } from './pics.js?v=b731c2e4cc';
+import { toEthiopian, formatEth } from './calendar.js?v=b731c2e4cc';
+import { Q, sayQError } from './qatera-text.js?v=b731c2e4cc';
+import { rideBar, heroPic } from './bento.js?v=b731c2e4cc';
+import { CITIES, STEPS, RATES, CLAIM_KINDS, cityName, quote, nextStop, cleanCode } from './qatera-core.js?v=b731c2e4cc';
+import { printOnly } from './shop.js?v=b731c2e4cc';
 
 const cn = name => cityName(name, getLang());
 const ethDay = iso => { const e = toEthiopian(new Date(iso)); return formatEth(e, e.wd, getLang()); };

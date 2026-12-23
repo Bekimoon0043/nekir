@@ -1,41 +1,43 @@
-import { welcome, accent, REGIONS } from './welcome.js?v=c2c4555402';
+import { welcome, accent, REGIONS } from './welcome.js?v=b731c2e4cc';
 export { REGIONS };
-import { dayInfo } from './calendar.js?v=c2c4555402';
+import { dayInfo } from './calendar.js?v=b731c2e4cc';
 // Screens. Every function returns an HTML string and touches no DOM, so they can be tested in Node.
 // All user-supplied text goes through esc().
-import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=c2c4555402';
-import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=c2c4555402';
-import { DOOR_PHOTO, CAT_PHOTO, catArt, catIcon, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=c2c4555402';
-import { icon } from './icons.js?v=c2c4555402';
-import { loadPlaces } from './places-store.js?v=c2c4555402';
-import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=c2c4555402';
-import { SECTORS } from './taxonomy-sectors.js?v=c2c4555402';
-import { postExtras, lessonScreen, lessonEditor, newPostExtras, myLearning } from './learn.js?v=c2c4555402';
-import { authRoutes, profileHeader, A as authT } from './auth.js?v=c2c4555402';
-import { dayScreen, todayCard } from './day.js?v=c2c4555402';
-import { qateraRoute, qateraBand } from './qatera.js?v=c2c4555402';
-import { Q as qT } from './qatera-text.js?v=c2c4555402';
-import { globalRoute, globalBand } from './global.js?v=c2c4555402';
-import { G as gT } from './global-text.js?v=c2c4555402';
-import { estateRoute, estateBand } from './estate.js?v=c2c4555402';
-import { R as esT } from './estate-text.js?v=c2c4555402';
-import { sitesRoute, sitesBand } from './sites.js?v=c2c4555402';
-import { W as swT } from './sites-text.js?v=c2c4555402';
-import { coverImg, gallery, photoField } from './photos.js?v=c2c4555402';
-import { startHtml } from './finder.js?v=c2c4555402';
-import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=c2c4555402';
-import { servicesBento } from './bento.js?v=c2c4555402';
-import { footer } from './footer.js?v=c2c4555402';
-import { dateText } from './job-core.js?v=c2c4555402';
-import { markSeen, saveButton, savedSearchList, withNews } from './searches.js?v=c2c4555402';
-import { privacyScreen } from './privacy.js?v=c2c4555402';
-import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, recentFor, recentRail, Y as fyT } from './foryou.js?v=c2c4555402';
-import { mine as myTaste, topCats } from './taste.js?v=c2c4555402';
-import { W as shopT } from './shop-text.js?v=c2c4555402';
-import { reportBox, reasonText } from './report.js?v=c2c4555402';
-import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=c2c4555402';
-import { isOpen, sectionOf, closedPage } from './site.js?v=c2c4555402';
-import { jobExtraFields, jobSection, jobBodyTitle, applyForm, tgScreen } from './jobs.js?v=c2c4555402';
+import { DOORS, CATEGORIES, catBySlug, cardFor } from './categories.js?v=b731c2e4cc';
+import { t, pick, esc, birr, when, dateTime, getLang } from './i18n.js?v=b731c2e4cc';
+import { DOOR_PHOTO, CAT_PHOTO, catArt, catIcon, art, emptyIcon, noPhoto, photo, small, VEHICLE_ICON } from './pics.js?v=b731c2e4cc';
+import { icon } from './icons.js?v=b731c2e4cc';
+import { loadPlaces } from './places-store.js?v=b731c2e4cc';
+import { readFilters, hasFilters, CONDITIONS, tierPrice, JOB_TYPES, WORKPLACES, EXPERIENCE, PAY_PERIODS } from './filters.js?v=b731c2e4cc';
+import { SECTORS } from './taxonomy-sectors.js?v=b731c2e4cc';
+import { postExtras, lessonScreen, lessonEditor, newPostExtras, myLearning } from './learn.js?v=b731c2e4cc';
+import { authRoutes, profileHeader, A as authT } from './auth.js?v=b731c2e4cc';
+import { dayScreen, todayCard } from './day.js?v=b731c2e4cc';
+import { qateraRoute, qateraBand } from './qatera.js?v=b731c2e4cc';
+import { Q as qT } from './qatera-text.js?v=b731c2e4cc';
+import { globalRoute, globalBand } from './global.js?v=b731c2e4cc';
+import { G as gT } from './global-text.js?v=b731c2e4cc';
+import { estateRoute, estateBand } from './estate.js?v=b731c2e4cc';
+import { R as esT } from './estate-text.js?v=b731c2e4cc';
+import { sitesRoute, sitesBand } from './sites.js?v=b731c2e4cc';
+import { W as swT } from './sites-text.js?v=b731c2e4cc';
+import { coverImg, gallery, photoField } from './photos.js?v=b731c2e4cc';
+import { startHtml } from './finder.js?v=b731c2e4cc';
+import { shopRoute, shopStrip, productStrip, ordersSection } from './shop.js?v=b731c2e4cc';
+import { servicesBento } from './bento.js?v=b731c2e4cc';
+import { footer } from './footer.js?v=b731c2e4cc';
+import { dateText } from './job-core.js?v=b731c2e4cc';
+import { markSeen, saveButton, savedSearchList, withNews } from './searches.js?v=b731c2e4cc';
+import { privacyScreen } from './privacy.js?v=b731c2e4cc';
+import { aboutDoor, aboutPost, aboutSearch, enough, forYouRail, forYouScreen, picksFor, recentFor, recentRail, Y as fyT } from './foryou.js?v=b731c2e4cc';
+import { mine as myTaste, topCats } from './taste.js?v=b731c2e4cc';
+import { W as shopT } from './shop-text.js?v=b731c2e4cc';
+import { reportBox, reasonText } from './report.js?v=b731c2e4cc';
+import { GROUPS, groupFor, specFields, specTable, specLine, say } from './post-fields.js?v=b731c2e4cc';
+import { isOpen, sectionOf, closedPage } from './site.js?v=b731c2e4cc';
+import { jobExtraFields, jobSection, jobBodyTitle, applyForm, tgScreen } from './jobs.js?v=b731c2e4cc';
+import { cvRoute } from './cv.js?v=b731c2e4cc';
+import { rolesRoute, deskTiles, desksTitle, workStrip } from './roles.js?v=b731c2e4cc';
 
 const GEEZ = ['፩', '፪', '፫', '፬', '፭', '፮', '፯', '፰', '፱'];
 
@@ -107,6 +109,7 @@ function meMenu(m) {
   const tile = ([href, a, label]) => `<a href="${esc(href)}"><span class="me-i">${icon(a)}</span><b>${esc(label)}</b>${icon('chev')}</a>`;
   const group = (k, list) => `<section class="me-group" aria-labelledby="me-${k}"><h2 id="me-${k}">${esc(L(k))}</h2><nav class="me-tiles" aria-labelledby="me-${k}">${list.map(tile).join('')}</nav></section>`;
   return `<div class="me-menu">${m.admin ? `<a class="me-admin" href="#/admin">${icon('shield')}<b>${esc(t('admin'))}</b>${icon('chev')}</a>` : ''}
+    <section class="me-group" aria-labelledby="me-desks"><h2 id="me-desks">${esc(desksTitle())}</h2><nav class="me-tiles" aria-labelledby="me-desks">${deskTiles().map(tile).join('')}</nav></section>
     ${group('buy', [['#/myshop', 'shop', shopT('myShop')], ['#/orders', 'box', shopT('myOrders')], ['#/deals', 'deals', t('deals')], ['#/saved', 'heart', t('savedItems')], ['#/learning', 'book', getLang() === 'en' ? 'My learning' : 'የእኔ ትምህርት'], ['#/page/' + m.id, 'user', t('myPage')], ...(ridesOn() ? [['#/drive', 'steer', t('driverMode')]] : [])])}
     ${group('nekir', [['#/qatera', 'truck', qT('name')], ['#/global', 'globe', gT('name')], ['#/estate', 'home', esT('name')], ['#/sites', 'laptop', swT('name')]])}
     ${group('acct', [['#/account', 'shield', authT('account')], ...(m.level && m.level !== 'organisation' ? [['#/verify', 'star', `${t('level')} ↑`]] : [])])}</div>`;
@@ -243,6 +246,7 @@ export async function door(api, doorId, q) {
     ${learn ? soonCard() : ''}
     ${learn ? `<h2 class="rubric">${esc(t('otherCourses'))}</h2>` : ''}
     ${doorId === 'tender' ? `<p class="muted small">${esc(t('tenderIntro'))}</p>` : ''}
+    ${doorId === 'work' ? workStrip() : ''}
     <div class="tabs seg" aria-label="${esc(getLang() === 'en' ? 'Offered or wanted' : 'የቀረበ ወይስ የተፈለገ')}" ${doorId === 'tender' ? 'hidden' : ''}>
       <a class="tab" aria-current="${!dir}" href="${link({ dir: '' })}">${esc(t('all'))}</a>
       <a class="tab" aria-current="${dir === 'offer'}" href="${link({ dir: 'offer' })}">${esc(t('offers'))}</a>
@@ -1288,7 +1292,7 @@ export async function render(path, q, api) {
   const [, name = '', arg = ''] = path.split('/');
   const sec = sectionOf(name);                              // a section an admin closed: visitors get a short note, admins still see it
   if (sec && sec !== 'rides' && !isOpen(sec) && !(await api.me().catch(() => null))?.admin) return { html: closedPage(sec), tab: 'home' };
-  const inShop = (await shopRoute(name, arg, q, api)) ?? (await qateraRoute(name, arg, q, api)) ?? (await globalRoute(name, arg, q, api)) ?? (await estateRoute(name, arg, q, api)) ?? (await sitesRoute(name, arg, q, api));
+  const inShop = (await cvRoute(name, arg, q, api)) ?? (await rolesRoute(name, arg, q, api, postCard)) ?? (await shopRoute(name, arg, q, api)) ??(await qateraRoute(name, arg, q, api)) ?? (await globalRoute(name, arg, q, api)) ?? (await estateRoute(name, arg, q, api)) ?? (await sitesRoute(name, arg, q, api));
   if (inShop) return inShop.html.includes('<!--signin-->') ? { ...inShop, html: inShop.html.replace('<!--signin-->', await signIn(api)) } : inShop;
   switch (name) {
     case '':        return { html: await home(api), tab: 'home' };
@@ -1319,9 +1323,9 @@ export async function render(path, q, api) {
     case 'verify':  return { html: await verify(api), tab: 'me' };
     case 'admin': {                                         // for anyone else there is no such page
       const m = await api.me();
-      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=c2c4555402')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
+      return { html: !m ? await signIn(api) : m.admin ? await (await import('./admin.js?v=b731c2e4cc')).adminScreen(api, arg, q) : notFound(), tab: 'me' };
     }
-    case 'credits': return { html: (await import('./credits.js?v=c2c4555402')).creditsScreen(), tab: 'home' };
+    case 'credits': return { html: (await import('./credits.js?v=b731c2e4cc')).creditsScreen(), tab: 'home' };
     case 'tg':      return { html: tgScreen(arg, q) ?? notFound(), tab: 'home' };      // the forms the Telegram bot opens (jobs.js)
     case 'signin': case 'welcome': case 'account': return { html: await authRoutes[name](api, q), tab: 'me' };
     default:        return { html: notFound(), tab: 'home' };

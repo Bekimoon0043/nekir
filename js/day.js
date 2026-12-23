@@ -1,9 +1,9 @@
 // "Today in the Church": the home-page banner and the #/day screen.
 // Both return HTML strings and touch no DOM, so they can be tested in Node. Everything goes through esc().
-import { dayCard, saintsFor } from './saints.js?v=c2c4555402';
-import { formatEth, nextFeast, dayInfo, fastSpan, toEthiopian, ethToDate, ethMonthLength, MONTHS_AM, MONTHS_EN, DAYS_AM, DAYS_EN } from './calendar.js?v=c2c4555402';
-import { esc, pick, getLang } from './i18n.js?v=c2c4555402';
-import { MARK } from './icons.js?v=c2c4555402';
+import { dayCard, saintsFor } from './saints.js?v=b731c2e4cc';
+import { formatEth, nextFeast, dayInfo, fastSpan, toEthiopian, ethToDate, ethMonthLength, MONTHS_AM, MONTHS_EN, DAYS_AM, DAYS_EN } from './calendar.js?v=b731c2e4cc';
+import { esc, pick, getLang } from './i18n.js?v=b731c2e4cc';
+import { MARK } from './icons.js?v=b731c2e4cc';
 
 const L = {
   title:     ['ዛሬ በቤተ ክርስቲያን', 'Today in the Church'],
